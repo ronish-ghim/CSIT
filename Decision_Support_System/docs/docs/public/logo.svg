@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Background circle -->
+  <circle cx="50" cy="50" r="48" fill="#3c8772"/>
+  
+  -- Decision node (diamond)
+  <polygon points="50,20 80,50 50,80 20,50" fill="white" opacity="0.9"/>
+  
+  -- Data cylinder (bottom)
+  <ellipse cx="50" cy="75" rx="18" ry="6" fill="#2d6b5a"/>
+  <path d="M32,75 Q32,69 50,69 Q68,69 68,75" fill="#2d6b5a"/>
+  <ellipse cx="50" cy="69" rx="18" ry="6" fill="#3c8772"/>
+  
+  -- Arrow from decision to data
+  <path d="M50,56 L50,68" stroke="white" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+  
+  -- Model box (left)
+  <rect x="12" y="40" width="20" height="20" rx="3" fill="#2d6b5a"/>
+  <text x="22" y="53" text-anchor="middle" fill="white" font-size="8" font-family="Arial">M</text>
+  
+  -- Knowledge box (right)
+  <rect x="68" y="40" width="20" height="20" rx="3" fill="#2d6b5a"/>
+  <text x="78" y="53" text-anchor="middle" fill="white" font-size="8" font-family="Arial">K</text>
+  
+  -- Connections
+  <path d="M32,50 L38,50" stroke="white" stroke-width="2" fill="none"/>
+  <path d="M62,50 L68,50" stroke="white" stroke-width="2" fill="none"/>
+  
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="white"/>
+    </marker>
+  </defs>
+</svg>

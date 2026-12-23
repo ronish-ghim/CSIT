@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Cloud Computing Course Materials</title>
+        <script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.min.js"></script>
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github.min.css"
+        />
+        <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            body {
+                font-family:
+                    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                    sans-serif;
+                background: #f5f5f5;
+                height: 100vh;
+                display: flex;
+            }
+
+            .sidebar {
+                width: 320px;
+                background: #fff;
+                border-right: 1px solid #e1e4e8;
+                height: 100vh;
+                overflow-y: auto;
+                display: flex;
+                flex-direction: column;
+                position: sticky;
+                top: 0;
+            }
+
+            .sidebar-header {
+                padding: 16px;
+                border-bottom: 1px solid #e1e4e8;
+                font-weight: 600;
+                font-size: 14px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .sidebar-header h1 {
+                font-size: 16px;
+                color: #24292e;
+            }
+            .toggle-all {
+                font-size: 12px;
+                color: #0366d6;
+                cursor: pointer;
+                background: none;
+                border: none;
+                padding: 4px 8px;
+                border-radius: 4px;
+            }
+            .toggle-all:hover {
+                background: #f1f8ff;
+            }
+
+            .toc-section {
+                border-bottom: 1px solid #e1e4e8;
+            }
+            .toc-section:last-child {
+                border-bottom: none;
+            }
+
+            .section-header {
+                padding: 12px 16px;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                font-weight: 500;
+                font-size: 13px;
+                color: #24292e;
+                background: #fafbfc;
+                transition: background 0.15s;
+                user-select: none;
+            }
+
+            .section-header:hover {
+                background: #f1f8ff;
+            }
+            .section-header .chevron {
+                transition: transform 0.2s;
+                font-size: 10px;
+                color: #586069;
+            }
+            .section-header.collapsed .chevron {
+                transform: rotate(-90deg);
+            }
+            .section-header .file-count {
+                font-size: 11px;
+                color: #586069;
+                background: #f1f8ff;
+                padding: 2px 6px;
+                border-radius: 10px;
+                font-weight: normal;
+            }
+
+            .toc-items {
+                list-style: none;
+                transition:
+                    max-height 0.3s ease,
+                    opacity 0.2s;
+                overflow: hidden;
+            }
+            .toc-section.collapsed .toc-items {
+                max-height: 0;
+                opacity: 0;
+                padding: 0;
+            }
+
+            .toc-item {
+                padding: 8px 16px 8px 36px;
+                font-size: 13px;
+                color: #24292e;
+                cursor: pointer;
+                border-left: 3px solid transparent;
+                transition: all 0.15s;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .toc-item:hover {
+                background: #f1f8ff;
+                color: #0366d6;
+                border-left-color: #0366d6;
+                padding-left: 32px;
+            }
+            .toc-item.active {
+                background: #f1f8ff;
+                color: #0366d6;
+                border-left-color: #0366d6;
+                font-weight: 500;
+            }
+
+            /* Folder styles */
+            .toc-folder > .toc-link {
+                font-weight: 500;
+                color: #24292e;
+            }
+            .toc-folder > .toc-link::before {
+                content: "▶ ";
+                font-size: 10px;
+                color: #586069;
+                display: inline-block;
+                transition: transform 0.2s;
+            }
+            .toc-folder.collapsed > .toc-link::before {
+                transform: rotate(-90deg);
+            }
+            .toc-folder:hover > .toc-link {
+                color: #0366d6;
+            }
+            .toc-folder.collapsed .toc-items {
+                max-height: 0;
+                opacity: 0;
+                padding: 0;
+            }
+            .toc-folder .toc-items {
+                list-style: none;
+                transition:
+                    max-height 0.3s ease,
+                    opacity 0.2s;
+                overflow: hidden;
+            }
+            .toc-folder .toc-item {
+                padding-left: 52px;
+            }
+            .toc-folder .toc-folder .toc-item {
+                padding-left: 68px;
+            }
+
+            .main-content {
+                flex: 1;
+                height: 100vh;
+                overflow-y: auto;
+                background: #fff;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .content-header {
+                padding: 24px 32px;
+                border-bottom: 1px solid #e1e4e8;
+                background: #fafbfc;
+            }
+
+            .content-header h1 {
+                font-size: 28px;
+                font-weight: 600;
+                color: #24292e;
+                margin-bottom: 8px;
+            }
+            .content-header .breadcrumb {
+                font-size: 14px;
+                color: #586069;
+            }
+            .content-header .breadcrumb a {
+                color: #0366d6;
+                text-decoration: none;
+            }
+            .content-header .breadcrumb a:hover {
+                text-decoration: underline;
+            }
+
+            .markdown-body {
+                flex: 1;
+                padding: 32px;
+                max-width: 900px;
+                margin: 0 auto;
+                width: 100%;
+                line-height: 1.6;
+            }
+
+            .markdown-body h1,
+            .markdown-body h2,
+            .markdown-body h3,
+            .markdown-body h4 {
+                color: #24292e;
+                margin-top: 24px;
+                margin-bottom: 16px;
+                font-weight: 600;
+                line-height: 1.25;
+            }
+            .markdown-body h1 {
+                font-size: 2em;
+                padding-bottom: 0.3em;
+                border-bottom: 1px solid #eaecef;
+            }
+            .markdown-body h2 {
+                font-size: 1.5em;
+                padding-bottom: 0.3em;
+                border-bottom: 1px solid #eaecef;
+            }
+            .markdown-body h3 {
+                font-size: 1.25em;
+            }
+            .markdown-body h4 {
+                font-size: 1em;
+            }
+
+            .markdown-body p {
+                margin-bottom: 16px;
+                color: #24292e;
+            }
+            .markdown-body ul,
+            .markdown-body ol {
+                margin-bottom: 16px;
+                padding-left: 2em;
+            }
+            .markdown-body li {
+                margin-bottom: 4px;
+            }
+            .markdown-body code {
+                background: #f6f8fa;
+                padding: 0.2em 0.4em;
+                border-radius: 3px;
+                font-size: 85%;
+                font-family:
+                    "SFMono-Regular", Consolas, "Liberation Mono", Menlo,
+                    monospace;
+            }
+            .markdown-body pre {
+                background: #f6f8fa;
+                padding: 16px;
+                border-radius: 6px;
+                overflow: auto;
+                margin-bottom: 16px;
+            }
+            .markdown-body pre code {
+                background: transparent;
+                padding: 0;
+                font-size: 13px;
+                line-height: 1.45;
+            }
+            .markdown-body blockquote {
+                margin: 0;
+                padding: 0 1em;
+                color: #6a737d;
+                border-left: 0.25em solid #dfe2e5;
+                margin-bottom: 16px;
+            }
+            .markdown-body table {
+                border-collapse: collapse;
+                width: 100%;
+                margin-bottom: 16px;
+                display: block;
+                overflow: auto;
+            }
+            .markdown-body th,
+            .markdown-body td {
+                border: 1px solid #dfe2e5;
+                padding: 6px 13px;
+            }
+            .markdown-body th {
+                background: #f6f8fa;
+                font-weight: 600;
+            }
+            .markdown-body a {
+                color: #0366d6;
+                text-decoration: none;
+            }
+            .markdown-body a:hover {
+                text-decoration: underline;
+            }
+            .markdown-body img {
+                max-width: 100%;
+                box-sizing: content-box;
+            }
+            .markdown-body hr {
+                height: 0.25em;
+                padding: 0;
+                margin: 24px 0;
+                background-color: #e1e4e8;
+                border: 0;
+            }
+
+            .toc-link {
+                display: block;
+                width: 100%;
+                text-align: left;
+                background: none;
+                border: none;
+                padding: 0;
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+            }
+            .toc-link:focus {
+                outline: 2px solid #0366d6;
+                outline-offset: -2px;
+                border-radius: 2px;
+            }
+
+            .loading {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 100%;
+                color: #586069;
+            }
+            .error {
+                padding: 32px;
+                color: #cb2431;
+                background: #ffeef0;
+                border: 1px solid #fdaeb7;
+                border-radius: 6px;
+                margin: 32px;
+            }
+
+            @media (max-width: 768px) {
+                body {
+                    flex-direction: column;
+                }
+                .sidebar {
+                    width: 100%;
+                    height: auto;
+                    position: relative;
+                    border-right: none;
+                    border-bottom: 1px solid #e1e4e8;
+                }
+                .toc-section.collapsed .toc-items {
+                    display: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1>Course Materials</h1>
+                <button
+                    class="toggle-all"
+                    id="toggleAll"
+                    aria-label="Toggle all sections"
+                >
+                    Collapse All
+                </button>
+            </div>
+            <nav
+                id="toc"
+                role="navigation"
+                aria-label="Table of contents"
+            ></nav>
+        </aside>
+
+        <main class="main-content" role="main">
+            <header class="content-header" id="contentHeader">
+                <h1 id="pageTitle">Welcome</h1>
+                <nav
+                    class="breadcrumb"
+                    id="breadcrumb"
+                    aria-label="Breadcrumb"
+                ></nav>
+            </header>
+            <article class="markdown-body" id="markdownBody">
+                <div class="loading">
+                    Select a document from the sidebar to begin reading.
+                </div>
+            </article>
+        </main>
+
+        <script>
+            const FILE_MANIFEST = {
+                "A. Syllabus": {
+                    type: "folder",
+                    children: [
+                        {
+                            title: "Course Syllabus.md",
+                            path: "A. Syllabus/Course Syllabus.md",
+                        },
+                    ],
+                },
+                "Part I - Introduction to Cloud Computing": {
+                    type: "folder",
+                    children: [
+                        {
+                            title: "README.md",
+                            path: "Part I - Introduction to Cloud Computing/README.md",
+                        },
+                        {
+                            title: "01. What Cloud Computing Is",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. What Cloud Computing Is.md",
+                                    path: "Part I - Introduction to Cloud Computing/01. What Cloud Computing Is/01. What Cloud Computing Is.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part I - Introduction to Cloud Computing/01. What Cloud Computing Is/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                        {
+                            title: "02. Cloud Service and Deployment Models",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. Cloud Service and Deployment Models.md",
+                                    path: "Part I - Introduction to Cloud Computing/02. Cloud Service and Deployment Models/01. Cloud Service and Deployment Models.md",
+                                },
+                                {
+                                    title: "02. Lab.md",
+                                    path: "Part I - Introduction to Cloud Computing/02. Cloud Service and Deployment Models/02. Lab.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part I - Introduction to Cloud Computing/02. Cloud Service and Deployment Models/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                        {
+                            title: "03. Cloud Economics",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. Cloud Economics.md",
+                                    path: "Part I - Introduction to Cloud Computing/03. Cloud Economics/01. Cloud Economics.md",
+                                },
+                                {
+                                    title: "02. Lab.md",
+                                    path: "Part I - Introduction to Cloud Computing/03. Cloud Economics/02. Lab.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part I - Introduction to Cloud Computing/03. Cloud Economics/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                    ],
+                },
+                "Part II - AWS Certified Cloud Practitioner (CLF-C02)": {
+                    type: "folder",
+                    children: [
+                        {
+                            title: "README.md",
+                            path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/README.md",
+                        },
+                        {
+                            title: "04. Introduction to AWS",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. Introduction to AWS.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/04. Introduction to AWS/01. Introduction to AWS.md",
+                                },
+                                {
+                                    title: "02. Lab.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/04. Introduction to AWS/02. Lab.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/04. Introduction to AWS/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                        {
+                            title: "05. AWS Global Infrastructure",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. AWS Global Infrastructure.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/05. AWS Global Infrastructure/01. AWS Global Infrastructure.md",
+                                },
+                                {
+                                    title: "02. Lab.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/05. AWS Global Infrastructure/02. Lab.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/05. AWS Global Infrastructure/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                        {
+                            title: "06. The AWS Frameworks",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. The AWS Frameworks.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/06. The AWS Frameworks/01. The AWS Frameworks.md",
+                                },
+                                {
+                                    title: "02. Lab.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/06. The AWS Frameworks/02. Lab.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/06. The AWS Frameworks/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                        {
+                            title: "07. Getting Access to AWS",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. Getting Access to AWS.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/07. Getting Access to AWS/01. Getting Access to AWS.md",
+                                },
+                                {
+                                    title: "02. Lab.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/07. Getting Access to AWS/02. Lab.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/07. Getting Access to AWS/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                        {
+                            title: "08. AWS Cloud Security",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. AWS Cloud Security.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/08. AWS Cloud Security/01. AWS Cloud Security.md",
+                                },
+                                {
+                                    title: "02. Lab.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/08. AWS Cloud Security/02. Lab.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/08. AWS Cloud Security/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                        {
+                            title: "09. Networking and Content Delivery",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. Networking and Content Delivery.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/09. Networking and Content Delivery/01. Networking and Content Delivery.md",
+                                },
+                                {
+                                    title: "02. Lab.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/09. Networking and Content Delivery/02. Lab.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/09. Networking and Content Delivery/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                        {
+                            title: "10. Compute",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. Compute.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/10. Compute/01. Compute.md",
+                                },
+                                {
+                                    title: "02. Lab.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/10. Compute/02. Lab.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/10. Compute/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                        {
+                            title: "11. Storage",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. Storage.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/11. Storage/01. Storage.md",
+                                },
+                                {
+                                    title: "02. Lab.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/11. Storage/02. Lab.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/11. Storage/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                        {
+                            title: "12. Databases",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. Databases.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/12. Databases/01. Databases.md",
+                                },
+                                {
+                                    title: "02. Lab.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/12. Databases/02. Lab.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/12. Databases/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                        {
+                            title: "13. Elasticity Load Balancing Monitoring",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. Elasticity, Load Balancing, and Monitoring.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/13. Elasticity Load Balancing Monitoring/01. Elasticity, Load Balancing, and Monitoring.md",
+                                },
+                                {
+                                    title: "02. Lab.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/13. Elasticity Load Balancing Monitoring/02. Lab.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/13. Elasticity Load Balancing Monitoring/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                        {
+                            title: "14. The Wider AWS Service Catalog",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. The Wider AWS Service Catalog.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/14. The Wider AWS Service Catalog/01. The Wider AWS Service Catalog.md",
+                                },
+                                {
+                                    title: "02. Lab.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/14. The Wider AWS Service Catalog/02. Lab.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/14. The Wider AWS Service Catalog/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                        {
+                            title: "15. Billing Pricing and Support",
+                            type: "folder",
+                            children: [
+                                {
+                                    title: "01. Billing, Pricing, and Support.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/15. Billing Pricing and Support/01. Billing, Pricing, and Support.md",
+                                },
+                                {
+                                    title: "02. Lab.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/15. Billing Pricing and Support/02. Lab.md",
+                                },
+                                {
+                                    title: "03. Chapter Questions.md",
+                                    path: "Part II - AWS Certified Cloud Practitioner (CLF-C02)/15. Billing Pricing and Support/03. Chapter Questions.md",
+                                },
+                            ],
+                        },
+                    ],
+                },
+                "Part III - AWS Certified Solutions Architect Associate (SAA-C03)":
+                    {
+                        type: "folder",
+                        children: [
+                            {
+                                title: "16. Cloud Architecting and the Architect Role.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 16 Cloud Architecting and the Architect Role/16-Chapter-16-Cloud-Architecting-and-the-Architect-Role.md",
+                            },
+                            {
+                                title: "17. Designing Secure Access.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 17 Designing Secure Access/17-Chapter-17-Designing-Secure-Access.md",
+                            },
+                            {
+                                title: "18. Designing the Storage Layer.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 18 Designing the Storage Layer/18-Chapter-18-Designing-the-Storage-Layer.md",
+                            },
+                            {
+                                title: "19. Designing the Compute Layer.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 19 Designing the Compute Layer/19-Chapter-19-Designing-the-Compute-Layer.md",
+                            },
+                            {
+                                title: "20. Designing the Database Layer.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 20 Designing the Database Layer/20-Chapter-20-Designing-the-Database-Layer.md",
+                            },
+                            {
+                                title: "21. Designing the Network Environment.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 21 Designing the Network Environment/21-Chapter-21-Designing-the-Network-Environment.md",
+                            },
+                            {
+                                title: "22. Connecting Networks.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 22 Connecting Networks/22-Chapter-22-Connecting-Networks.md",
+                            },
+                            {
+                                title: "23. Designing for Elasticity and High Availability.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 23 Designing for Elasticity and High Availability/23-Chapter-23-Designing-for-Elasticity-and-High-Availability.md",
+                            },
+                            {
+                                title: "24. Caching and Content Delivery.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 24 Caching and Content Delivery/24-Chapter-24-Caching-and-Content-Delivery.md",
+                            },
+                            {
+                                title: "25. Decoupled and Event Driven Architectures.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 25 Decoupled and Event Driven Architectures/25-Chapter-25-Decoupled-and-Event-Driven-Architectures.md",
+                            },
+                            {
+                                title: "26. Serverless Architectures and Microservices.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 26 Serverless Architectures and Microservices/26-Chapter-26-Serverless-Architectures-and-Microservices.md",
+                            },
+                            {
+                                title: "27. Automating the Architecture.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 27 Automating the Architecture/27-Chapter-27-Automating-the-Architecture.md",
+                            },
+                            {
+                                title: "28. Data Engineering and Analytics Patterns.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 28 Data Engineering and Analytics Patterns/28-Chapter-28-Data-Engineering-and-Analytics-Patterns.md",
+                            },
+                            {
+                                title: "29. Migration and Disaster Recovery.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 29 Migration and Disaster Recovery/29-Chapter-29-Migration-and-Disaster-Recovery.md",
+                            },
+                            {
+                                title: "30. Cost Optimized Architectures and Exam Readiness.md",
+                                path: "Part III - AWS Certified Solutions Architect Associate (SAA-C03)/Chapter 30 Cost Optimized Architectures and Exam Readiness/30-Chapter-30-Cost-Optimized-Architectures-and-Exam-Readiness.md",
+                            },
+                        ],
+                    },
+                "Part IV - Entry Level AWS Cloud Engineer Job Skills": {
+                    type: "folder",
+                    children: [
+                        {
+                            title: "31. The Entry Level Cloud Engineer Role.md",
+                            path: "Part IV - Entry Level AWS Cloud Engineer Job Skills/Chapter 31 The Entry Level Cloud Engineer Role/31-Chapter-31-The-Entry-Level-Cloud-Engineer-Role.md",
+                        },
+                        {
+                            title: "32. AWS CLI V2.md",
+                            path: "Part IV - Entry Level AWS Cloud Engineer Job Skills/Chapter 32 AWS CLI V2/32-Chapter-32-AWS-CLI-v2.md",
+                        },
+                        {
+                            title: "33. CLI Operations Compute Storage and Identity.md",
+                            path: "Part IV - Entry Level AWS Cloud Engineer Job Skills/Chapter 33 CLI Operations Compute Storage and Identity/33-Chapter-33-CLI-Operations-Compute-Storage-Identity.md",
+                        },
+                        {
+                            title: "34. CLI Operations Application and Data Services.md",
+                            path: "Part IV - Entry Level AWS Cloud Engineer Job Skills/Chapter 34 CLI Operations Application and Data Services/34-Chapter-34-CLI-Operations-Application-and-Data-Services.md",
+                        },
+                        {
+                            title: "35. CLI Operations Automation Containers and CloudShell.md",
+                            path: "Part IV - Entry Level AWS Cloud Engineer Job Skills/Chapter 35 CLI Operations Automation Containers and CloudShell/35-Chapter-35-CLI-Operations-Automation-Containers-CloudShell.md",
+                        },
+                        {
+                            title: "36. AWS SDKs.md",
+                            path: "Part IV - Entry Level AWS Cloud Engineer Job Skills/Chapter 36 AWS SDKs/36-Chapter-36-AWS-SDKs.md",
+                        },
+                        {
+                            title: "37. Infrastructure as Code with Terraform.md",
+                            path: "Part IV - Entry Level AWS Cloud Engineer Job Skills/Chapter 37 Infrastructure as Code with Terraform/37-Chapter-37-Infrastructure-as-Code-with-Terraform.md",
+                        },
+                        {
+                            title: "38. Working Practices and Capstone.md",
+                            path: "Part IV - Entry Level AWS Cloud Engineer Job Skills/Chapter 38 Working Practices and Capstone/38-Chapter-38-Working-Practices-and-Capstone.md",
+                        },
+                    ],
+                },
+                "Root Files": {
+                    type: "folder",
+                    children: [
+                        { title: "cc_syllabus.md", path: "../cc_syllabus.md" },
+                        { title: "AGENTS.md", path: "../AGENTS.md" },
+                    ],
+                },
+            };
+
+            const BASE_PATH = "AWS-Cloud/";
+            const MANIFEST_VERSION = "2026-09-12-v3-nested";
+            console.log(`[CourseViewer] Manifest version: ${MANIFEST_VERSION}`);
+            console.log(
+                `[CourseViewer] Total sections: ${Object.keys(FILE_MANIFEST).length}`,
+            );
+            let currentFile = null;
+            let allExpanded = true;
+
+            function buildTOC() {
+                const toc = document.getElementById("toc");
+                toc.innerHTML = "";
+
+                for (const [sectionName, sectionData] of Object.entries(
+                    FILE_MANIFEST,
+                )) {
+                    const section = document.createElement("div");
+                    section.className = "toc-section";
+                    section.dataset.section = sectionName;
+
+                    // Count total files in this section (recursively)
+                    const fileCount = countFiles(sectionData);
+
+                    const header = document.createElement("div");
+                    header.className = "section-header";
+                    header.innerHTML = `
+                        <span>${sectionName}</span>
+                        <span class="file-count">${fileCount} files</span>
+                        <span class="chevron">▶</span>
+                    `;
+                    header.addEventListener("click", () =>
+                        toggleSection(section),
+                    );
+
+                    const items = document.createElement("ul");
+                    items.className = "toc-items";
+                    items.role = "list";
+
+                    // Recursively build the tree
+                    buildTreeItems(sectionData.children, items, sectionName);
+
+                    section.appendChild(header);
+                    section.appendChild(items);
+                    toc.appendChild(section);
+                }
+            }
+
+            function countFiles(node) {
+                if (!node || !node.children) return 0;
+                let count = 0;
+                for (const child of node.children) {
+                    if (child.type === "folder") {
+                        count += countFiles(child);
+                    } else {
+                        count++;
+                    }
+                }
+                return count;
+            }
+
+            function buildTreeItems(nodes, parentList, sectionName) {
+                if (!nodes) return;
+                for (const node of nodes) {
+                    const li = document.createElement("li");
+                    if (node.type === "folder") {
+                        li.className = "toc-item toc-folder";
+                        li.innerHTML = `<button class="toc-link" tabindex="0">${node.title}</button>`;
+
+                        const subItems = document.createElement("ul");
+                        subItems.className = "toc-items";
+                        subItems.role = "list";
+                        buildTreeItems(node.children, subItems, sectionName);
+                        li.appendChild(subItems);
+
+                        // Make folder clickable to expand/collapse
+                        li.querySelector(".toc-link").addEventListener(
+                            "click",
+                            (e) => {
+                                e.stopPropagation();
+                                li.classList.toggle("collapsed");
+                            },
+                        );
+                    } else {
+                        li.className = "toc-item";
+                        li.dataset.path = node.path;
+                        li.dataset.section = sectionName;
+                        li.innerHTML = `<button class="toc-link" tabindex="0">${node.title}</button>`;
+                        li.addEventListener("click", (e) => {
+                            if (
+                                e.target.tagName === "BUTTON" ||
+                                e.target === li
+                            ) {
+                                loadFile(node.path, node.title, sectionName);
+                            }
+                        });
+                        li.addEventListener("keydown", (e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                loadFile(node.path, node.title, sectionName);
+                            }
+                        });
+                    }
+                    parentList.appendChild(li);
+                }
+            }
+
+            function toggleSection(section) {
+                const isCollapsed = section.classList.toggle("collapsed");
+                const header = section.querySelector(".section-header");
+                header.classList.toggle("collapsed", isCollapsed);
+            }
+
+            function toggleAllSections() {
+                const sections = document.querySelectorAll(".toc-section");
+                const btn = document.getElementById("toggleAll");
+                allExpanded = !allExpanded;
+                btn.textContent = allExpanded ? "Collapse All" : "Expand All";
+
+                sections.forEach((section) => {
+                    const isCollapsed = section.classList.contains("collapsed");
+                    if (allExpanded && isCollapsed) {
+                        toggleSection(section);
+                    } else if (!allExpanded && !isCollapsed) {
+                        toggleSection(section);
+                    }
+                });
+            }
+
+            async function loadFile(relativePath, title, sectionName) {
+                const body = document.getElementById("markdownBody");
+                const pageTitle = document.getElementById("pageTitle");
+                const breadcrumb = document.getElementById("breadcrumb");
+
+                body.innerHTML = '<div class="loading">Loading...</div>';
+                pageTitle.textContent = title;
+                breadcrumb.innerHTML = `
+                <a href="#" onclick="showWelcome(); return false;">Home</a> 
+                / <a href="#" onclick="showSection('${sectionName}'); return false;">${sectionName}</a> 
+                / ${title}
+            `;
+
+                document
+                    .querySelectorAll(".toc-item")
+                    .forEach((item) => item.classList.remove("active"));
+                const escapedPath = CSS.escape(relativePath);
+                document
+                    .querySelector(`.toc-item[data-path="${escapedPath}"]`)
+                    ?.classList.add("active");
+                currentFile = relativePath;
+
+                const fullPath = relativePath.startsWith("../")
+                    ? relativePath
+                    : BASE_PATH + relativePath;
+                const cacheBuster = `?v=${MANIFEST_VERSION}&t=${Date.now()}`;
+
+                try {
+                    const response = await fetch(fullPath + cacheBuster);
+                    if (!response.ok)
+                        throw new Error(
+                            `HTTP ${response.status}: ${response.statusText}`,
+                        );
+                    const markdown = await response.text();
+                    renderMarkdown(markdown, relativePath);
+                } catch (err) {
+                    body.innerHTML = `<div class="error">Failed to load "${title}": ${err.message}<br><small>Path attempted: ${fullPath}</small></div>`;
+                    console.error("Load error:", err);
+                }
+            }
+
+            function renderMarkdown(markdown, relativePath) {
+                const body = document.getElementById("markdownBody");
+                const hasHljs = typeof hljs !== "undefined";
+
+                marked.setOptions({
+                    highlight: (code, lang) => {
+                        if (!hasHljs) return code;
+                        if (lang && hljs.getLanguage(lang)) {
+                            return hljs.highlight(code, { language: lang })
+                                .value;
+                        }
+                        return hljs.highlightAuto(code).value;
+                    },
+                    breaks: true,
+                    gfm: true,
+                });
+                let html = marked.parse(markdown);
+
+                // Rewrite relative image paths to be absolute from server root
+                if (relativePath && !relativePath.startsWith("../")) {
+                    const dir = relativePath.substring(
+                        0,
+                        relativePath.lastIndexOf("/") + 1,
+                    );
+                    const basePath = BASE_PATH + dir;
+                    html = html.replace(
+                        /<img\s+src="([^"]+)"/g,
+                        (match, src) => {
+                            if (
+                                src.startsWith("http") ||
+                                src.startsWith("/") ||
+                                src.startsWith("data:")
+                            ) {
+                                return match;
+                            }
+                            return `<img src="${basePath}${src}"`;
+                        },
+                    );
+                }
+
+                body.innerHTML = html;
+
+                if (hasHljs) {
+                    document
+                        .querySelectorAll("pre code")
+                        .forEach((block) => hljs.highlightElement(block));
+                }
+
+                // Render mermaid diagrams
+                if (typeof mermaid !== "undefined") {
+                    mermaid.initialize({
+                        startOnLoad: false,
+                        theme: "default",
+                    });
+                    document
+                        .querySelectorAll("code.language-mermaid")
+                        .forEach((block, i) => {
+                            const pre = block.parentElement;
+                            if (!pre || pre.tagName !== "PRE") return;
+                            const div = document.createElement("div");
+                            div.className = "mermaid";
+                            div.id = `mermaid-${i}`;
+                            div.textContent = block.textContent;
+                            pre.replaceWith(div);
+                        });
+                    mermaid.run();
+                }
+            }
+
+            function showWelcome() {
+                const body = document.getElementById("markdownBody");
+                const pageTitle = document.getElementById("pageTitle");
+                const breadcrumb = document.getElementById("breadcrumb");
+
+                pageTitle.textContent = "Welcome";
+                breadcrumb.innerHTML = "<span>Home</span>";
+                document
+                    .querySelectorAll(".toc-item")
+                    .forEach((item) => item.classList.remove("active"));
+                currentFile = null;
+
+                body.innerHTML = `
+                <h1>Cloud Computing Course Materials</h1>
+                <p>Welcome to the Cloud Computing course (CSIT 8th Sem) materials viewer. This repository contains:</p>
+                <ul>
+                    <li><strong>Course Syllabus</strong> - Official course outline and requirements</li>
+                    <li><strong>Part I</strong> - Introduction to Cloud Computing fundamentals</li>
+                    <li><strong>Part II</strong> - AWS Certified Cloud Practitioner (CLF-C02) study materials</li>
+                    <li><strong>Part III</strong> - AWS Certified Solutions Architect Associate (SAA-C03) study materials</li>
+                    <li><strong>Part IV</strong> - Entry Level AWS Cloud Engineer Job Skills</li>
+                </ul>
+                <p>Select a document from the sidebar to start reading. The table of contents on the left is collapsible — click section headers to expand/collapse.</p>
+                <hr>
+                <h2>Quick Links</h2>
+                <ul>
+                    <li><a href="#" onclick="loadFile('../cc_syllabus.md', 'Course Syllabus (cc_syllabus.md)', 'Root Files'); return false;">Course Syllabus (cc_syllabus.md)</a></li>
+                    <li><a href="#" onclick="loadFile('../AGENTS.md', 'AGENTS.md', 'Root Files'); return false;">AGENTS.md</a></li>
+                </ul>
+            `;
+            }
+
+            function showSection(sectionName) {
+                const escapedName = CSS.escape(sectionName);
+                const section = document.querySelector(
+                    `.toc-section[data-section="${escapedName}"]`,
+                );
+                if (section && section.classList.contains("collapsed")) {
+                    toggleSection(section);
+                }
+            }
+
+            document
+                .getElementById("toggleAll")
+                .addEventListener("click", toggleAllSections);
+
+            buildTOC();
+            showWelcome();
+        </script>
+    </body>
+</html>
