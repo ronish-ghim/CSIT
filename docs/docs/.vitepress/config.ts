@@ -8,7 +8,7 @@ export default defineConfig({
   lang: 'en-US',
   
   // Base for GitHub Pages (repository name)
-  base: '/8th-sem/',
+  base: '/CSIT/',
   
   // Ignore dead links for external resources and non-VitePress markdown files
   ignoreDeadLinks: ['/Introduction-to-Cloud-Computing-Lab/**', '/lab_data/**', '/cc_syllabus', '/decision-support/unit-*'],
