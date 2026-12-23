@@ -1,0 +1,117 @@
+import { defineConfig } from 'vitepress'
+import mermaid from 'markdown-it-mermaid'
+
+// https://vitepress.vuejs.org/config/app-configs
+export default defineConfig({
+  title: 'CSIT 8th Semester',
+  description: 'Course notes for Advanced Database, Cloud Computing, and Decision Support System',
+  lang: 'en-US',
+  
+  // Base for GitHub Pages (repository name)
+  base: '/8th-sem/',
+  
+  // Ignore dead links for external resources and non-VitePress markdown files
+  ignoreDeadLinks: ['/Introduction-to-Cloud-Computing-Lab/**', '/lab_data/**', '/cc_syllabus', '/decision-support/unit-*'],
+  
+  // Enable Mermaid diagrams
+  markdown: {
+    config: (md) => {
+      md.use(mermaid.default || mermaid)
+    }
+  },
+
+  themeConfig: {
+    // Site logo
+    logo: '/logo.svg',
+    
+    // Navigation bar
+    nav: [
+      { text: 'Home', link: '/' },
+      { text: 'Advanced Database', link: '/advanced-db/unit-1' },
+      { text: 'Cloud Computing', link: '/cloud-computing/unit-1' },
+      { text: 'Decision Support System', link: '/decision-support/unit-1' },
+      { text: 'Syllabus', link: '/syllabus' }
+    ],
+
+    // Sidebar navigation - organized by course
+    sidebar: {
+      '/advanced-db/': [
+        {
+          text: 'Advanced Database',
+          items: [
+            { text: 'Unit 1: EER Model', link: '/advanced-db/unit-1' },
+            { text: 'Unit 2: Object & Object-Relational DB', link: '/advanced-db/unit-2' },
+            { text: 'Unit 3: Query Processing & Optimization', link: '/advanced-db/unit-3' },
+            { text: 'Unit 4: Distributed Database', link: '/advanced-db/unit-4' },
+            { text: 'Unit 5: Advanced Database Models', link: '/advanced-db/unit-5' },
+            { text: 'Lab Sheets', link: '/advanced-db/lab' },
+            { text: 'Heuristic Query Optimization', link: '/advanced-db/heuristic-optimization' }
+          ]
+        }
+      ],
+      '/cloud-computing/': [
+        {
+          text: 'Cloud Computing',
+          items: [
+            { text: 'Unit 1: Introduction to Cloud Computing', link: '/cloud-computing/unit-1' },
+            { text: 'Unit 2: Cloud Computing Architecture', link: '/cloud-computing/unit-2' },
+            { text: 'Unit 3: Cloud Virtualization Technology', link: '/cloud-computing/unit-3' },
+            { text: 'Unit 4: Cloud Programming Models', link: '/cloud-computing/unit-4' },
+            { text: 'Unit 5: Cloud Security', link: '/cloud-computing/unit-5' },
+            { text: 'Unit 6: Cloud Platforms & Applications', link: '/cloud-computing/unit-6' },
+            { text: 'Lab Resources', link: '/cloud-computing/lab' },
+            { text: 'Syllabus', link: '/cloud-computing/syllabus' }
+          ]
+        }
+      ],
+      '/decision-support/': [
+        {
+          text: 'Decision Support System',
+          items: [
+            { text: 'Unit 1: Business Decision Making', link: '/decision-support/unit-1' },
+            { text: 'Unit 2: DSS Development & Evaluation', link: '/decision-support/unit-2' },
+            { text: 'Unit 3: Building DSS', link: '/decision-support/unit-3' },
+            { text: 'Unit 4: Expert Systems', link: '/decision-support/unit-4' },
+            { text: 'Unit 5: Fuzzy Expert Systems', link: '/decision-support/unit-5' },
+            { text: 'Exam FAQ', link: '/decision-support/faq' }
+          ]
+        }
+      ]
+    },
+
+    // Social links
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/yourusername/8th-sem' }
+    ],
+
+    // Footer
+    footer: {
+      message: 'Released under the MIT License.',
+      copyright: 'Copyright © 2024 CSIT 8th Semester Notes'
+    },
+
+    // Search
+    search: {
+      provider: 'local'
+    },
+
+    // Edit link
+    editLink: {
+      pattern: 'https://github.com/yourusername/8th-sem/edit/main/docs/docs/:path',
+      text: 'Edit this page on GitHub'
+    },
+
+    // Last updated
+    lastUpdated: true,
+    lastUpdatedText: 'Last Updated'
+  },
+
+  // Head metadata
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
+    ['meta', { name: 'theme-color', content: '#2c5f7c' }],
+    ['meta', { property: 'og:title', content: 'CSIT 8th Semester - Course Notes' }],
+    ['meta', { property: 'og:description', content: 'Advanced Database, Cloud Computing, Decision Support System' }],
+    ['meta', { property: 'og:type', content: 'website' }]
+  ]
+})
