@@ -446,8 +446,8 @@ It classifies IT applications according to their impact on **current business op
 ```mermaid
 quadrantChart
     title Strategic Impact Grid
-    x-axis Low --> High "New IS/IT Impact"
-    y-axis Low --> High "Existing IS/IT Impact"
+    x-axis Low --> "New IS/IT Impact"
+    y-axis Low --> "Existing IS/IT Impact"
     quadrant-1 STRATEGIC
     quadrant-2 TURNAROUND
     quadrant-3 SUPPORT

@@ -1,8 +1,8 @@
 import { defineConfig } from 'vitepress'
-import mermaid from 'markdown-it-mermaid'
+import { withMermaid } from 'vitepress-plugin-mermaid'
 
 // https://vitepress.vuejs.org/config/app-configs
-export default defineConfig({
+export default withMermaid(defineConfig({
   title: 'CSIT 8th Semester',
   description: 'Course notes for Advanced Database, Cloud Computing, and Decision Support System',
   lang: 'en-US',
@@ -13,10 +13,10 @@ export default defineConfig({
   // Allow out-of-root resource links (PDFs, lab files) that aren't part of the VitePress site
   ignoreDeadLinks: true,
   
-  // Enable Mermaid diagrams
-  markdown: {
-    config: (md) => {
-      md.use(mermaid.default || mermaid)
+  // Mermaid 11 depends on fastdom UMD files; pre-bundle them so Vite dev exposes default exports
+  vite: {
+    optimizeDeps: {
+      include: ['fastdom', 'fastdom/extensions/fastdom-promised.js']
     }
   },
 
@@ -114,4 +114,4 @@ export default defineConfig({
     ['meta', { property: 'og:description', content: 'Advanced Database, Cloud Computing, Decision Support System' }],
     ['meta', { property: 'og:type', content: 'website' }]
   ]
-})
+}))
