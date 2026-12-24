@@ -1,6 +1,6 @@
 # Cloud Computing - Syllabus
 
-**Source:** [cc_syllabus.md](https://github.com/yourusername/8th-sem/blob/main/cc_syllabus.md)
+**Source:** [cc_syllabus.md](https://github.com/ronish-ghim/CSIT/blob/main/Cloud_Computing/cc_syllabus.md)
 
 ---
 

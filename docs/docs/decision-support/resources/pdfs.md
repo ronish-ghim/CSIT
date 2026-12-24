@@ -101,7 +101,7 @@ All course reference materials organized by unit.
 ## Note on File Access
 
 The PDF links above are relative to the GitHub Pages deployment. If downloading doesn't work:
-1. Go to the [GitHub repository](https://github.com/yourusername/decision-support-system)
+1. Go to the [GitHub repository](https://github.com/ronish-ghim/CSIT)
 2. Navigate to the root folder
 3. Click on any PDF file → "Raw" → Save
 

@@ -81,7 +81,7 @@ export default withMermaid(defineConfig({
 
     // Social links
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/yourusername/8th-sem' }
+      { icon: 'github', link: 'https://github.com/ronish-ghim/CSIT' }
     ],
 
     // Footer
@@ -97,7 +97,7 @@ export default withMermaid(defineConfig({
 
     // Edit link
     editLink: {
-      pattern: 'https://github.com/yourusername/8th-sem/edit/main/docs/docs/:path',
+      pattern: 'https://github.com/ronish-ghim/CSIT/edit/main/docs/docs/:path',
       text: 'Edit this page on GitHub'
     },
 

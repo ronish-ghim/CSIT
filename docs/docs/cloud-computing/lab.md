@@ -422,8 +422,8 @@ docker push <account>.dkr.ecr.us-east-1.amazonaws.com/myapp:v1
 
 ## Download Lab Data
 
-📁 [Lab Data Folder](https://github.com/yourusername/8th-sem/tree/main/docs/lab_data)
-📁 [Lab Instructions](https://github.com/yourusername/8th-sem/tree/main/docs/Introduction-to-Cloud-Computing-Lab)
+📁 [Lab Data Folder](https://github.com/ronish-ghim/CSIT/tree/main/docs/resources/labs/lab_data)
+📁 [Lab Instructions](https://github.com/ronish-ghim/CSIT/tree/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab)
 
 ---
 
