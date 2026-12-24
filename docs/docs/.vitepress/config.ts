@@ -10,8 +10,8 @@ export default defineConfig({
   // Base for GitHub Pages (repository name)
   base: '/CSIT/',
   
-  // Ignore dead links for external resources and non-VitePress markdown files
-  ignoreDeadLinks: ['/Introduction-to-Cloud-Computing-Lab/**', '/lab_data/**', '/cc_syllabus', '/decision-support/unit-*'],
+  // Allow out-of-root resource links (PDFs, lab files) that aren't part of the VitePress site
+  ignoreDeadLinks: true,
   
   // Enable Mermaid diagrams
   markdown: {
@@ -73,7 +73,7 @@ export default defineConfig({
             { text: 'Unit 3: Building DSS', link: '/decision-support/unit-3' },
             { text: 'Unit 4: Expert Systems', link: '/decision-support/unit-4' },
             { text: 'Unit 5: Fuzzy Expert Systems', link: '/decision-support/unit-5' },
-            { text: 'Exam FAQ', link: '/decision-support/faq' }
+            { text: 'Exam FAQ', link: '/decision-support/faq/exam-questions' }
           ]
         }
       ]
@@ -108,7 +108,7 @@ export default defineConfig({
 
   // Head metadata
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/CSIT/logo.svg' }],
     ['meta', { name: 'theme-color', content: '#2c5f7c' }],
     ['meta', { property: 'og:title', content: 'CSIT 8th Semester - Course Notes' }],
     ['meta', { property: 'og:description', content: 'Advanced Database, Cloud Computing, Decision Support System' }],

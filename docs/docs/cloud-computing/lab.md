@@ -8,16 +8,16 @@
 
 | Lab | Topic | Resources |
 |-----|-------|-----------|
-| **Lab 1** | AWS Account Setup & IAM | [Lab 01 Instructions](../Introduction-to-Cloud-Computing-Lab/Lab%2001%20-%20Introduction%20to%20AWS%20Cloud%20and%20Account%20Setup.md) |
-| **Lab 2** | EC2 & Web Server Deployment | [Lab 02 Instructions](../Introduction-to-Cloud-Computing-Lab/Lab%2002%20-%20Exploring%20Cloud%20Service%20Models%20(IaaS,%20PaaS,%20SaaS).md) |
-| **Lab 3** | S3 Static Website Hosting | [Lab 03 Instructions](../Introduction-to-Cloud-Computing-Lab/Lab%2003%20-%20Cloud%20Storage%20Services.md) |
-| **Lab 4** | VPC & Networking | [Lab 04 Instructions](../Introduction-to-Cloud-Computing-Lab/Lab%2004%20-%20Cloud%20Computing%20Architecture%20-%20Public,%20Private,%20and%20Hybrid%20Cloud.md) |
-| **Lab 5** | RDS & Database Connectivity | [Lab 11 Instructions](../Introduction-to-Cloud-Computing-Lab/Lab%2011%20-%20Database%20as%20a%20Service%20-%20Amazon%20RDS%20and%20DynamoDB.md) |
-| **Lab 6** | Lambda & Serverless | [Lab 09 Instructions](../Introduction-to-Cloud-Computing-Lab/Lab%2009%20-%20Serverless%20Computing%20with%20AWS%20Lambda.md) |
-| **Lab 7** | Auto Scaling & Load Balancing | [Lab 06 Instructions](../Introduction-to-Cloud-Computing-Lab/Lab%2006%20-%20Load%20Balancing%20and%20Auto%20Scaling.md) |
-| **Lab 8** | CloudFormation / IaC | [Lab 12 Instructions](../Introduction-to-Cloud-Computing-Lab/Lab%2012%20-%20Infrastructure%20as%20Code%20with%20AWS%20CloudFormation.md) |
-| **Lab 9** | Monitoring & Logging | [Lab 13 Instructions](../Introduction-to-Cloud-Computing-Lab/Lab%2013%20-%20Elasticity%20Load%20Balancing%20Monitoring.md) |
-| **Lab 10** | Docker & Container Basics | [Lab 10 Instructions](../Introduction-to-Cloud-Computing-Lab/Lab%2010%20-%20Web%20Services%20and%20Application%20Deployment.md) |
+| **Lab 1** | AWS Account Setup & IAM | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2001%20-%20Introduction%20to%20AWS%20Cloud%20and%20Account%20Setup.md" target="_blank" rel="noreferrer">Lab 01 Instructions</a> |
+| **Lab 2** | EC2 & Web Server Deployment | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2002%20-%20Exploring%20Cloud%20Service%20Models%20(IaaS,%20PaaS,%20SaaS).md" target="_blank" rel="noreferrer">Lab 02 Instructions</a> |
+| **Lab 3** | S3 Static Website Hosting | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2003%20-%20Cloud%20Storage%20Services.md" target="_blank" rel="noreferrer">Lab 03 Instructions</a> |
+| **Lab 4** | VPC & Networking | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2004%20-%20Cloud%20Computing%20Architecture%20-%20Public,%20Private,%20and%20Hybrid%20Cloud.md" target="_blank" rel="noreferrer">Lab 04 Instructions</a> |
+| **Lab 5** | RDS & Database Connectivity | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2011%20-%20Database%20as%20a%20Service%20-%20Amazon%20RDS%20and%20DynamoDB.md" target="_blank" rel="noreferrer">Lab 11 Instructions</a> |
+| **Lab 6** | Lambda & Serverless | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2009%20-%20Serverless%20Computing%20with%20AWS%20Lambda.md" target="_blank" rel="noreferrer">Lab 09 Instructions</a> |
+| **Lab 7** | Auto Scaling & Load Balancing | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2006%20-%20Load%20Balancing%20and%20Auto%20Scaling.md" target="_blank" rel="noreferrer">Lab 06 Instructions</a> |
+| **Lab 8** | CloudFormation / IaC | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2012%20-%20Infrastructure%20as%20Code%20with%20AWS%20CloudFormation.md" target="_blank" rel="noreferrer">Lab 12 Instructions</a> |
+| **Lab 9** | Monitoring & Logging | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2013%20-%20Elasticity%20Load%20Balancing%20Monitoring.md" target="_blank" rel="noreferrer">Lab 13 Instructions</a> |
+| **Lab 10** | Docker & Container Basics | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2010%20-%20Web%20Services%20and%20Application%20Deployment.md" target="_blank" rel="noreferrer">Lab 10 Instructions</a> |
 
 ---
 

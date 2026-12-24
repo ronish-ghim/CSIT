@@ -171,10 +171,10 @@
 
 ## Related Pages
 
-- [Unit 1: Business Decision Making](/decision-support/unit-1)
-- [Unit 2: DSS Development & Evaluation](/decision-support/unit-2)
-- [Unit 3: Building DSS](/decision-support/unit-3)
-- [Unit 4: Expert Systems](/decision-support/unit-4)
-- [Unit 5: Fuzzy Expert Systems](/decision-support/unit-5)
+- [Unit 1: Business Decision Making](/decision-support/units/unit-1)
+- [Unit 2: DSS Development & Evaluation](/decision-support/units/unit-2)
+- [Unit 3: Building DSS](/decision-support/units/unit-3)
+- [Unit 4: Expert Systems](/decision-support/units/unit-4)
+- [Unit 5: Fuzzy Expert Systems](/decision-support/units/unit-5)
 - [Exam FAQ](/decision-support/faq/exam-questions)
 - [PDF Resources](/decision-support/resources/pdfs)

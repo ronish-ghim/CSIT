@@ -14,7 +14,7 @@ hero:
       link: /cloud-computing/unit-1
     - theme: alt
       text: Decision Support System
-      link: /decision-support/unit-1
+      link: /decision-support/units/unit-1
     - theme: alt
       text: Syllabus
       link: /syllabus
@@ -28,7 +28,7 @@ features:
     link: /cloud-computing/unit-1
   - title: Decision Support System
     details: DSS Architecture, Expert Systems, Fuzzy Logic, Mamdani/Sugeno FIS, Strategic Impact Grid
-    link: /decision-support/unit-1
+    link: /decision-support/units/unit-1
   - title: Lab Resources
     details: Practical sheets, AWS labs, Cloud programming exercises
     link: /advanced-db/lab
@@ -87,7 +87,7 @@ This site contains comprehensive study materials for **three core courses** in t
 |--------|------|
 | **Start with ADBMS** | [Unit 1: EER Model](/advanced-db/unit-1) |
 | **Start with Cloud** | [Unit 1: Introduction](/cloud-computing/unit-1) |
-| **Start with DSS** | [Unit 1: Business Decision Making](/decision-support/unit-1) |
+| **Start with DSS** | [Unit 1: Business Decision Making](/decision-support/units/unit-1) |
 | **Exam FAQ (DSS)** | [Solved Questions](/decision-support/faq/exam-questions) |
 | **Lab Resources** | [ADBMS Lab](/advanced-db/lab) / [Cloud Lab](/cloud-computing/lab) |
 | **Download Syllabus** | [PDF Syllabus](/syllabus) |

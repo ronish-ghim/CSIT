@@ -1,0 +1,202 @@
+/**
+ * VitePress 1.0.0-alpha.28 renders home-page markdown directly in .VPHome
+ * without the .vp-doc wrapper, so vp-doc.css doesn't style it. Apply the same
+ * typography to the <Content /> wrapper on the home page.
+ */
+
+.VPHome > div[style*="position"] {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 0 24px;
+  line-height: 28px;
+}
+
+@media (min-width: 640px) {
+  .VPHome > div[style*="position"] {
+    padding: 0 48px;
+  }
+}
+
+@media (min-width: 960px) {
+  .VPHome > div[style*="position"] {
+    padding: 0 64px;
+  }
+}
+
+/* Headings */
+.VPHome > div[style*="position"] h1,
+.VPHome > div[style*="position"] h2,
+.VPHome > div[style*="position"] h3,
+.VPHome > div[style*="position"] h4,
+.VPHome > div[style*="position"] h5,
+.VPHome > div[style*="position"] h6 {
+  position: relative;
+  font-weight: 600;
+  outline: none;
+}
+
+.VPHome > div[style*="position"] h1 {
+  letter-spacing: -0.02em;
+  line-height: 40px;
+  font-size: 28px;
+}
+
+.VPHome > div[style*="position"] h2 {
+  margin: 48px 0 16px;
+  border-top: 1px solid var(--vp-c-divider-light);
+  padding-top: 24px;
+  letter-spacing: -0.02em;
+  line-height: 32px;
+  font-size: 24px;
+}
+
+.VPHome > div[style*="position"] h3 {
+  margin: 32px 0 0;
+  letter-spacing: -0.01em;
+  line-height: 28px;
+  font-size: 20px;
+}
+
+.VPHome > div[style*="position"] h4 {
+  margin: 24px 0 0;
+  line-height: 24px;
+  font-size: 18px;
+}
+
+.VPHome > div[style*="position"] .header-anchor {
+  float: left;
+  margin-left: -0.87em;
+  padding-right: 0.23em;
+  font-weight: 500;
+  opacity: 0;
+  transition: color 0.25s, opacity 0.25s;
+}
+
+.VPHome > div[style*="position"] h1:hover .header-anchor,
+.VPHome > div[style*="position"] h1 .header-anchor:focus,
+.VPHome > div[style*="position"] h2:hover .header-anchor,
+.VPHome > div[style*="position"] h2 .header-anchor:focus,
+.VPHome > div[style*="position"] h3:hover .header-anchor,
+.VPHome > div[style*="position"] h3 .header-anchor:focus,
+.VPHome > div[style*="position"] h4:hover .header-anchor,
+.VPHome > div[style*="position"] h4 .header-anchor:focus,
+.VPHome > div[style*="position"] h5:hover .header-anchor,
+.VPHome > div[style*="position"] h5 .header-anchor:focus,
+.VPHome > div[style*="position"] h6:hover .header-anchor,
+.VPHome > div[style*="position"] h6 .header-anchor:focus {
+  opacity: 1;
+}
+
+@media (min-width: 768px) {
+  .VPHome > div[style*="position"] h1 {
+    font-size: 32px;
+  }
+}
+
+/* Paragraphs and inline elements */
+.VPHome > div[style*="position"] p,
+.VPHome > div[style*="position"] summary {
+  margin: 16px 0;
+}
+
+.VPHome > div[style*="position"] blockquote {
+  margin: 16px 0;
+  border-left: 2px solid var(--vp-c-divider);
+  padding-left: 16px;
+}
+
+.VPHome > div[style*="position"] blockquote > p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--vp-c-text-2);
+}
+
+.VPHome > div[style*="position"] a {
+  font-weight: 500;
+  color: var(--vp-c-brand);
+  text-decoration-style: dotted;
+  transition: color 0.25s;
+}
+
+.VPHome > div[style*="position"] a:hover {
+  color: var(--vp-c-brand-dark);
+}
+
+.VPHome > div[style*="position"] strong {
+  font-weight: 600;
+}
+
+/* Lists */
+.VPHome > div[style*="position"] ul,
+.VPHome > div[style*="position"] ol {
+  padding-left: 1.25rem;
+  margin: 16px 0;
+}
+
+.VPHome > div[style*="position"] ul {
+  list-style: disc;
+}
+
+.VPHome > div[style*="position"] ol {
+  list-style: decimal;
+}
+
+.VPHome > div[style*="position"] li + li {
+  margin-top: 8px;
+}
+
+.VPHome > div[style*="position"] li > ol,
+.VPHome > div[style*="position"] li > ul {
+  margin: 8px 0 0;
+}
+
+/* Tables */
+.VPHome > div[style*="position"] table {
+  display: block;
+  border-collapse: collapse;
+  margin: 20px 0;
+  overflow-x: auto;
+}
+
+.VPHome > div[style*="position"] tr {
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.VPHome > div[style*="position"] tr:nth-child(2n) {
+  background-color: var(--vp-c-bg-soft);
+}
+
+.VPHome > div[style*="position"] th,
+.VPHome > div[style*="position"] td {
+  border: 1px solid var(--vp-c-divider);
+  padding: 12px 16px;
+}
+
+.VPHome > div[style*="position"] th {
+  font-size: 16px;
+  font-weight: 600;
+  background-color: var(--vp-c-white-soft);
+}
+
+.dark .VPHome > div[style*="position"] th {
+  background-color: var(--vp-c-black);
+}
+
+/* Divider and inline code */
+.VPHome > div[style*="position"] hr {
+  margin: 16px 0;
+  border: none;
+  border-top: 1px solid var(--vp-c-divider-light);
+}
+
+.VPHome > div[style*="position"] :not(pre) > code {
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: var(--vp-code-font-size);
+  color: var(--vp-c-text-code);
+  background-color: var(--vp-c-bg-mute);
+}
+
+.VPHome > div[style*="position"] a > code {
+  color: var(--vp-c-brand);
+}
