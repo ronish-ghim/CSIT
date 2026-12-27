@@ -79,6 +79,7 @@ const featured = computed(() => [
       <p class="Hero__desc">
         Unit-wise notes, diagrams, lab guides, and original course slides for
         <strong>Advanced Database</strong>, <strong>Cloud Computing</strong>, and <strong>Decision Support System</strong> — organized for exam preparation.
+        <a class="Hero__disclaimer" href="#study-material-disclaimer">Study material disclaimer</a>
       </p>
 
       <div class="Hero__search-wrap">

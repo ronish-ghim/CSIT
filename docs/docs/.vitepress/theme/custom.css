@@ -1723,9 +1723,48 @@ a.SourceChip:hover {
   border-top: 1px solid var(--ui-border-soft);
 }
 
-.VPFooter {
+.StudyDisclaimer {
   border-top: 1px solid var(--ui-border-soft);
   background: var(--ui-surface);
+  padding: 32px 24px;
+  scroll-margin-top: calc(var(--vp-nav-height, 64px) + 16px);
+}
+
+.StudyDisclaimer__content {
+  max-width: 720px;
+  margin-inline: auto;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.StudyDisclaimer h2 {
+  margin-bottom: 8px;
+  color: var(--vp-c-text-1);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.StudyDisclaimer p + p {
+  margin-top: 8px;
+}
+
+.Hero__disclaimer {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 960px) {
+  .VPSidebar ~ .StudyDisclaimer {
+    margin-left: var(--vp-sidebar-width);
+  }
+}
+
+@media (min-width: 1440px) {
+  .VPSidebar ~ .StudyDisclaimer {
+    margin-left: calc((100% - (var(--vp-layout-max-width) - 64px)) / 2 + var(--vp-sidebar-width) - 32px);
+  }
 }
 
 /* Home-page markdown typography (VitePress alpha.28 omits .vp-doc in .VPHome) */

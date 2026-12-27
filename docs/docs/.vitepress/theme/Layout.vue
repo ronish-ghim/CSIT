@@ -40,5 +40,25 @@ const isHome = () => frontmatter.value.layout === 'home'
     <template #doc-before>
       <PageMeta />
     </template>
+
+    <template #layout-bottom>
+      <footer id="study-material-disclaimer" class="StudyDisclaimer" aria-labelledby="study-disclaimer-heading">
+        <div class="StudyDisclaimer__content">
+          <h2 id="study-disclaimer-heading">Study material disclaimer</h2>
+          <p>
+            I put this site together to help me prepare for my exams. Some resources are lecture notes
+            and slides from my professors or other sources. I do not own those original materials.
+            They belong to their respective rights holders. Some of the study notes were expanded
+            or refined with AI assistance.
+          </p>
+          <p>
+            This is an unofficial study aid. The notes may contain errors or omissions. Please check
+            important details against the official syllabus, lecture materials, or your instructor's
+            guidance. Use these notes at your own discretion. I make no guarantee of accuracy or
+            completeness and take no responsibility for outcomes from relying on them.
+          </p>
+        </div>
+      </footer>
+    </template>
   </Layout>
 </template>

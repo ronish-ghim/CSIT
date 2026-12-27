@@ -117,12 +117,6 @@ export default withMermaid(defineConfig({
       { icon: 'github', link: 'https://github.com/ronish-ghim/CSIT' }
     ],
 
-    // Footer
-    footer: {
-      message: 'Released under the MIT License.',
-      copyright: 'Copyright © 2024 CSIT 8th Semester Notes'
-    },
-
     // Edit link
     editLink: {
       pattern: 'https://github.com/ronish-ghim/CSIT/edit/main/docs/docs/:path',
