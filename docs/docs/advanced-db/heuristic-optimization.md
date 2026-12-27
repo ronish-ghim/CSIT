@@ -22,84 +22,79 @@ Heuristic optimization applies a set of fixed rules to transform a query into a 
 ## Core Heuristic Rules (Detailed)
 
 ### Rule 1: Decompose Conjunctive Selections
-```
-σ_{θ1 ∧ θ2 ∧ ... ∧ θn}(R) 
-→ σ_{θ1}(σ_{θ2}(...σ_{θn}(R)...))
-```
+$$
+\sigma_{\theta_1 \land \theta_2 \land \dots \land \theta_n}(R)
+\to \sigma_{\theta_1}(\sigma_{\theta_2}(\dots\sigma_{\theta_n}(R)\dots))
+$$
 **Why:** Allows individual conditions to be pushed down separately.
 
 ### Rule 2: Push Selection Down (Selection Pushdown)
-```
-σ_{θ}(R ⨝ S) → σ_{θ}(R) ⨝ S        if θ only uses R attributes
-σ_{θ}(R ⨝ S) → R ⨝ σ_{θ}(S)        if θ only uses S attributes
-σ_{θ}(R × S) → σ_{θ1}(R) ⨝ σ_{θ2}(S)  if θ = θ1 ∧ θ2 split by relation
-```
+$$
+\begin{aligned}
+\sigma_{\theta}(R \bowtie S) &\to \sigma_{\theta}(R) \bowtie S
+&&\text{if } \theta \text{ only uses R attributes} \\
+\sigma_{\theta}(R \bowtie S) &\to R \bowtie \sigma_{\theta}(S)
+&&\text{if } \theta \text{ only uses S attributes} \\
+\sigma_{\theta}(R \times S) &\to \sigma_{\theta_1}(R) \bowtie \sigma_{\theta_2}(S)
+&&\text{if } \theta = \theta_1 \land \theta_2 \text{ split by relation}
+\end{aligned}
+$$
 **Why:** Reduces intermediate result size early.
 
 ### Rule 3: Push Projection Down (Projection Pushdown)
-```
-π_{A}(R ⨝ S) → π_{A}(π_{A∪J}(R) ⨝ π_{A∪J}(S))
-where J = join attributes needed for join
-```
+$$
+\pi_{A}(R \bowtie S) \to \pi_{A}(\pi_{A \cup J}(R) \bowtie \pi_{A \cup J}(S))
+$$
+where $J$ = join attributes needed for join
+
 **Why:** Removes unused columns early, reduces tuple width.
 
 ### Rule 4: Combine Selection with Cartesian Product
-```
-σ_{θ}(R × S) → R ⨝_{θ} S
-```
+$$
+\sigma_{\theta}(R \times S) \to R \bowtie_{\theta} S
+$$
 **Why:** Join is vastly more efficient than Cartesian product + filter.
 
 ### Rule 5: Reorder Join Operations
-```
-(R ⨝ S) ⨝ T → R ⨝ (S ⨝ T)    if n(S ⨝ T) < n(R ⨝ S)
-```
+$$
+(R \bowtie S) \bowtie T \to R \bowtie (S \bowtie T)
+\quad \text{if } n(S \bowtie T) < n(R \bowtie S)
+$$
 **Heuristics for ordering:**
 1. Join on primary key/foreign key first
 2. Join smallest relations first
 3. Apply most selective conditions first
 
 ### Rule 6: Eliminate Redundant Operations
-- Remove duplicate projections: `π_A(π_A(R)) → π_A(R)`
-- Remove duplicate selections: `σ_θ(σ_θ(R)) → σ_θ(R)`
+- Remove duplicate projections: $\pi_A(\pi_A(R)) \to \pi_A(R)$
+- Remove duplicate selections: $\sigma_\theta(\sigma_\theta(R)) \to \sigma_\theta(R)$
 - Remove unnecessary sorts
 
 ---
 
 ## Complete Heuristic Algorithm
 
-```
-INPUT: Relational Algebra Expression
-OUTPUT: Optimized Expression
+**Input:** Relational Algebra Expression  
+**Output:** Optimized Expression
 
-1. BREAK UP SELECTIONS
-   Replace σ_{θ1∧θ2}(R) with σ_{θ1}(σ_{θ2}(R))
-
-2. PUSH SELECTIONS DOWN
-   For each σ, move it as close to leaf relations as possible
+1. **BREAK UP SELECTIONS** — Replace $\sigma_{\theta_1 \land \theta_2}(R)$ with $\sigma_{\theta_1}(\sigma_{\theta_2}(R))$
+2. **PUSH SELECTIONS DOWN** — For each $\sigma$, move it as close to leaf relations as possible:
    - Use commutativity/associativity of join
    - Split multi-relation conditions
-
-3. PUSH PROJECTIONS DOWN
-   For each π, move it down keeping only needed attributes
+3. **PUSH PROJECTIONS DOWN** — For each $\pi$, move it down keeping only needed attributes:
    - Preserve join attributes
    - Preserve attributes used in upper selections
-
-4. COMBINE CARTESIAN PRODUCT + SELECTION
-   Replace σ(R × S) with R ⨝ S using join condition
-
-5. REORDER JOINS
+4. **COMBINE CARTESIAN PRODUCT + SELECTION** — Replace $\sigma(R \times S)$ with $R \bowtie S$ using join condition
+5. **REORDER JOINS**
    - Join on keys first
    - Smallest intermediate results first
    - Consider join selectivity
-
-6. ELIMINATE REDUNDANCY
+6. **ELIMINATE REDUNDANCY**
    - Remove duplicate operations
    - Merge adjacent projections/selections
-
-7. INTRODUCE COMMUTATIVE JOINS
+7. **INTRODUCE COMMUTATIVE JOINS**
    - Reorder for pipelining
    - Enable index usage
-```
 
 ---
 
@@ -116,61 +111,63 @@ WHERE E.dno = D.dnumber
 ```
 
 ### Initial Relational Algebra
-```
-π_{name,dname,pname}(
-  σ_{dname='Research' ∧ salary>40000}(
-    E ⨝_{dno=dnumber} D ⨝_{ssn=mgr_ssn} P
-  )
-)
-```
+$$
+\pi_{\text{name,dname,pname}}\Big(
+\sigma_{\text{dname='Research'} \land \text{salary>40000}}\Big(
+E \bowtie_{\text{dno=dnumber}} D \bowtie_{\text{ssn=mgr\_ssn}} P
+\Big)
+\Big)
+$$
 
 ### Step 1: Decompose Selections
-```
-π(...)(
-  σ_{dname='Research'}(
-    σ_{salary>40000}(
-      E ⨝ D ⨝ P
-    )
-  )
-)
-```
+$$
+\pi(\dots)\Big(
+\sigma_{\text{dname='Research'}}\Big(
+\sigma_{\text{salary>40000}}\big(E \bowtie D \bowtie P\big)
+\Big)
+\Big)
+$$
 
 ### Step 2: Push Selections
-```
-π(...)(
-  σ_{dname='Research'}(D) ⨝_{dno=dnumber} 
-  σ_{salary>40000}(E) ⨝_{ssn=mgr_ssn} P
-)
-```
+$$
+\pi(\dots)\Big(
+\sigma_{\text{dname='Research'}}(D) \bowtie_{\text{dno=dnumber}}
+\sigma_{\text{salary>40000}}(E) \bowtie_{\text{ssn=mgr\_ssn}} P
+\Big)
+$$
 
 ### Step 3: Push Projections (keep join attrs)
-```
-π_{name,dname,pname}(
-  π_{dname,dnumber}(σ_{dname='Research'}(D)) 
-  ⨝_{dno=dnumber} 
-  π_{name,ssn,dno}(σ_{salary>40000}(E)) 
-  ⨝_{ssn=mgr_ssn} 
-  π_{pname,mgr_ssn}(P)
-)
-```
+$$
+\begin{aligned}
+\pi_{\text{name,dname,pname}}\Big(
+&\pi_{\text{dname,dnumber}}\big(\sigma_{\text{dname='Research'}}(D)\big)
+\bowtie_{\text{dno=dnumber}} \\
+&\pi_{\text{name,ssn,dno}}\big(\sigma_{\text{salary>40000}}(E)\big)
+\bowtie_{\text{ssn=mgr\_ssn}}
+\pi_{\text{pname,mgr\_ssn}}(P)
+\Big)
+\end{aligned}
+$$
 
 ### Step 4: Reorder Joins (Department filtered to 1 tuple first)
-```
-π_{name,dname,pname}(
-  (π_{dname,dnumber}(σ_{dname='Research'}(D)) 
-   ⨝_{dno=dnumber} 
-   π_{name,ssn,dno}(σ_{salary>40000}(E)))
-  ⨝_{ssn=mgr_ssn} 
-  π_{pname,mgr_ssn}(P)
-)
-```
+$$
+\begin{aligned}
+\pi_{\text{name,dname,pname}}\Big(
+&\Big(\pi_{\text{dname,dnumber}}\big(\sigma_{\text{dname='Research'}}(D)\big)
+\bowtie_{\text{dno=dnumber}}
+\pi_{\text{name,ssn,dno}}\big(\sigma_{\text{salary>40000}}(E)\big)\Big) \\
+&\bowtie_{\text{ssn=mgr\_ssn}}
+\pi_{\text{pname,mgr\_ssn}}(P)
+\Big)
+\end{aligned}
+$$
 
 ### Final Optimized Plan
-1. `σ_{dname='Research'}(D)` → 1 tuple (use index on dname)
-2. `σ_{salary>40000}(E)` → ~1000 tuples (index on salary)
-3. Join (1) ⨝ (2) on dno=dnumber → ~100 tuples
-4. `π_{pname,mgr_ssn}(P)` → all projects
-5. Join (3) ⨝ (4) on ssn=mgr_ssn
+1. $\sigma_{\text{dname='Research'}}(D)$ → 1 tuple (use index on dname)
+2. $\sigma_{\text{salary>40000}}(E)$ → ~1000 tuples (index on salary)
+3. Join (1) $\bowtie$ (2) on dno=dnumber → ~100 tuples
+4. $\pi_{\text{pname,mgr\_ssn}}(P)$ → all projects
+5. Join (3) $\bowtie$ (4) on ssn=mgr_ssn
 6. Project final attributes
 
 ---
@@ -239,7 +236,7 @@ Draw the query tree before and after heuristic optimization.
 
 ## Key Takeaways
 
-1. **6 Rules** - Decompose, Push σ, Push π, Combine ×+σ, Reorder ⨝, Eliminate redundancy
+1. **6 Rules** - Decompose, Push $\sigma$, Push $\pi$, Combine $\times$+$\sigma$, Reorder $\bowtie$, Eliminate redundancy
 2. **Order matters** - Apply in sequence for best results
 3. **Always reduces intermediate sizes** - Core principle
 4. **Precursor to CBO** - Heuristics first, then cost-based

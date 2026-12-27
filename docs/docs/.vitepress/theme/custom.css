@@ -200,3 +200,25 @@
 .VPHome > div[style*="position"] a > code {
   color: var(--vp-c-brand);
 }
+
+/* Display math blocks */
+.math-block {
+  margin: 20px 0;
+  padding: 12px 16px;
+  overflow-x: auto;
+  text-align: center;
+  background-color: var(--vp-c-bg-soft);
+  border-radius: 8px;
+}
+
+.math-block .katex-display {
+  margin: 0;
+}
+
+.math-block .katex-display > .katex {
+  text-align: left;
+}
+
+.vp-doc :not(pre) > .katex {
+  font-size: 1.02em;
+}

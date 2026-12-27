@@ -1,2 +1,5 @@
 Cloud_Computing\lab_data\CloudLab.pem
 *.pem
+
+# Ignore temporary files
+~$*

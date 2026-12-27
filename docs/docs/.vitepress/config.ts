@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
+import { katexPlugin } from './plugins/katex'
 
 // https://vitepress.vuejs.org/config/app-configs
 export default withMermaid(defineConfig({
@@ -12,6 +13,13 @@ export default withMermaid(defineConfig({
   
   // Allow out-of-root resource links (PDFs, lab files) that aren't part of the VitePress site
   ignoreDeadLinks: true,
+
+  // Render $...$ and $$...$$ as typeset math (subscripts, π, σ, ⨝, etc.)
+  markdown: {
+    config(md) {
+      katexPlugin(md as any)
+    }
+  },
   
   // Mermaid 11 depends on fastdom UMD files; pre-bundle them so Vite dev exposes default exports
   vite: {

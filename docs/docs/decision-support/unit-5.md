@@ -17,6 +17,7 @@ Fuzzy expert systems extend conventional expert systems to handle **uncertainty*
 ## Uncertainty & Fuzzy Logic
 
 **Uncertainty** applies to:
+
 - Predictions of future events
 - Physical measurements already made
 - The unknown
@@ -34,23 +35,23 @@ Fuzzy expert systems extend conventional expert systems to handle **uncertainty*
 
 ### Classical vs Fuzzy Sets
 
-| | Classical (crisp) set | Fuzzy set |
-|--|----------------------|-----------|
-| Membership | Binary: element ∈ or ∉ set (characteristic function f_A(x) ∈ {0, 1}) | Partial: element belongs to a **degree** μ_A(x) ∈ [0, 1] |
-| Boundary | Sharp | Fuzzy |
-| Definition | A = {x | f_A(x) = 1} | A = {(x, μ_A(x)) | x ∈ X} |
+|            | Classical (crisp) set                                                                 | Fuzzy set                                                      |
+| ---------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Membership | Binary: element $\in$ or $\notin$ set (characteristic function $f_A(x) \in \{0, 1\}$) | Partial: element belongs to a **degree** $\mu_A(x) \in [0, 1]$ |
+| Boundary   | Sharp                                                                                 | Fuzzy                                                          |
+| Definition | $A = \{x \mid f_A(x) = 1\}$                                                           | $A = \{(x, \mu_A(x)) \mid x \in X\}$                           |
 
-**Fuzzy set definition:** Let X be the universe of discourse. A fuzzy set A of X is defined by a membership function μ_A: X → [0, 1]. Each element maps to a value called the **membership value** or **degree of membership**.
+**Fuzzy set definition:** Let $X$ be the universe of discourse. A fuzzy set $A$ of $X$ is defined by a membership function $\mu_A: X \to [0, 1]$. Each element maps to a value called the **membership value** or **degree of membership**.
 
 **Membership functions** quantify a linguistic term and let us represent a fuzzy set graphically; common shapes: **triangular, trapezoidal, Gaussian**.
 
 ### Operations on Fuzzy Sets
 
-| Operation | Crisp meaning | Fuzzy equivalent |
-|-----------|---------------|------------------|
-| **Complement** | Elements not in the set | μ_Ā(x) = 1 − μ_A(x) |
-| **Intersection** | Elements in both (A AND B) | μ_A∩B(x) = **min**(μ_A(x), μ_B(x)) |
-| **Union** | Elements in either (A OR B) | μ_A∪B(x) = **max**(μ_A(x), μ_B(x)) |
+| Operation        | Crisp meaning               | Fuzzy equivalent                               |
+| ---------------- | --------------------------- | ---------------------------------------------- |
+| **Complement**   | Elements not in the set     | $\mu_{\bar{A}}(x) = 1 - \mu_A(x)$              |
+| **Intersection** | Elements in both (A AND B)  | $\mu_{A \cap B}(x) = \min(\mu_A(x), \mu_B(x))$ |
+| **Union**        | Elements in either (A OR B) | $\mu_{A \cup B}(x) = \max(\mu_A(x), \mu_B(x))$ |
 
 ---
 
@@ -69,6 +70,7 @@ Fuzzy reasoning is an inference procedure that derives conclusions from a set of
 The **FIS is the key unit of a fuzzy logic system**, responsible for decision making. It uses IF–THEN rules with AND/OR connectors.
 
 **Characteristics:**
+
 - Output is always a fuzzy set, regardless of input type (fuzzy or crisp)
 - When used as a controller, a fuzzy output is necessary
 - A defuzzification unit must be present to convert fuzzy variables to crisp ones
@@ -87,14 +89,14 @@ flowchart LR
 
 **Two methods of FIS** (see [FAQ for full comparison and worked examples](/decision-support/faq/exam-questions)):
 
-| | **Mamdani FIS** | **Takagi–Sugeno FIS** |
-|---|-----------------|----------------------|
-| Consequent | Fuzzy set | Constant / mathematical function |
-| Output | Fuzzy set → needs **defuzzification** | Crisp, via **weighted average** of rule outputs |
-| Defuzzification | Required (e.g., centroid) | Not required separately |
-| Interpretability | Very intuitive, linguistic | More mathematical, less intuitive |
-| Best for | Control with human-like rules | Optimization, adaptive control |
-| Introduced | Mamdani (1975) | Takagi & Sugeno (1985) |
+|                  | **Mamdani FIS**                       | **Takagi–Sugeno FIS**                           |
+| ---------------- | ------------------------------------- | ----------------------------------------------- |
+| Consequent       | Fuzzy set                             | Constant / mathematical function                |
+| Output           | Fuzzy set → needs **defuzzification** | Crisp, via **weighted average** of rule outputs |
+| Defuzzification  | Required (e.g., centroid)             | Not required separately                         |
+| Interpretability | Very intuitive, linguistic            | More mathematical, less intuitive               |
+| Best for         | Control with human-like rules         | Optimization, adaptive control                  |
+| Introduced       | Mamdani (1975)                        | Takagi & Sugeno (1985)                          |
 
 ---
 
@@ -131,13 +133,13 @@ Fuzzy logic is applied with great success in control applications — most consu
 
 ## Exam Focus
 
-| Topic | Weight | Key Points |
-|-------|--------|------------|
-| Fuzzy sets & membership functions | High | μ_A: X → [0,1]; triangular/trapezoidal/Gaussian; min/max operations |
-| Fuzzy reasoning / approximate reasoning | High | Fuzzy modus ponens; A′ ≈ A ⇒ B′ ≈ B |
-| FIS — two methods | Very High | Mamdani vs Sugeno — see FAQ for the exam-ready version |
-| FLC architecture & 7 design steps | Very High | 4 components + 7 steps — see FAQ |
-| FIS development process | Medium | Specify → sets → rules → encode → evaluate/tune |
+| Topic                                   | Weight    | Key Points                                                                 |
+| --------------------------------------- | --------- | -------------------------------------------------------------------------- |
+| Fuzzy sets & membership functions       | High      | $\mu_A: X \to [0, 1]$; triangular/trapezoidal/Gaussian; min/max operations |
+| Fuzzy reasoning / approximate reasoning | High      | Fuzzy modus ponens; A′ ≈ A ⇒ B′ ≈ B                                        |
+| FIS — two methods                       | Very High | Mamdani vs Sugeno — see FAQ for the exam-ready version                     |
+| FLC architecture & 7 design steps       | Very High | 4 components + 7 steps — see FAQ                                           |
+| FIS development process                 | Medium    | Specify → sets → rules → encode → evaluate/tune                            |
 
 ---
 

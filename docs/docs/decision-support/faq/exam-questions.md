@@ -331,19 +331,21 @@ Suppose the firing strengths of the MEDIUM and HIGH rules are 0.4 and 0.6 respec
 
 **Calculation:**
 
-```
-Output = Σ(wᵢ × zᵢ) / Σwᵢ
-```
+$$
+\text{Output} = \frac{\sum (w_i \times z_i)}{\sum w_i}
+$$
 
 Where:
-- wᵢ = firing strength of each rule
-- zᵢ = output value of each rule
+- $w_i$ = firing strength of each rule
+- $z_i$ = output value of each rule
 
-```
-Output = (0.4 × 50 + 0.6 × 100) / (0.4 + 0.6)
-       = (20 + 60) / 1.0
-       = 80
-```
+$$
+\begin{aligned}
+\text{Output} &= (0.4 \times 50 + 0.6 \times 100) / (0.4 + 0.6) \\
+              &= (20 + 60) / 1.0 \\
+              &= 80
+\end{aligned}
+$$
 
 **Result:** Final fan speed is **80** (on a scale of 0–100)
 

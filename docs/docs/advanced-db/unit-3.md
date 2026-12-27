@@ -51,23 +51,21 @@ Result
 
 | Rule | Transformation | Benefit |
 |------|----------------|---------|
-| **σ Pushdown** | σ(R ⨝ S) → σ(R) ⨝ S | Reduce rows early |
-| **π Pushdown** | π(R ⨝ S) → π(R) ⨝ π(S) | Reduce columns early |
-| **Join Commutativity** | R ⨝ S = S ⨝ R | Choose better join order |
-| **Join Associativity** | (R ⨝ S) ⨝ T = R ⨝ (S ⨝ T) | Reorder for smaller intermediates |
-| **Selection Splitting** | σ_{A∧B}(R) = σ_A(σ_B(R)) | Push individual conditions |
-| **Projection Splitting** | π_{A,B}(R) = π_A(π_B(R)) | Remove unused columns early |
+| **σ Pushdown** | $\sigma(R \bowtie S) \to \sigma(R) \bowtie S$ | Reduce rows early |
+| **π Pushdown** | $\pi(R \bowtie S) \to \pi(R) \bowtie \pi(S)$ | Reduce columns early |
+| **Join Commutativity** | $R \bowtie S = S \bowtie R$ | Choose better join order |
+| **Join Associativity** | $(R \bowtie S) \bowtie T = R \bowtie (S \bowtie T)$ | Reorder for smaller intermediates |
+| **Selection Splitting** | $\sigma_{A \land B}(R) = \sigma_A(\sigma_B(R))$ | Push individual conditions |
+| **Projection Splitting** | $\pi_{A,B}(R) = \pi_A(\pi_B(R))$ | Remove unused columns early |
 
 ### Heuristic Optimization Algorithm
 
-```
-1. Decompose conjunctive selections: σ_{θ1∧θ2}(R) → σ_{θ1}(σ_{θ2}(R))
-2. Push selections down: Move σ as close to leaves as possible
-3. Push projections down: Move π as close to leaves as possible
-4. Combine selections with Cartesian product: σ(R × S) → R ⨝ S
+1. Decompose conjunctive selections: $\sigma_{\theta_1 \land \theta_2}(R) \to \sigma_{\theta_1}(\sigma_{\theta_2}(R))$
+2. Push selections down: Move $\sigma$ as close to leaves as possible
+3. Push projections down: Move $\pi$ as close to leaves as possible
+4. Combine selections with Cartesian product: $\sigma(R \times S) \to R \bowtie S$
 5. Reorder joins: Join smaller relations first
 6. Eliminate redundant operations
-```
 
 ---
 
@@ -85,26 +83,28 @@ WHERE E.emp_id = W.emp_id
 ```
 
 **Initial Plan:**
-```
-π_name(
-  σ_{dept='CS' ∧ name='AI'}(
-    Employee × Works_On × Project
-  )
-)
-```
+$$
+\pi_{\text{name}}\Big(
+\sigma_{\text{dept='CS'} \land \text{name='AI'}}\big(
+\text{Employee} \times \text{Works\_On} \times \text{Project}
+\big)
+\Big)
+$$
 
 **After Heuristic Optimization:**
-```
-π_name(
-  Employee ⨝_{emp_id} 
-  (σ_{name='AI'}(Project) ⨝_{proj_id} Works_On)
-  σ_{dept='CS'}(Employee)
-)
-```
+$$
+\begin{aligned}
+\pi_{\text{name}}\Big(
+&\text{Employee} \bowtie_{\text{emp\_id}}
+\big(\sigma_{\text{name='AI'}}(\text{Project}) \bowtie_{\text{proj\_id}} \text{Works\_On}\big) \\
+&\bowtie \sigma_{\text{dept='CS'}}(\text{Employee})
+\Big)
+\end{aligned}
+$$
 
 **Steps Applied:**
-1. Decompose selection: `σ_{dept='CS' ∧ name='AI'}` → `σ_{dept='CS'}` and `σ_{name='AI'}`
-2. Push selections: `σ_{dept='CS'}` to Employee, `σ_{name='AI'}` to Project
+1. Decompose selection: $\sigma_{\text{dept='CS'} \land \text{name='AI'}}$ → $\sigma_{\text{dept='CS'}}$ and $\sigma_{\text{name='AI'}}$
+2. Push selections: $\sigma_{\text{dept='CS'}}$ to Employee, $\sigma_{\text{name='AI'}}$ to Project
 3. Replace Cartesian product with joins using join conditions
 4. Join filtered Project with Works_On first (smaller result)
 
@@ -131,11 +131,11 @@ WHERE E.emp_id = W.emp_id
 
 ### Selectivity Estimation
 
-**Equality:** `σ_{A=c}(R)` → Selectivity = 1 / V(A,R)
+**Equality:** $\sigma_{A=c}(R)$ → Selectivity = $1 / V(A,R)$
 
-**Range:** `σ_{A>c}(R)` → Selectivity = (max(A) - c) / (max(A) - min(A))
+**Range:** $\sigma_{A>c}(R)$ → Selectivity = $(max(A) - c) / (max(A) - min(A))$
 
-**Join:** `R ⨝_{A=B} S` → Result size = n(R) × n(S) / max(V(A,R), V(B,S))
+**Join:** $R \bowtie_{A=B} S$ → Result size = $n(R) \times n(S) / \max(V(A,R), V(B,S))$
 
 ---
 
@@ -203,11 +203,11 @@ For n relations, number of join orders = (2(n-1))! / (n-1)! (Catalan number)
 
 ```mermaid
 flowchart TD
-    A[π_name] --> B[⨝ emp_id]
-    B --> C[σ_dept='CS']
+    A["π<sub>name</sub>"] --> B["⨝<sub>emp_id</sub>"]
+    B --> C["σ<sub>dept='CS'</sub>"]
     C --> D[Employee]
-    B --> E[⨝ proj_id]
-    E --> F[σ_name='AI']
+    B --> E["⨝<sub>proj_id</sub>"]
+    E --> F["σ<sub>name='AI'</sub>"]
     F --> G[Project]
     E --> H[Works_On]
 ```
@@ -264,6 +264,6 @@ REFRESH MATERIALIZED VIEW dept_salary_summary;
 
 2. Estimate cost of Hash Join vs Sort-Merge Join for R(1000 blocks) ⨝ S(500 blocks) with 50 memory blocks.
 
-3. Calculate selectivity and result size for `σ_{age>30}(Employee)` given n=10000, min=18, max=65.
+3. Calculate selectivity and result size for $\sigma_{\text{age}>30}(\text{Employee})$ given $n=10000$, $\min=18$, $\max=65$.
 
 4. Why does System R use dynamic programming for join ordering? What's the complexity?
