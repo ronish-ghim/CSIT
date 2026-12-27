@@ -271,7 +271,7 @@ graph TB
 
 ## Resources
 
-- 📄 [Unit 5 PDF](../Unit 5 - Cloud Security.pdf)
+- 📄 [Unit 5 PDF](/resources/cloud-computing/Unit%205%20-%20Cloud%20Security.pdf)
 - 🔗 [Related: Cloud Architecture](/cloud-computing/unit-2)
 - 🔗 [Related: Platforms](/cloud-computing/unit-6)
 

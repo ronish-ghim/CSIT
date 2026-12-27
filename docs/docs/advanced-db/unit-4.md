@@ -260,7 +260,7 @@ sequenceDiagram
 
 ## Resources
 
-- 📄 [Unit 4 PPTX](../Unit4_DistributedDatabase.pptx)
+- 📄 [Unit 4 PPTX](/resources/advanced-db/Unit4_DistributedDatabase.pptx)
 - 🔗 [Related: Query Optimization](/advanced-db/unit-3)
 
 ---

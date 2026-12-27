@@ -285,7 +285,7 @@ PUBLISH notifications "New employee added"
 
 ## Resources
 
-- 📄 [Unit 5 PPTX](../Unit5_AdvancedDatabaseModels.pptx)
+- 📄 [Unit 5 PPTX](/resources/advanced-db/Unit5_AdvancedDatabaseModels.pptx)
 - 🔗 [Related: Lab Sheets](/advanced-db/lab)
 
 ---

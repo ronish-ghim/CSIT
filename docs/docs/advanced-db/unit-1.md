@@ -177,7 +177,7 @@ CREATE TABLE Faculty (
 
 ## Resources
 
-- 📄 [Unit 1 PPTX](../Unit1_EER.pptx)
+- 📄 [Unit 1 PPTX](/resources/advanced-db/Unit1_EER.pptx)
 - 🔗 [Related: Object/OR Databases](/advanced-db/unit-2)
 
 ---

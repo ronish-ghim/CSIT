@@ -252,8 +252,8 @@ REFRESH MATERIALIZED VIEW dept_salary_summary;
 
 ## Resources
 
-- 📄 [Unit 3 PPTX](../Unit3_QueryProcessingAndOptimization.pptx)
-- 📄 [Heuristic Query Optimization PDF](../Heuristic Query Optimization.pdf)
+- 📄 [Unit 3 PPTX](/resources/advanced-db/Unit3_QueryProcessingAndOptimization.pptx)
+- 📄 [Heuristic Query Optimization PDF](/resources/advanced-db/Heuristic%20Query%20Optimization.pdf)
 - 🔗 [Related: Distributed DB](/advanced-db/unit-4)
 
 ---

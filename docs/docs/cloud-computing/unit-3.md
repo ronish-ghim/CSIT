@@ -243,7 +243,7 @@ Running hypervisor inside VM:
 
 ## Resources
 
-- 📄 [Unit 3 PDF](../Unit 3 - Cloud Virtualization Technology.pdf)
+- 📄 [Unit 3 PDF](/resources/cloud-computing/Unit%203%20-%20Cloud%20Virtualization%20Technology.pdf)
 - 🔗 [Related: Cloud Architecture](/cloud-computing/unit-2)
 - 🔗 [Related: Programming Models](/cloud-computing/unit-4)
 

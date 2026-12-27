@@ -230,7 +230,7 @@ FW, DDoS   Segmentation  Hardening  WAF      Encryption
 
 ## Resources
 
-- 📄 [Unit 2 PDF](../Unit 2 - Cloud-Computing-Architecture.pdf)
+- 📄 [Unit 2 PDF](/resources/cloud-computing/Unit%202%20-%20Cloud-Computing-Architecture.pdf)
 - 🔗 [Related: Virtualization](/cloud-computing/unit-3)
 
 ---

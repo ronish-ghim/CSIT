@@ -8,11 +8,11 @@
 
 | Lab | Topic | File |
 |-----|-------|------|
-| **Lab 1** | Enhanced ER Modeling | [Lab Sheet PDF](../Pratical Lab Sheet on ADBMS.pdf) |
-| **Lab 2** | Object/OR Database (ODL, OQL) | [Lab Sheet PDF](../Pratical Lab Sheet on ADBMS.pdf) |
-| **Lab 3** | Query Optimization | [Lab Sheet PDF](../Pratical Lab Sheet on ADBMS.pdf) |
-| **Lab 4** | Distributed Database | [Lab Sheet PDF](../Pratical Lab Sheet on ADBMS.pdf) |
-| **Lab 5** | Advanced Models (Temporal/Spatial/NoSQL) | [Lab Sheet PDF](../Pratical Lab Sheet on ADBMS.pdf) |
+| **Lab 1** | Enhanced ER Modeling | [Lab Sheet PDF](/resources/advanced-db/Pratical%20Lab%20Sheet%20on%20ADBMS.pdf) |
+| **Lab 2** | Object/OR Database (ODL, OQL) | [Lab Sheet PDF](/resources/advanced-db/Pratical%20Lab%20Sheet%20on%20ADBMS.pdf) |
+| **Lab 3** | Query Optimization | [Lab Sheet PDF](/resources/advanced-db/Pratical%20Lab%20Sheet%20on%20ADBMS.pdf) |
+| **Lab 4** | Distributed Database | [Lab Sheet PDF](/resources/advanced-db/Pratical%20Lab%20Sheet%20on%20ADBMS.pdf) |
+| **Lab 5** | Advanced Models (Temporal/Spatial/NoSQL) | [Lab Sheet PDF](/resources/advanced-db/Pratical%20Lab%20Sheet%20on%20ADBMS.pdf) |
 
 ---
 
@@ -213,7 +213,7 @@ db.products.find({$text: {$search: "gaming"}});
 
 ## Download
 
-📄 [Complete Lab Sheet PDF](../Pratical Lab Sheet on ADBMS.pdf)
+📄 [Complete Lab Sheet PDF](/resources/advanced-db/Pratical%20Lab%20Sheet%20on%20ADBMS.pdf)
 
 ---
 

@@ -237,7 +237,7 @@ SELECT data->>'name' FROM products WHERE data->>'category' = 'electronics';
 
 ## Resources
 
-- 📄 [Unit 2 PPTX](../Unit2_Object and Object Relational Databases.pptx)
+- 📄 [Unit 2 PPTX](/resources/advanced-db/Unit2_Object%20and%20Object%20Relational%20Databases.pptx)
 - 🔗 [Related: EER Model](/advanced-db/unit-1)
 - 🔗 [Related: Query Optimization](/advanced-db/unit-3)
 

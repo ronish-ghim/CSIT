@@ -160,11 +160,11 @@
 
 | Document | Link |
 |----------|------|
-| Unit 1 PDF | [Unit_1_Business_Decision_Making.pdf](../Unit_1_Business_Decision_Making.pdf) |
-| Unit 2 PDF | [Unit_2_Designing_Developing_and_Evaluating_DSS.pdf](../Unit_2_Designing_Developing_and_Evaluating_DSS.pdf) |
-| Unit 3 PDF | [Unit_3_Building_DSS.pdf](../Unit_3_Building_DSS.pdf) |
-| Unit 4 PDF | [Unit_4_Expert_Systems.pdf](../Unit_4_Expert_Systems.pdf) |
-| Unit 5 PDF | [Unit_5_Fuzzy_Expert_Systems.pdf](../Unit_5_Fuzzy_Expert_Systems.pdf) |
+| Unit 1 PDF | [Unit_1_Business_Decision_Making.pdf](/resources/decision-support/Unit_1_Business_Decision_Making.pdf) |
+| Unit 2 PDF | [Unit_2_Designing_Developing_and_Evaluating_DSS.pdf](/resources/decision-support/Unit_2_Designing_Developing_and_Evaluating_DSS.pdf) |
+| Unit 3 PDF | [Unit_3_Building_DSS.pdf](/resources/decision-support/Unit_3_Building_DSS.pdf) |
+| Unit 4 PDF | [Unit_4_Expert_Systems.pdf](/resources/decision-support/Unit_4_Expert_Systems.pdf) |
+| Unit 5 PDF | [Unit_5_Fuzzy_Expert_Systems.pdf](/resources/decision-support/Unit_5_Fuzzy_Expert_Systems.pdf) |
 | Exam FAQ | [FAQ Page](/decision-support/faq/exam-questions) |
 
 ---

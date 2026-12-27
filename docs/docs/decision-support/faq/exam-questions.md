@@ -42,7 +42,7 @@ A Fuzzy Logic Controller consists of **four major components**:
 1. **Fuzzification Interface**
 2. **Knowledge Base** (Database + Rule Base)
 3. **Inference Engine**
-4. **Defuzzification Interface`
+4. **Defuzzification Interface**
 
 ---
 

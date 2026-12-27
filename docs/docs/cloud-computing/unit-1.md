@@ -170,7 +170,7 @@ On-Premise TCO = Hardware + Power/Cooling + Space + Staff + Licenses + Refresh
 
 ## Resources
 
-- 📄 [Unit 1 PDF](../Unit 1 - Introduction to Cloud Computing.pdf)
+- 📄 [Unit 1 PDF](/resources/cloud-computing/Unit%201%20-%20Introduction%20to%20Cloud%20Computing.pdf)
 - 🔗 [Related: Cloud Architecture](/cloud-computing/unit-2)
 
 ---

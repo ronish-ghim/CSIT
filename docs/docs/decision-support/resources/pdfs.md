@@ -14,7 +14,7 @@ All course reference materials organized by unit.
 - Introduction to Decision Support Systems
 - DSS vs MIS vs EIS
 
-[📥 Download Unit 1 PDF](../Unit_1_Business_Decision_Making.pdf)
+[📥 Download Unit 1 PDF](/resources/decision-support/Unit_1_Business_Decision_Making.pdf)
 
 ---
 
@@ -28,7 +28,7 @@ All course reference materials organized by unit.
 - Evaluation frameworks (DeLone & McLean, TAM)
 - Technical, user, and organizational evaluation
 
-[📥 Download Unit 2 PDF](../Unit_2_Designing_Developing_and_Evaluating_DSS.pdf)
+[📥 Download Unit 2 PDF](/resources/decision-support/Unit_2_Designing_Developing_and_Evaluating_DSS.pdf)
 
 ---
 
@@ -43,7 +43,7 @@ All course reference materials organized by unit.
 - User interface subsystem
 - Development tools and technologies
 
-[📥 Download Unit 3 PDF](../Unit_3_Building_DSS.pdf)
+[📥 Download Unit 3 PDF](/resources/decision-support/Unit_3_Building_DSS.pdf)
 
 ---
 
@@ -58,7 +58,7 @@ All course reference materials organized by unit.
 - Development process
 - ES vs conventional programs
 
-[📥 Download Unit 4 PDF](../Unit_4_Expert_Systems.pdf)
+[📥 Download Unit 4 PDF](/resources/decision-support/Unit_4_Expert_Systems.pdf)
 
 ---
 
@@ -73,7 +73,7 @@ All course reference materials organized by unit.
 - Defuzzification methods
 - Applications of fuzzy expert systems
 
-[📥 Download Unit 5 PDF](../Unit_5_Fuzzy_Expert_Systems.pdf)
+[📥 Download Unit 5 PDF](/resources/decision-support/Unit_5_Fuzzy_Expert_Systems.pdf)
 
 ---
 
@@ -81,11 +81,11 @@ All course reference materials organized by unit.
 
 | Unit | File Size | Key Topics | Download |
 |------|-----------|------------|----------|
-| **Unit 1** | 620 KB | Decision making, DSS basics | [Download](../Unit_1_Business_Decision_Making.pdf) |
-| **Unit 2** | 1.04 MB | DSS development, evaluation | [Download](../Unit_2_Designing_Developing_and_Evaluating_DSS.pdf) |
-| **Unit 3** | 392 KB | Architecture, components | [Download](../Unit_3_Building_DSS.pdf) |
-| **Unit 4** | 401 KB | Expert systems, inference | [Download](../Unit_4_Expert_Systems.pdf) |
-| **Unit 5** | 370 KB | Fuzzy logic, FLC, FIS | [Download](../Unit_5_Fuzzy_Expert_Systems.pdf) |
+| **Unit 1** | 620 KB | Decision making, DSS basics | [Download](/resources/decision-support/Unit_1_Business_Decision_Making.pdf) |
+| **Unit 2** | 1.04 MB | DSS development, evaluation | [Download](/resources/decision-support/Unit_2_Designing_Developing_and_Evaluating_DSS.pdf) |
+| **Unit 3** | 392 KB | Architecture, components | [Download](/resources/decision-support/Unit_3_Building_DSS.pdf) |
+| **Unit 4** | 401 KB | Expert systems, inference | [Download](/resources/decision-support/Unit_4_Expert_Systems.pdf) |
+| **Unit 5** | 370 KB | Fuzzy logic, FLC, FIS | [Download](/resources/decision-support/Unit_5_Fuzzy_Expert_Systems.pdf) |
 
 ---
 

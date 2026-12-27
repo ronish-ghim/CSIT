@@ -1,18 +1,24 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import { katexPlugin } from './plugins/katex'
+import { COURSES, courseFromPath, extractPageMeta, studyIndexPlugin } from './plugins/study-index'
+
+const srcDir = fileURLToPath(new URL('..', import.meta.url))
 
 // https://vitepress.vuejs.org/config/app-configs
 export default withMermaid(defineConfig({
   title: 'CSIT 8th Semester',
-  description: 'Course notes for Advanced Database, Cloud Computing, and Decision Support System',
+  description: 'Course notes, lab guides, and exam preparation for Advanced Database, Cloud Computing, and Decision Support System',
   lang: 'en-US',
-  
+
   // Base for GitHub Pages (repository name)
   base: '/CSIT/',
-  
-  // Allow out-of-root resource links (PDFs, lab files) that aren't part of the VitePress site
+
+  // Allow out-of-root resource links that aren't part of the VitePress site
   ignoreDeadLinks: true,
+
+  scrollOffset: '.VPNavBar',
 
   // Render $...$ and $$...$$ as typeset math (subscripts, π, σ, ⨝, etc.)
   markdown: {
@@ -20,9 +26,25 @@ export default withMermaid(defineConfig({
       katexPlugin(md as any)
     }
   },
-  
+
+  // Attach course/priority/source metadata from unit headers without rewriting every page
+  transformPageData(pageData) {
+    const { key, label } = courseFromPath(pageData.relativePath)
+    const meta = extractPageMeta(srcDir, pageData.relativePath)
+    return {
+      frontmatter: {
+        ...pageData.frontmatter,
+        courseKey: key,
+        courseName: meta.course || (COURSES[key]?.label ?? label),
+        ...(meta.priority ? { priority: meta.priority } : {}),
+        ...(meta.source ? { source: meta.source } : {})
+      }
+    }
+  },
+
   // Mermaid 11 depends on fastdom UMD files; pre-bundle them so Vite dev exposes default exports
   vite: {
+    plugins: [studyIndexPlugin(srcDir)],
     optimizeDeps: {
       include: ['fastdom', 'fastdom/extensions/fastdom-promised.js']
     }
@@ -35,6 +57,7 @@ export default withMermaid(defineConfig({
     // Navigation bar
     nav: [
       { text: 'Home', link: '/' },
+      { text: 'Browse', link: '/materials' },
       { text: 'Advanced Database', link: '/advanced-db/unit-1' },
       { text: 'Cloud Computing', link: '/cloud-computing/unit-1' },
       { text: 'Decision Support System', link: '/decision-support/unit-1' },
@@ -100,11 +123,6 @@ export default withMermaid(defineConfig({
       copyright: 'Copyright © 2024 CSIT 8th Semester Notes'
     },
 
-    // Search
-    search: {
-      provider: 'local'
-    },
-
     // Edit link
     editLink: {
       pattern: 'https://github.com/ronish-ghim/CSIT/edit/main/docs/docs/:path',
@@ -119,7 +137,7 @@ export default withMermaid(defineConfig({
   // Head metadata
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/CSIT/logo.svg' }],
-    ['meta', { name: 'theme-color', content: '#2c5f7c' }],
+    ['meta', { name: 'theme-color', content: '#1D5B79' }],
     ['meta', { property: 'og:title', content: 'CSIT 8th Semester - Course Notes' }],
     ['meta', { property: 'og:description', content: 'Advanced Database, Cloud Computing, Decision Support System' }],
     ['meta', { property: 'og:type', content: 'website' }]

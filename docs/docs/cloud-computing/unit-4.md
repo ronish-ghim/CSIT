@@ -307,7 +307,7 @@ graph TB
 
 ## Resources
 
-- 📄 [Unit 4 PDF](../Unit 4 - Cloud Programming Models.pdf)
+- 📄 [Unit 4 PDF](/resources/cloud-computing/Unit%204%20-%20Cloud%20Programming%20Models.pdf)
 - 🔗 [Related: Virtualization](/cloud-computing/unit-3)
 - 🔗 [Related: Security](/cloud-computing/unit-5)
 

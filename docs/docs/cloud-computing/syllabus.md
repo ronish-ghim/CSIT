@@ -193,7 +193,7 @@
 ## Download
 
 📄 <a href="../cc_syllabus.md" target="_blank" rel="noreferrer">Syllabus Source (Markdown)</a>
-📄 [Full B.Sc. CSIT Syllabus PDF](../B.Sc_.-CSIT-Syllabus-Grading-System-2079.pdf)
+📄 [Full B.Sc. CSIT Syllabus PDF](/resources/B.Sc_.-CSIT-Syllabus-Grading-System-2079.pdf)
 
 ---
 
