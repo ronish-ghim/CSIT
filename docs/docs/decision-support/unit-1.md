@@ -1,220 +1,157 @@
 # Unit 1: Business Decision Making
 
-**Course:** Decision Support System  
-**Priority:** High  
-**Source:** `Unit_1_Business_Decision_Making.pdf`
+**CSC483 · 10 hours** · [Syllabus](/decision-support/syllabus) · [Lecture slides](/resources/decision-support/Unit_1_Business_Decision_Making.pdf)
 
----
+## Supporting business decisions
 
-## Overview
+- A **decision** is a commitment to a course of action among alternatives.
+- **Decision making** includes identifying a problem or opportunity, establishing objectives, designing alternatives, judging consequences, selecting a course, and monitoring results.
+- A **Decision Support System (DSS)** is an interactive computer-based system that helps people formulate problems, analyze evidence, compare alternatives or apply expert knowledge.
 
-This unit covers how businesses make decisions, why decision support systems (DSS) exist, and how DSS create competitive advantage. A DSS is **not** a decision maker — it aids decision makers by offering insights and exact calculations; the ultimate decision is always human.
+Managers set objectives, judge assumptions and are accountable for actions. Particular routine actions may be automated within rules set by the organization.
 
----
+A **model** is a purposeful representation of a decision situation. A budget worksheet can show how earnings respond to cost changes by representing revenue as:
 
-## What is a DSS?
+$$
+\text{price}\times\text{demand}
+$$
 
-A **Decision Support System** is a computer-based application that compiles, combines and analyzes raw data, documents, fundamentals of social science, applied science, mathematics and managerial science, and personal knowledge of decision makers to identify problems and determine solutions in order to facilitate optimal decision making.
+- A **scenario** is a coherent set of assumptions, for example lower demand and longer supplier lead time.
+- **What-if analysis** evaluates a specified change.
 
-A DSS helps overcome barriers to good decision making:
+**Sensitivity analysis** varies inputs across a range to see which assumptions drive results. **Goal seeking** works backward from a required result to an input value. Decision support can improve visibility and calculation while still reflecting biased data, omitted alternatives or incorrect assumptions.
 
-- Lack of experience
-- Biasness
-- Shortage of time
-- Wrong calculations
-- Not considering alternatives
+### Historical development
 
-### Brief History of DSS
+Early model-based DSS in the late 1960s and 1970s emphasized interactive analysis for managerial problems. Spreadsheets and financial planning tools made models accessible to managers in the 1980s. Group systems added electronic meeting support. Later executive information systems, data warehouses and business intelligence supported broader use of organizational data. Web delivery enabled wider access and interorganizational decision support.
 
-| Era | Milestone |
-|-----|-----------|
-| Late 1960s | Model-driven DSS begins |
-| 1970s | Theory development |
-| Mid 1980s | Spreadsheet-based DSS, financial planning systems, Group DSS |
-| Late 1980s – early 1990s | Business intelligence, data warehouses, ODSS, EIS |
-| Mid 1990s | Knowledge-based and web-based DSS |
+Knowledge-based, spatial and analytics systems developed alongside these approaches. The stages overlap and a current system may combine several generations of ideas.
 
----
+### Transaction processing and decision support
 
-## Categories of DSS
+| System | Primary purpose | Example |
+|---|---|---|
+| **TPS** | Record operational transactions with consistency and reliability | Record an individual sale, payment or shipment |
+| **MIS** | Produce regular management information and exception reports | Weekly sales and inventory report |
+| **EIS/ESS** | Present executive-level indicators, trends and drill-downs | Regional performance briefing |
+| **DSS** | Support interactive analysis, group deliberation or recommendations for a particular decision | Compare inventory plans under alternative forecasts |
+| **ERP** | Integrate data and processes such as finance, inventory and purchasing | Post a goods receipt and update accounts and stock |
 
-| Type | Description |
-|------|-------------|
-| **Model-driven** | Simple quantitative models, limited data, manipulation of financial models; used in production planning, scheduling, management |
-| **Data-driven** | Access and manipulation of large datasets (time-series) tailored to specific tasks |
-| **Communication-driven** | Uses communication/network tech (bulletin boards, audio/video conferencing) to support collaboration |
-| **Document-driven** | Large document databases (documents, images, sound, video, hypertext) with a search engine; stores facts, minutes, catalogs, specs |
-| **Knowledge-driven** | Human-computer systems with problem-solving expertise in a specific domain; combines AI with human cognitive capacity |
-| **Web-based** | Extends all of the above over the World Wide Web; the most sophisticated and modern category |
+A TPS answers what happened and maintains operational state. A DSS can combine that state with history, external observations, models and judgment to answer what might happen or what to do. ERP platforms commonly contain transactional modules and can also include embedded analytics and planning. The function of a component determines how to classify it.
 
----
+### Categories of applications and products
 
-## DSS vs Transaction Processing System (TPS)
+| Dominant capability | Typical application or product | Example decision |
+|---|---|---|
+| Data-driven | Warehouse, OLAP, executive dashboard or spatial analysis | Which stores face a high stockout rate? |
+| Model-driven | Spreadsheet model, optimization solver or simulation tool | Which distribution plan satisfies capacity at lowest cost? |
+| Communication-driven | Groupware, electronic meeting and voting system | How should a geographically dispersed committee rank proposals? |
+| Document-driven | Search, indexing and retrieval over a document collection | Which purchasing policies apply to a proposed contract? |
+| Knowledge-driven | Advisory engine with expert rules or cases | Which maintenance procedure applies to these observations? |
 
-| Aspect | TPS | DSS |
-|--------|-----|-----|
-| **Purpose** | Automates transaction processing, record keeping, routine reporting | Assists in decision making and implementation |
-| **Usage** | Operational, periodic standard reports | On-demand, manager-initiated |
-| **Users** | Employees, some managers | Line managers and support staff |
-| **Data** | Current, records of transactions; data integrity and consistency | Historical internal + external data; quantitative modeling |
-| **ERP note** | ERP is an integrated TPS, *not* a DSS — though DSS can now analyze ERP data | |
+**Web-based** describes a delivery mode that can support any of the five dominant capabilities. A spreadsheet DSS may serve an individual. A custom application may support a department or company.
 
-ERP (Enterprise Resource Planning) is **not** a DSS even though the name implies planning — it is an integrated TPS that facilitates information flow between functional areas. Modern DSS often sit on top of ERP data.
+A general DSS generator such as a spreadsheet package or groupware toolkit supplies components for building applications; a **specific DSS** is the completed interactive application for a defined decision or set of decisions.
 
----
+### DSS framework and building process
 
-## DSS Components & Framework
+**Data management** acquires, validates, stores and retrieves decision data. **Model management** stores models, assumptions, versions and execution services. **Knowledge management** can add rules, cases, heuristics or guidance.
 
-Three main components of a DSS framework:
+**Dialogue management** provides the interaction between users and those facilities. Multiple functions can live in one tool or be separate services. Infrastructure supplies computing, networks, storage, integration and security. Sponsor support, perceived usefulness, work fit, user experience and training shape use.
 
-1. **Model Management System** – stores models used in decision making (financial health, demand forecasting)
-2. **User Interface** – tools that help the end-user navigate the system
-3. **Knowledge Base** – internal sources (transaction data) and external sources (newspapers, online databases)
+Use changes the decision process, which may improve or worsen outcomes depending on how the system is designed and applied.
 
 ```mermaid
-graph LR
-    A[User] --> B[User Interface]
-    B --> C[Model Management System]
-    B --> D[Knowledge Base]
-    C --> E[Decision]
-    D --> E
+flowchart TD
+    A["Decision maker"] <--> B["Dialogue and interaction"]
+    B <--> C["Data and metadata"]
+    B <--> D["Models and assumptions"]
+    B <--> E["Domain rules and guidance"]
+    B --> F["Decision and feedback"]
 ```
 
-### Designing a DSS — What to Plan For
-- **Input** – rule, problem, spreadsheet, text or database oriented
-- **User knowledge/expertise** – does input need manual analysis?
-- **Output** – comparative or generic outcomes?
-- **Decisions** – suggestion-support vs. pure analysis of alternatives
+To build a DSS, identify the decision owner and the recurring question. Determine essential inputs, constraints and alternatives. Design comparative or advisory output, select a prototype platform, test it on historical or representative cases, and revise with users. Choose between custom delivery, configuring a package, or blending both by comparing decision fit, interoperability, skills, time and lifecycle cost.
 
-Important factors when developing a custom DSS: data management functions, available hardware platforms, user interface, compatibility with other applications, and cost.
+A DSS may rely on human inputs such as risk tolerance and context unavailable in transaction data.
 
----
+## Gaining competitive advantage
 
-## The Decision Making Process (Simon)
+A **strategic information system** affects business strategy, capabilities or relationships. DSS may reduce cost by improving inventory allocation, differentiate service through earlier problem resolution, focus resources on a chosen segment, or integrate suppliers and customers into planning.
 
-Simon (1965) identifies a sequential decision process — later extended to four phases:
+The lecture’s heuristic asks whether a DSS is used, contributes a distinctive organizational capability and can sustain the advantage over meaningful time. Its references to proprietary resources and a multi-year horizon are criteria for discussion. Competitors can copy software while still finding process knowledge, trustworthy proprietary data, supplier relationships or continual improvement hard to reproduce.
 
-| Phase | Activity |
-|-------|----------|
-| **1. Intelligence** | Search for problems/situations/conditions that call for a decision |
-| **2. Design** | Find, invent, develop and analyze alternative courses of action |
-| **3. Choice** | Select the best course of action from the shortlisted alternatives |
-| **4. Implementation** | Testing, evaluation, adjustments and deployment (tweakable) |
+The **Strategic Impact Grid** compares the operational impact of existing systems with the strategic impact expected from new systems.
 
-```mermaid
-flowchart LR
-    A[Intelligence<br/>Find problem] --> B[Design<br/>Develop alternatives]
-    B --> C[Choice<br/>Select best alternative]
-    C --> D[Implementation<br/>Deploy & evaluate]
-    D -.->|feedback| A
-```
+| Dependence on existing systems | Low future impact | High future impact |
+|---|---|---|
+| High | **Factory:** keep essential operations reliable, such as a legacy settlement platform | **Strategic:** reliability and ongoing innovation both matter, such as an online marketplace investing in personalized offers |
+| Low | **Support:** use IT for routine assistance with limited strategic dependence | **Turnaround:** invest in IT to change capabilities, such as a local wholesaler building digital ordering |
 
----
+Technology trends include network access, web services, mobile data capture, low-cost storage, visualization, simulation and parallel analytics. Translate each trend into an opportunity and a risk. Faster supplier data can improve replenishment, but stale feeds can create mistaken confidence.
 
-## Categories of Decisions
+Lecture examples include Frito-Lay’s field data collection, L.L.Bean’s telemarketing allocation, Lockheed-Georgia’s executive reporting, and Walmart’s supplier access to sales data through Retail Link. In an exam, explain the mechanism of advantage as well as naming a case.
 
-| Type | Characteristics | Examples |
-|------|-----------------|----------|
-| **Structured** | Routine, repetitive, defined procedure; numerical objectives; optimal solution computable | Inventory reorder, payroll, routing packages |
-| **Semi-structured** | Some structure, judgment needed | Budget allocation, hiring |
-| **Unstructured** | No clear procedure; creative, subjective judgment required | Strategic planning, crisis management |
+**Information systems planning** connects an opportunity to business objectives, capabilities and governance. Establish a baseline, identify stakeholders, prioritize projects by likely impact and feasibility, and design a pilot before broad rollout. Track benefits such as shorter decision time, fewer stockouts, or better allocation.
 
-By managerial level:
+Assess risks from inaccurate inputs, security, overreliance, shifting incentives, privacy and the cost of sustaining the system. Resistance may reflect insufficient training, fear of status loss, lack of fit, or legitimate doubt about data or model quality. Provide explanations, support overrides, involve decision makers, and measure use and outcomes.
 
-- **Strategic Planning** – resource allocation, capital budgeting
-- **Management Control** – acquisition and use of resources by operating units
-- **Operational Control** – effectiveness of organizational actions
-- **Operational Performance** – day-to-day functional decisions
+## Business decision process
 
-Decision-maker roles: hands-off (reads reports), requester (uses an intermediary), hands-on (direct online access).
+Managerial decisions range from **strategic planning** and capital allocation, through **management control** of resources, to **operational control** and daily performance. A **structured decision** follows a defined procedure. A **semi-structured decision** has computable parts and judgment-dependent parts. An **unstructured decision** has no complete predefined procedure. Level and structure are independent. An operational decision can become unstructured during a disruption.
 
----
+Users may interact directly, request analysis from a specialist, or consume reports. Design access around their tasks.
 
-## Gaining Competitive Advantage with DSS
+| Phase | Activity | DSS contribution |
+|---|---|---|
+| **Intelligence** | Identify and diagnose a decision situation | Surface exceptions and gather evidence |
+| **Design** | Construct feasible alternatives and a model | Run scenarios, estimate outcomes, check constraints |
+| **Choice** | Compare alternatives and commit to an action | Rank options, explain trade-offs and sensitivity |
+| **Implementation and review** | Execute, monitor and revise | Track actions and compare outcomes with objectives |
 
-A DSS creates sustainable competitive advantage only if **all three** criteria hold:
+Simon’s framework is commonly taught through intelligence, design and choice, with implementation and monitoring included in applied treatments. Phases can recur. New information during choice can send the analyst back to redesign.
 
-1. It is **implemented and used**, becoming a major/significant strength of the organization
-2. It is **unique and proprietary** to the organization
-3. The advantage is **sustainable for at least 3 years**
+- **Bounded rationality** describes decision making under constraints on information, attention and time.
+- **Satisficing** means selecting an alternative that meets an agreed threshold when exhaustive optimization is impractical.
 
-These systems are also called **Strategic Information Systems (SIS)** — designed to change goals, products, services or environmental relationships of organizations.
+Under **certainty** each alternative has known outcomes, under **risk** meaningful probabilities are available, and under **uncertainty** probabilities are unavailable or unreliable. Organizational goals, incentives and resources form the internal context. Suppliers, policy, competitors and demand form the external context.
 
-### Strategic Impact Grid (McFarlan, McKenney & Pyburn, 1983)
+### Worked example: a retailer redesigns replenishment
 
-| Quadrant | Meaning | Example |
-|----------|---------|---------|
-| **Strategic** | IS/IT essential for current strategy and operations | Amazon, Ameritrade — e-business dependent on IT |
-| **Turnaround** | Low current impact, high future potential | Firms investing in IT to improve competitive position |
-| **Factory** | High current dependence, low future strategic impact | Mainframe legacy banks, direct-mail companies |
-| **Support** | Low importance; accounting/payroll apps only | Firms not dependent on technology |
+Two investments have the following monthly net payoffs in thousands of rupees. A small buffer stock yields 60 in normal demand and 45 in a surge. An expanded stock position yields 35 in normal demand and 120 in a surge. Estimate the surge probability at 0.30.
 
-### Technology Trends Driving DSS
-- Network technologies (7×24 availability)
-- Open source software (e.g., Linux for web servers)
-- Visualization technologies (simulation, "try before you buy")
-- World Wide Web (e-business, global collaboration)
-- Handheld/wireless computing (distributed data collection)
-- Large data storage & multiprocessing (store everything forever)
+| Plan | Calculation | Expected payoff |
+|---|---|---:|
+| Small buffer | 0.70 × 60 + 0.30 × 45 | 55.5 |
+| Expanded stock | 0.70 × 35 + 0.30 × 120 | 60.5 |
 
-### Strategic DSS Examples
-- **Frito-Lay** – notebook PCs feed data into a data-driven DSS
-- **L.L. Bean** – DSS for telemarketing resource allocation
-- **Lockheed-Georgia** – online reporting for top executives
-- **Wal-Mart** – Retail Link + sales data warehouse shared with suppliers
+Let $p$ be the surge probability. The expected payoffs are:
 
----
+$$
+\begin{aligned}
+\text{Small buffer} &= 60-15p \\
+\text{Expanded stock} &= 35+85p
+\end{aligned}
+$$
 
-## DSS Benefits, Limitations & Risks
+The alternatives tie at $p=0.25$. Above that value the expanded plan has the greater expected payoff. A risk-averse manager can still prefer a smaller maximum downside. An operational stock ceiling can exclude one plan regardless of expected value.
 
-**Benefits:** improved individual productivity; better decision quality and faster problem solving; improved interpersonal communication; improved decision-making skills (learning by using); increased organizational control.
+The DSS should surface the threshold and constraints rather than just return a rank.
 
-**Limitations:** structured for a specific purpose; have a "domain" of use; must integrate into decision processes; useless unless the decision maker chooses to use them; technology limitations; perceived as behavioral engineering → manager resistance.
+- - **Intelligence.** Confirm that repeated shortages are real and relevant.
+- **Design.** Combine sales, lead time and inventory records and generate feasible options.
+- **Choice.** Review expected payoffs and sensitivity with the manager.
+- **Implementation.** Pilot the policy, review weekly exceptions, and compare service rate and holding cost with the baseline.
 
-**Resistance reasons:** insufficient computer training; fear of status loss; poor fit with work habits; poor design; cost/time concerns; information overload.
+A good decision uses a sound process with evidence available at the time. A favorable outcome can occur by chance and a sound choice can have an unfavorable outcome.
 
-**Decision success** = objectives sought when making the decision are partially or completely attained. **Impediments:** tradition & status, lack of knowledge, improper use of decision aids.
+**Decision-process redesign** changes how information, authority and review flow. The lecture’s IBM Credit example illustrates examining handoffs before automating them. A DSS for low-risk cases can replace repeated manual transfers with a shared case record and a single accountable owner, while routing exceptions to specialists. Compare elapsed time, rework and error rates before and after the change.
 
-**Business Process Reengineering (Hammer & Champy, 1993)** — fundamental rethinking and redesign of business processes for dramatic improvements in cost, quality, service, speed. DSS often redesign *decision* processes rather than whole corporations.
+## Exam preparation
 
----
+- **Short answer:** Define DSS, TPS, what-if analysis, goal seeking and bounded rationality. Give an example of each.
+- **Long answer:** Draw a DSS framework, compare five categories, and explain how a web interface can deliver several of them.
+- **Applied:** Classify a firm with critical current systems and low expected strategic impact from planned projects. Explain the Factory classification and one investment priority.
+- **Problem:** Recalculate the stock decision at p = 0.20. The small buffer yields 57 and expanded stock 52. State why the answer changes.
+- **Design:** Apply Simon’s phases to deciding whether to add a delivery zone. Identify constraints, feedback indicators, and possible resistance.
 
-## Decision Making Context
-
-**Internal factors:** people (goals, experience, commitment), functional units (technological characteristics, independence/conflict), organization (goals, processes, product nature).
-
-**External factors:** customers, suppliers, competitors, socio-political issues, technological issues.
-
-Good decisions resolve the identified problem — but no manager always decides right; unforeseeable factors guarantee some wrong decisions.
-
----
-
-## Exam Focus
-
-| Topic | Weight | Key Points |
-|-------|--------|------------|
-| DSS definition & barriers overcome | High | Definition, TPS vs DSS table |
-| Categories of DSS | High | 6 types with examples |
-| Simon's decision process | High | Intelligence → Design → Choice → Implementation |
-| Strategic Impact Grid | High | 4 quadrants + examples (Amazon = Strategic, banks = Factory) |
-| Competitive advantage criteria | Medium | Used + unique/proprietary + ≥3 years sustainable |
-| DSS components & framework | Medium | Model mgmt, UI, knowledge base |
-
----
-
-## Resources
-
-- 📄 [Unit 1 PDF](/decision-support/resources/pdfs#unit-1)
-- 🔗 [Related: Exam FAQ](/decision-support/faq/exam-questions)
-- 🔗 [Unit 2: DSS Design & Evaluation](/decision-support/unit-2)
-
----
-
-## Practice Questions
-
-1. Define DSS. How does it differ from a TPS? Give an example of each.
-2. Explain the six categories of DSS with examples.
-3. Describe Simon's phases of decision making with an example.
-4. Explain the Strategic Impact Grid. Give an example of a company in each quadrant.
-5. What three criteria must hold for a DSS to create competitive advantage?
-6. List the benefits and limitations of DSS. Why do managers resist using them?
+[Unit 2](/decision-support/unit-2) · [Exam review](/decision-support/faq/exam-questions).

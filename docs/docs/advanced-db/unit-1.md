@@ -1,191 +1,320 @@
-# Unit 1: Enhanced ER (EER) Model
+# Unit 1: Enhanced ER and Relational Models
 
-**Course:** Advanced Database  
-**Priority:** High  
-**Source:** `Unit1_EER.pptx`
+**CSC475 · 8 hours** · [Unit 1 lecture slides](/resources/advanced-db/Unit1_EER.pptx) · [Syllabus coverage](/syllabus#csc475-advanced-database)
 
----
+Start with the facts and rules that a database must represent. Then use ER or EER notation to draw those rules, convert the diagram to relations, and query the resulting tables. Storage and indexes come last because they change how the DBMS finds records, while the earlier steps determine what those records mean.
 
-## Overview
+## ER modeling fundamentals
 
-The Enhanced Entity-Relationship (EER) Model extends the basic ER model with additional semantic concepts to model complex data relationships more accurately.
+- The **entity–relationship (ER) model** describes the information and business rules of a domain before choosing tables or storage structures.
+- An **entity** is an individually identifiable thing, such as student 101.
+- An **entity type** describes the common attributes of entities of that kind.
+- An **entity set** is the current collection of those entities.
+- A **relationship type** describes an association among entity types, while a relationship instance is one actual association, such as student 101 enrolling in CSC475.
 
----
+- An **attribute** describes a property. Its **domain** is the set of permitted values.
+  - **Structure:** A simple attribute has no modeled subparts. A composite address can be split into street and city.
+  - **Number of values:** Date of birth is single-valued. Telephone numbers can be multivalued.
+  - **Source of the value:** Birth date is stored. Age can be derived from it so the value does not become stale.
 
-## Key Concepts
+- A **candidate key** is a minimal identifying set of attributes.
+- A **primary key** is the candidate key chosen as the principal identifier.
+- A **strong entity** has an identifying key of its own.
+- A **weak entity** depends on an owner entity for identification. A **partial key** distinguishes a weak entity among records belonging to the same owner. An invoice line number can repeat across invoices. InvoiceID and LineNo together identify one line.
 
-### 1. Specialization / Generalization
+**Degree** counts participating roles in a relationship. A binary relationship has two roles, and a ternary relationship has three. A recursive relationship such as Employee supervises Employee uses role names to distinguish supervisor from subordinate. A ternary relationship such as Supplier supplies Part to Project records a fact about the triple.
 
-**Specialization** (Top-down): Defining sub-classes from a super-class
-- **Example:** `Employee` → `Faculty`, `Staff`, `Admin`
+Three binary relationships may preserve all pairwise associations yet lose which supplier supplied which part to which project.
 
-**Generalization** (Bottom-up): Identifying common attributes to form a super-class
-- **Example:** `Car`, `Truck`, `Motorcycle` → `Vehicle`
+**Cardinality** gives the maximum number of related instances, producing 1:1, 1:N and M:N relationships. **Participation** specifies the minimum. In Department employs Employee, a department may employ zero or more employees and each employee must have one department. Thus Department has participation (0,N), and Employee has (1,1).
+
+**Worked weak entity example.** Invoice 201 and Invoice 202 can each have LineNo 1. An InvoiceLine must participate in exactly one identifying relationship to its Invoice, while one invoice can identify several lines. In the relational design, (InvoiceID, LineNo) identifies the line and InvoiceID references the owner. A deletion policy must handle dependent lines, for example by rejecting the deletion or cascading it where permitted.
+
+In Chen notation, rectangles represent entity types, diamonds relationships, ovals attributes, and double rectangles and diamonds weak entities and their identifying relationships. Underlining marks a key. Double ovals mark multivalued attributes, dashed ovals derived attributes, and double lines total participation.
+
+## Subclasses, superclasses and inheritance
+
+- The **Enhanced ER model (EER)** adds semantic constructs for types, inheritance, and complex constraints.
+- A **subclass** is a subset of a **superclass**.
+
+A Faculty member with employee ID 17 is the same entity as Employee 17. Faculty inherits the employee identifier, attributes and applicable relationship participation and may add rank, research area, and a Teaches relationship.
+
+**Specialization** is top-down refinement. Dividing Employee into Faculty, Staff and Admin by job role is an example.
+
+**Generalization** is bottom-up abstraction. Car, Truck and Motorcycle can be generalized into Vehicle when they use a common vehicle identifier and share properties such as registration year. Both produce an IS-A hierarchy. A hierarchy permits one direct superclass per subclass. A lattice permits multiple inheritance.
+
+For example, TeachingAssistant can inherit from Student and Employee and must meet both memberships.
+
+| Constraint | Meaning | Example |
+|---|---|---|
+| Disjoint | At most one subclass in this specialization | Salaried or Hourly under a single pay contract |
+| Overlapping | Multiple memberships are permitted | A Person may be both Student and Employee |
+| Total | At least one subclass membership is required | Every payment uses a supported payment subtype |
+| Partial | Zero memberships are allowed | Only some employees are Managers |
+
+The two constraints work independently. Read their combinations as membership counts for one superclass entity.
+
+- **Disjoint and total:** exactly one.
+- **Overlapping and total:** one or more.
+- **Disjoint and partial:** zero or one.
+- **Overlapping and partial:** zero or more.
+
+In common EER notation, use a circle marked d or o with a double or single superclass line for total or partial coverage. A **predicate-defined** subclass follows a condition such as JobType = Faculty. A **user-defined** subclass requires membership to be recorded explicitly. The same superclass can have separate classifications by job type and by pay type.
+
+### Worked specialization: job type and pay type
+
+The lecture classifies Employee in two independent ways. If employee 17 has JobType = Engineer and PayType = Salaried, they belong to Engineer under the job classification and SalariedEmployee under the pay classification. Each classification may be disjoint without preventing membership in both classifications. Engineer adds EngType, and SalariedEmployee adds Salary. Manager can participate in Manages even when all employees participate in Works.
+
+When every job subtype is defined by a predicate on the same field, such as JobType, the specialization is **attribute-defined**. JobType is the defining attribute. Coverage can be partial if a technical writer has no job subtype, independently of whether every employee needs a pay subtype.
+
+### Inserting and deleting subtype memberships
+
+- **Insert into a subclass.** The same entity must belong to the superclass. For a predicate-defined subclass, its attributes must also satisfy the membership rule.
+- **Insert into a superclass.** Total coverage requires at least one subclass membership. Disjoint, total coverage requires exactly one membership in the specialization.
+- **Delete from a superclass.** Remove all corresponding subclass memberships. Deleting just one subclass membership can keep the superclass entity if the remaining memberships satisfy the constraints.
+
+For example, an employee changing from Hourly to Salaried under a disjoint, total specialization must still be in exactly one subtype when the change is complete. Treat both membership changes as one transaction.
+
+### Worked EER specialization: hospital
+
+A hospital records all people as Person. Some are Patient, Doctor or Nurse, and a doctor can also be a patient. Mark the Person specialization overlapping and partial. Every Doctor is exactly one of Resident and Consultant for this example, so mark that separate specialization disjoint and total. Use PersonID as the inherited identifier in every subtype.
+
+Admissions need a separate association because a patient can be admitted repeatedly.
+
+```mermaid
+flowchart TD
+    P["Person"] --- O["o: partial"]
+    O --- A["Patient"]
+    O --- D["Doctor"]
+    O --- N["Nurse"]
+    D === T["d: total"]
+    T --- R["Resident"]
+    T --- C["Consultant"]
+```
+
+The diagram shows which person types may overlap and which doctor types are mandatory and disjoint. The [hospital mapping below](#hospital-example-from-diagram-to-tables) shows how those rules carry over to tables.
+
+## Categories, aggregation and composition
+
+- A **category**, or **union type**, is a subset of the union of multiple entity types.
+  - **Membership:** An Owner may be a Person, Bank, or Company.
+  - **Partial category:** Include only eligible entities that actually own property.
+  - **Total category:** Include every entity in the union.
+
+A shared subclass such as TeachingAssistant instead belongs to the intersection of its parent sets. A category whose sources have unrelated keys can use OwnerID plus references to the source entities.
+
+If the design uses exactly one source per owner, enforce exactly one non-null source reference and use uniqueness constraints to keep a source from receiving duplicate owner records.
+
+In the vehicle-registration example, Owner is a partial category of Person, Bank and Company. A company without a registered vehicle need not appear in Owner. A bank owner retains bank attributes, and a person owner retains person attributes. Owns can reference Owner as a single role even when the source entity types use different keys.
+
+**EER aggregation** treats a relationship instance and its participants as a unit that can participate in a further relationship. A supervisor evaluates an employee's assignment to a particular project. Model the assignment first:
+
+$$
+\texttt{WorksOn(Employee, Project, Hours)}
+$$
+
+Then relate Evaluation to the assignment key:
+
+$$
+(\text{EmployeeID},\;\text{ProjectID}).
+$$
+
+Referencing Employee and Project separately would allow evaluation of pairs that have no assignment.
+
+In **UML**, a class represents an entity type, an association represents a relationship, and an association class can represent a relationship with attributes. A hollow triangle points to a general superclass. A hollow diamond at the whole end denotes shared aggregation. A filled diamond denotes **composition**, a strong whole–part association with exclusive ownership at a time.
+
+An invoice line is owned by its invoice. A cascading delete may implement this lifetime rule when retention requirements permit it. Read multiplicity at an association end as the number of instances at that end for one instance at the other end.
 
 ```mermaid
 erDiagram
-    EMPLOYEE ||--o{ FACULTY : "is a"
-    EMPLOYEE ||--o{ STAFF : "is a"
-    EMPLOYEE ||--o{ ADMIN : "is a"
-    EMPLOYEE {
-        int emp_id PK
-        string name
-        string department
-        float salary
-    }
-    FACULTY {
-        string rank
-        string research_area
-    }
-    STAFF {
-        string position
-        string shift
-    }
-    ADMIN {
-        string role
-        string access_level
-    }
+    EMPLOYEE ||--o{ ASSIGNMENT : undertakes
+    PROJECT ||--o{ ASSIGNMENT : includes
+    ASSIGNMENT ||--o{ EVALUATION : receives
+    INVOICE ||--|{ LINE_ITEM : contains
 ```
 
-**Constraints:**
-- **Disjoint** (d): An entity belongs to at most one subclass
-- **Overlapping** (o): An entity can belong to multiple subclasses
-- **Total** (double line): Every superclass entity must belong to a subclass
-- **Partial** (single line): Not all superclass entities belong to a subclass
+The diagram is a crow’s-foot illustration. In a Chen-style exam answer, enclose WorksOn and its participants to show aggregation, and label the distinct notation used for subtype constraints.
 
-### 2. Aggregation
+## Relational model and mapping
 
-Represents "has-a" relationship where a relationship set participates in another relationship.
+A **relation schema** names a relation and describes its attributes and domains. A **relation instance** is a set of tuples under that schema. The theoretical model has no duplicate tuples or inherent row order. SQL query results can contain duplicates and require ORDER BY for guaranteed order. A **superkey** uniquely identifies a tuple.
 
-```mermaid
-erDiagram
-    PROJECT ||--o{ WORKS_ON : "has"
-    EMPLOYEE ||--o{ WORKS_ON : "works on"
-    WORKS_ON }|--o{ EVALUATION : "receives"
-    EVALUATION {
-        date date
-        rating int
-    }
-```
+A **foreign key** is a column or group of columns that references an identifying key, usually the primary key, in the same or another relation. The mapping table abbreviates primary key as PK and foreign key as FK.
 
-**Use case:** When a relationship itself has attributes or participates in another relationship.
+- **Entity integrity** requires a non-null primary key.
+- **Referential integrity** requires each applicable non-null foreign key to match a referenced key.
 
-### 3. Composition (Strong Aggregation)
+A declared UNIQUE constraint on nullable columns can have dialect-specific null behavior. SQL predicates involving NULL can evaluate to UNKNOWN, so use IS NULL to test it.
 
-- Part cannot exist without the whole
-- Cascade delete: Deleting whole deletes parts
-- **Example:** `Invoice` —< `LineItem` (LineItem cannot exist without Invoice)
+| ER construct | Relational mapping | Constraint to preserve |
+|---|---|---|
+| Strong entity | One table with its identifying key | PK and applicable alternate keys |
+| Composite attribute | Store component columns | Domain constraints per component |
+| Multivalued attribute | Separate table with owner FK and value | PK normally includes owner and value |
+| Weak entity | Owner FK plus partial key | Combined PK and mandatory owner |
+| 1:1 | FK on a suitable side, preferably with total participation | UNIQUE on FK and NOT NULL where mandatory |
+| 1:N | FK and relationship attributes on the N side | NOT NULL for mandatory participation |
+| M:N or ternary | Association table with participant FKs | Choose key from actual cardinality rules |
+| Aggregated relationship | Reference the association table's key | Pair or tuple must already exist |
 
----
+For example, consider these relations:
 
-## EER Diagram Notation
+$$
+\begin{gathered}
+\texttt{Student(StudentID, Name)}\\
+\texttt{Course(Code, Title)}\\
+\text{and }\texttt{Enrollment(StudentID, Code, Term, Grade)}
+\end{gathered}
+$$
 
-| Symbol | Meaning |
-|--------|---------|
-| `ISA` triangle | Specialization/Generalization |
-| `d` in circle | Disjoint constraint |
-| `o` in circle | Overlapping constraint |
-| Double line | Total participation |
-| Dashed line | Weak entity |
-| Diamond with box | Aggregation |
+Use the following primary key in Enrollment so retakes in later terms are permitted:
 
----
+$$
+(\text{StudentID},\;\text{Code},\;\text{Term})
+$$
 
-## Mapping EER to Relational Schema
+The FKs refer to Student and Course. A dependent table that stores marks for a specific attempt should reference all three key columns.
 
-### Option 1: Single Table (Superclass + All Subclasses)
+### Mapping specialization
+
+A subtype can keep common data in a superclass table, repeat inherited data in separate subtype tables, or store the entire specialization in one table. A **discriminator** is a column that records which subtype applies. Separate indicators are useful when more than one subtype can apply.
+
+
+| Strategy | Applicability and example | Trade-off |
+|---|---|---|
+| Superclass and subclass tables | Employee(EID, Name), Faculty(EID, Rank), Staff(EID, Shift) | Works for all four constraint combinations. Shared data is stored once and subclass reads can require joins. |
+| Subclass tables only | Faculty(EID, Name, Rank), Staff(EID, Name, Shift) | Requires total coverage. Disjointness gives the cleanest layout. Overlap duplicates inherited data and complicates updates and global identity. |
+| One table with one discriminator | Employee(EID, Name, Kind, Rank, Shift, AccessLevel) | Suits disjoint sets. Allow a base-only case for partial coverage and use checks for subtype fields. |
+| One table with multiple indicators | Person(PID, Name, IsStudent, IsEmployee, Major, Salary) | Represents overlap. For total coverage require at least one true indicator and constrain subtype-only fields. |
+
 ```sql
-CREATE TABLE Employee (
-    emp_id INT PRIMARY KEY,
-    name VARCHAR(100),
-    type VARCHAR(20), -- 'Faculty', 'Staff', 'Admin'
-    department VARCHAR(50),
-    salary DECIMAL(10,2),
-    -- Faculty attrs
-    rank VARCHAR(20),
-    research_area VARCHAR(100),
-    -- Staff attrs
-    position VARCHAR(50),
-    shift VARCHAR(20),
-    -- Admin attrs
-    role VARCHAR(50),
-    access_level VARCHAR(20)
+CREATE TABLE employee (
+    emp_id integer PRIMARY KEY,
+    name varchar(100) NOT NULL
 );
+CREATE TABLE faculty (
+    emp_id integer PRIMARY KEY REFERENCES employee(emp_id) ON DELETE CASCADE,
+    rank varchar(30) NOT NULL,
+    research_area varchar(100)
+);
+SELECT e.name, f.rank
+FROM employee AS e JOIN faculty AS f ON f.emp_id = e.emp_id;
 ```
-**Pros:** Simple queries | **Cons:** Many NULLs, wasted space
 
-### Option 2: Separate Tables (One per Class)
+The shared PK/FK prevents orphan faculty records. The FK alone permits a base employee with zero memberships and an employee in more than one subtype table. Disjointness and total coverage across multiple tables need an additional design such as coordinated deferred constraints, subtype discriminator constraints, or transactional enforcement.
+
+### Worked comparison of the four mappings
+
+Suppose employee 17 is salaried and employee 42 is hourly. Pay type is disjoint and total, so every employee must appear in exactly one pay subtype. Both share EmployeeID and Name.
+
+| Mapping | Where employee 17 is stored | How to recover all employees |
+|---|---|---|
+| Superclass and subclass tables | Employee stores ID and Name. SalariedEmployee stores ID and Salary. | Read Employee for common fields. Join the matching pay table for pay details. |
+| Subclass tables only | SalariedEmployee stores ID, Name and Salary. | Combine common fields from SalariedEmployee and HourlyEmployee. The total constraint is essential because an employee with no subtype would have nowhere to be stored. |
+| One table with one discriminator | Employee stores ID and Name, pay type Salaried, and Salary. The hourly field is empty. | Read Employee directly. Use the discriminator and checks to identify the applicable pay field. |
+| One table with multiple indicators | Employee stores ID and Name, IsSalaried true and IsHourly false, and Salary. | Read Employee directly. Enforce exactly one true flag for this pay example. For overlapping subtypes, independent flags can both be true. |
+
+The shared-key design preserves one Employee record even across multiple classifications. A discriminator applies to one specialization. A single pay-type field does not also encode whether someone is an engineer or manager.
+
+### Hospital example: from diagram to tables
+
+Map the four types to relations:
+
+$$
+\begin{gathered}
+\texttt{Person(PersonID, Name)}\\
+\texttt{Patient(PersonID, BloodGroup)}\\
+\texttt{Doctor(PersonID, LicenseNo)}\\
+\text{and }\texttt{Nurse(PersonID, Grade)}
+\end{gathered}
+$$
+
+In these relations, Patient, Doctor and Nurse each use PersonID as both their primary key and a foreign key to Person. Resident and Consultant are one level lower. Each uses PersonID as a primary key and a foreign key to Doctor. Enforce one doctor subtype per doctor with an appropriate discriminator or coordinated constraint. An Admission table can use AdmissionID as its primary key and include foreign keys to Patient and Ward, together with admission and discharge timestamps. This lets the same patient have several separate admissions.
+
+The example uses the superclass-and-subclass table strategy. The shared keys preserve identity across levels. The extra membership constraint ensures each Doctor has exactly one of the lower-level subtypes.
+
+## Advanced SQL
+
+The enrollment mapping above defined Student, Course and Enrollment. The next query uses Enrollment to rank the students within one course and term.
+
+A **view** is a named query used to express a reusable relation or expose selected columns. A **common table expression (CTE)** names a query expression within one statement. A recursive CTE uses an anchor and recursive step to express hierarchies. When traversing arbitrary graphs, handle cycles explicitly.
+
+A **window function** computes over related rows while retaining one result row per input row. GROUP BY instead collapses rows into groups. A **trigger** invokes a database action in response to an event. See [Unit 5](/advanced-db/unit-5) for timing and execution semantics.
+
 ```sql
-CREATE TABLE Employee (
-    emp_id INT PRIMARY KEY,
-    name VARCHAR(100),
-    department VARCHAR(50),
-    salary DECIMAL(10,2)
-);
-
-CREATE TABLE Faculty (
-    emp_id INT PRIMARY KEY REFERENCES Employee(emp_id),
-    rank VARCHAR(20),
-    research_area VARCHAR(100)
-);
+-- Relations used here: enrollment(student_id, code, term, grade)
+WITH results AS (
+    SELECT student_id, grade
+    FROM enrollment
+    WHERE code = 'CSC475' AND term = '2083-Spring'
+)
+SELECT student_id, grade, DENSE_RANK() OVER (ORDER BY grade DESC) AS place
+FROM results
+WHERE grade IS NOT NULL
+ORDER BY place, student_id;
 ```
-**Pros:** No NULLs, normalized | **Cons:** Joins required
 
-### Option 3: Superclass + Subclass Tables (Recommended)
-```sql
-CREATE TABLE Employee (
-    emp_id INT PRIMARY KEY,
-    name VARCHAR(100),
-    department VARCHAR(50),
-    salary DECIMAL(10,2),
-    emp_type VARCHAR(20) CHECK (emp_type IN ('Faculty','Staff','Admin'))
-);
+For grades 90, 90 and 85, DENSE_RANK returns 1, 1 and 2. RANK returns 1, 1 and 3. A correlated EXISTS subquery evaluates whether at least one matching row exists.
 
-CREATE TABLE Faculty (
-    emp_id INT PRIMARY KEY REFERENCES Employee(emp_id),
-    rank VARCHAR(20),
-    research_area VARCHAR(100)
-);
-```
-**Pros:** Balance of both | **Cons:** Application logic for type
+For example, in a query whose outer table is Student aliased as s, the predicate EXISTS (SELECT 1 FROM enrollment e WHERE e.student_id = s.student_id) keeps a student if the inner query finds any matching enrollment.
 
----
+A LEFT JOIN keeps every row from its left input. When a student has no matching enrollment, columns from Enrollment are NULL. To keep all students while looking up enrollments for CSC475, put the course filter in ON. Moving it to WHERE removes rows with no matching enrollment because the comparison with NULL does not pass the filter.
 
-## UML Class Diagram Mapping
+## File organization, hashing and indexing
 
-| EER Concept | UML Equivalent |
-|-------------|----------------|
-| Entity | Class |
-| Relationship | Association |
-| Specialization | Inheritance (Generalization) |
-| Aggregation | Shared Aggregation (hollow diamond) |
-| Composition | Composite Aggregation (filled diamond) |
-| Weak Entity | Dependency + Composition |
+The SQL statement describes the results the user needs. The DBMS still has to find the underlying records. A **page** or **block** is a unit of storage and buffer transfer. A record locator commonly identifies a page and a slot. **File organization** determines placement of base records.
 
----
+An **index** is an auxiliary access structure that maps search-key values to records, blocks or qualifying entries. An index search key need not be unique.
 
-## Exam Focus
+| Organization | Method | Strength | Limitation |
+|---|---|---|---|
+| Heap | New records go where space is available | Cheap inserts and efficient full scans | Equality lookup usually scans without an index |
+| Sorted file | Records are physically ordered by a field | Ordered scans and range lookup | Maintaining order makes arbitrary inserts expensive |
+| Hashed file | A hash function computes a target bucket | Fast expected equality access | Scattered range values and overflow under collisions or skew |
 
-| Topic | Weight | Key Points |
-|-------|--------|------------|
-| Specialization/Generalization | High | Constraints (d/o, total/partial), notation |
-| Aggregation vs Composition | High | Differences, notation, examples |
-| EER to Relational Mapping | Very High | 3 approaches, pros/cons, when to use |
-| UML Class Diagram | Medium | Mapping from EER |
+- **Internal hashing** assigns entries to memory slots.
+  - **Collision handling:** Open addressing probes other slots. Chaining keeps collided entries together in a chain.
+- **External hashing** assigns records to disk buckets made of pages.
+  - **Overflow:** A bucket that fills can use overflow pages.
 
----
+Consider the hash function:
 
-## Resources
+$$
+h(k)=k\bmod 4
+$$
 
-- 📄 [Unit 1 PPTX](/resources/advanced-db/Unit1_EER.pptx)
-- 🔗 [Related: Object/OR Databases](/advanced-db/unit-2)
+Keys 5 and 9 both map to bucket 1. This is a hash collision. The bucket can store multiple records, and an overflow page or another collision-handling scheme is needed when capacity is exhausted. Static hashing uses a fixed bucket count.
 
----
+Extendible hashing uses a directory and local/global depths to split buckets. Linear hashing expands incrementally through a split pointer. Database hashing here concerns physical lookup.
 
-## Practice Questions
+Textbooks distinguish indexes by whether the search field determines the order of the base file:
 
-1. Design an EER diagram for a hospital system with `Person` specialized into `Patient`, `Doctor`, `Nurse`. `Doctor` further specialized into `Resident`, `Consultant`. Show constraints.
+- **Primary index:** Uses the ordered key of a sorted file.
+  - **Coverage:** Can be sparse, for example with one boundary entry per page.
+- **Clustering index:** Uses an ordering field that is not a key.
+  - **Coverage:** Often has one entry per distinct value of that field.
+- **Secondary index:** Uses a non-ordering field.
+  - **Coverage:** Must provide dense coverage, possibly through lists of record locators.
 
-2. Convert the above EER to relational schema using all three approaches. Compare.
+- **Dense index:** Provides an entry or equivalent record coverage for every search-key value.
+- **Sparse index:** Stores selected boundary entries and scans from the relevant boundary to find a record.
+- **Multilevel index:** Indexes lower levels so a lookup can narrow the search in stages.
+- **B+ tree:** Keeps all root-to-leaf paths at the same depth.
+  - **Navigation:** Internal nodes guide the search. Linked leaves hold data entries.
+  - **Maintenance:** Splits and merges preserve the tree's balance.
 
-3. When would you use aggregation vs composition? Give real-world examples.
+A B+ tree supports equality and range queries. Each additional index consumes space and adds write maintenance.
+
+**Worked calculation.** A sorted file has 10,000 records and holds 100 per page, giving 100 data pages. A sparse primary index with one entry per page needs 100 entries. A dense unique index needs 10,000 entries. For a search key between two sparse boundary entries, follow the preceding boundary and search its page.
+
+An unindexed heap equality search on a unique key requires up to 100 page reads. Index page reads and any data fetch must both be counted in a cost comparison.
+
+## Exam practice
+
+- **Short answer:** Define a weak entity and distinguish partial key from foreign key. In InvoiceLine(InvoiceID, LineNo), LineNo is partial and InvoiceID is the FK.
+- **Long answer:** Model Person as Patient, Doctor and Nurse in a hospital. Allow staff to receive treatment, specify optional or mandatory coverage, then constrain Doctor subtypes Resident and Consultant. Mark two independent constraint sets. Convert your model using the four mapping strategies and explain applicability.
+- **Problem:** A supplier can ship the same part to multiple projects on different dates. Propose a relation for shipments. If repeated shipments may share the date, use ShipmentID or a sequence in addition to the triple and date.
+- **Conceptual:** Compare a Person/Company Owner category with a StudentEmployee shared subclass. Write the former as a subset of a union and the latter as a subset of an intersection.
+- **Storage problem:** Compare hash and B+ tree indexes for membership lookup and monthly date ranges. Explain the role of overflow and linked leaves.
+
+Further reading: Elmasri and Navathe, *Fundamentals of Database Systems*, chapters on conceptual design and indexing. [Database System Concepts companion material, chapters 5–7 and 13–14](https://www.db-book.com/slides-dir/). Continue to [Unit 2](/advanced-db/unit-2) or [lab practice](/advanced-db/lab).

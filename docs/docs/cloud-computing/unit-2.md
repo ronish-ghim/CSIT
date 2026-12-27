@@ -1,8 +1,6 @@
 # Unit 2: Cloud Computing Architecture
 
-**Course:** Cloud Computing  
-**Priority:** High  
-**Source:** `Unit 2 - Cloud-Computing-Architecture.pdf`
+**CSC481 · 6 hours** · [Course syllabus](/cloud-computing/syllabus)
 
 ---
 
@@ -12,6 +10,72 @@ Cloud architecture defines the components, relationships, and principles for bui
 
 ---
 
+## Service and deployment architecture
+
+A cloud architecture describes components, interfaces, data flow and allocation of responsibilities. The service model fixes the abstraction the consumer uses. The deployment model fixes who can use the cloud and how environments are combined. A private PaaS and a public PaaS can expose similar deployment interfaces while differing in ownership, access, auditing and capacity planning.
+
+| Model | Typical request and control-plane response | Main customer responsibility |
+|---|---|---|
+| IaaS | Request an image, VM size, network and volume. The scheduler chooses a host, attaches resources and reports state. | Guest OS patches, application configuration and data. |
+| PaaS | Submit application code or a supported artifact with configuration. The platform builds or deploys it, schedules workers, routes traffic and observes health. | Application behavior, dependencies, data and service permissions. |
+| SaaS | Sign into a provider-hosted application through a browser or API. Identity and tenant configuration determine the allowed data and functions. | Accounts, tenant settings, classification, retention and appropriate use. |
+
+A **control plane** manages resources and state. A **data plane** handles workload traffic or operations on the provisioned resource. A VM creation API can become unavailable while running VMs still serve clients.
+
+An **availability zone** is a provider-defined failure boundary within a region; inspect actual dependency placement when designing for failure. During an instance’s lifecycle, a controller creates it from an image, attaches storage and networking, checks health, and may recreate or replace it when it fails.
+
+For OpenStack, an illustrative request is authenticated through Keystone, then Nova selects compute capacity, Glance supplies an image, Neutron provides connectivity, and Cinder can supply a persistent volume.
+
+Hosted PaaS supplies a managed runtime. A team can also form its own platform from schedulers, build systems and shared services. SaaS isolation commonly uses a database per tenant, a schema per tenant, or shared tables with enforced tenant identifiers. Dedicated databases simplify some isolation and restore operations but increase fleet overhead.
+
+Shared tables improve density but put more weight on authorization, query scoping, cache key design and backup procedures.
+
+Public clouds offer provider-operated pools accessible to a broad market. Private clouds dedicate an environment to one organization and need capacity, operations and upgrade ownership. A **community cloud** serves organizations with shared missions or requirements and needs rules for admission, cost allocation and incident coordination.
+
+In a **hybrid cloud**, distinct environments remain identifiable while integration enables data or application portability. **Cloud bursting** sends extra work to another cloud when local capacity is exceeded. It requires suitable images, connectivity, identity and data placement. Moving sensitive data or gigabytes of inputs for each short job may defeat the intended gain.
+
+## Cloud design using service-oriented architecture
+
+**Service-oriented architecture (SOA)** organizes application capabilities as services with published contracts and meaningful business boundaries. A **service contract** specifies operations, messages, data types, errors and relevant policies.
+
+**Loose coupling** allows the provider to change implementation while clients depend on a compatible interface. A service registry can help discovery, an orchestration engine can coordinate a flow, and messaging can decouple producers from workers. SOAP with WSDL describes some enterprise interfaces. HTTP APIs and event messages are also common. SOA is an architectural approach.
+
+A web service is one way to expose a capability.
+
+**Orchestration** uses a coordinator that instructs each participant. **Choreography** lets services react to events under shared contracts. Orchestration makes the workflow visible but can centralize failure and coupling. Choreography can make services independently evolvable but requires event tracing and care with duplicates and state.
+
+A **compensating action** reverses the business effect of an earlier successful step when a distributed workflow cannot complete. An idempotency key lets repeated requests for the same operation converge on a single result.
+
+### Worked design: university exam registration
+
+```mermaid
+flowchart TD
+    A["Student portal"] --> B["Registration service"]
+    B --> C["Eligibility service"]
+    B --> D["Seat reservation service"]
+    B --> E["Payment service"]
+    B --> F["Registration event"]
+    F --> G["Notification worker"]
+```
+
+The registration service authenticates a student, checks eligibility, reserves a seat with an expiry, and requests payment under a stable registration identifier. Once payment is confirmed, it records completion and emits an event for notification. If payment fails, release the seat.
+
+If a payment response times out, check status by the original identifier before retrying to avoid duplicate charges. A queue lets notification failures leave a completed registration intact. Attach correlation identifiers to requests and audit events. Run API instances across two zones with a datastore whose replication and recovery match the required service level.
+
+## Security, trust and privacy in architecture
+
+A **trust boundary** is a point where data or an actor crosses into a different security or administrative domain. Define caller identity, authorization, validation, encryption and auditable events for each boundary. Authenticate users and workloads independently. Limit each service’s permissions and avoid giving all services the same administrative identity. **Privacy** governs appropriate collection, purpose, retention and disclosure.
+
+A secure design can still collect more data than is necessary. **Trust** in a provider is supported by measurable commitments, independent assessment, documented incident handling, visibility into controls, and an exit plan.
+
+**Worked availability.** Two independent instances with availability 0.99 each and successful failover give the following instance-tier availability:
+
+$$
+1-(1-0.99)^2=0.9999
+$$
+
+A required shared database at 0.999 would lower end-to-end availability to about 0.99890 under independence across tiers. Shared dependencies, correlated failures and imperfect failover reduce the usefulness of the idealized calculation.
+
 ## Cloud Reference Architecture Layers
 
 ```mermaid
@@ -19,32 +83,32 @@ graph TB
     subgraph "User Layer"
         U[Cloud Consumer]
     end
-    
+
     subgraph "Service Layer"
         S1[SaaS]
         S2[PaaS]
         S3[IaaS]
     end
-    
+
     subgraph "Management Layer"
         M1[Service Management]
         M2[Resource Management]
         M3[Security Management]
     end
-    
+
     subgraph "Virtualization Layer"
         V1[Compute Virtualization]
         V2[Storage Virtualization]
         V3[Network Virtualization]
     end
-    
+
     subgraph "Physical Layer"
         P1[Servers]
         P2[Storage]
         P3[Network]
         P4[Power/Cooling]
     end
-    
+
     U --> S1 & S2 & S3
     S1 & S2 & S3 --> M1 & M2 & M3
     M1 & M2 & M3 --> V1 & V2 & V3
@@ -98,16 +162,16 @@ graph LR
         C[Cinder<br/>Block Storage]
         SW[Swift<br/>Object Storage]
     end
-    
+
     subgraph "Compute"
         NO[Nova<br/>Scheduler/Conductor]
         NC[Nova-Compute<br/>Hypervisor]
     end
-    
+
     subgraph "Dashboard"
         H[Horizon<br/>Web UI]
     end
-    
+
     K --> NO & NC & N & C & SW & G
     H --> K
 ```
@@ -216,22 +280,19 @@ FW, DDoS   Segmentation  Hardening  WAF      Encryption
 
 ---
 
-## Exam Focus
+## Exam preparation
 
-| Topic | Weight | Key Points |
-|-------|--------|------------|
-| Reference Architecture Layers | Very High | 4-5 layers, components each |
-| OpenStack Services | High | 8+ services, functions |
-| Data Center Network | High | Spine-leaf, ToR, redundancy |
-| HA Patterns | High | Active-passive, multi-AZ, RTO/RPO |
-| Security Architecture | High | Defense in depth, Zero Trust |
+- **Short answer:** Contrast control plane and data plane. Explain why IaaS and public cloud describe independent dimensions.
+- **Long answer:** Draw the layers of a private cloud, trace an authenticated VM request through the components, and explain how consumer responsibility changes under PaaS and SaaS.
+- **Design problem:** Model a university payment workflow using SOA. Identify contracts, trust boundaries, timeout handling and compensation.
+- **Conceptual:** Explain when cloud bursting is useful and why tight data-residency or transfer constraints can change the decision.
 
----
+[Reading: NIST Cloud Computing Reference Architecture](https://www.nist.gov/publications/nist-cloud-computing-reference-architecture).
 
 ## Resources
 
-- 📄 [Unit 2 PDF](/resources/cloud-computing/Unit%202%20-%20Cloud-Computing-Architecture.pdf)
-- 🔗 [Related: Virtualization](/cloud-computing/unit-3)
+- [Unit 2 PDF](/resources/cloud-computing/Unit%202%20-%20Cloud-Computing-Architecture.pdf)
+- [Related: Virtualization](/cloud-computing/unit-3)
 
 ---
 

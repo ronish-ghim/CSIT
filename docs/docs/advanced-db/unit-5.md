@@ -1,303 +1,363 @@
-# Unit 5: Advanced Database Models
+# Unit 5: Advanced Database Models, Systems and Applications
 
-**Course:** Advanced Database  
-**Priority:** Medium  
-**Source:** `Unit5_AdvancedDatabaseModels.pptx`
+**CSC475 · 8 hours** · [Unit 5 lecture slides](/resources/advanced-db/Unit5_AdvancedDatabaseModels.pptx) · [Practical handout](/resources/advanced-db/Pratical%20Lab%20Sheet%20on%20ADBMS.pdf) · [Syllabus coverage](/syllabus#csc475-advanced-database)
 
----
+The earlier units covered how a DBMS represents, queries and distributes data. This unit asks what changes when the database must react to an event, preserve a fact's history, search a map or a media collection, infer a new fact, or rank documents. Each model below starts with the question it is designed to answer.
 
-## Overview
+## Active databases and triggers
 
-This unit covers specialized database models for specific application domains: temporal, spatial, multimedia, mobile, XML/JSON, and NoSQL.
+An **active database** reacts automatically to declared events. A SQL **trigger** implements this behavior for supported events such as INSERT, UPDATE, or DELETE.
 
----
+- An **event–condition–action (ECA) rule** describes when the database reacts and what it does.
+  - **Event:** The change or occurrence that activates the rule.
+  - **Condition:** The test that decides whether the action should run.
+  - **Action:** The operation the system performs when the condition is satisfied.
 
-## 1. Temporal Databases
+In an inventory example, inserting a sale is the event, a positive quantity is a condition, and deducting stock is the action.
 
-### Time Dimensions
-| Dimension | Description |
-|-----------|-------------|
-| **Valid Time** | When fact was true in reality |
-| **Transaction Time** | When fact was stored in DB |
-| **Bitemporal** | Both valid and transaction time |
+| Dimension | Variants and consequences |
+|---|---|
+| Timing | BEFORE can validate or change a row. AFTER can record or propagate a completed statement's change. INSTEAD OF can translate operations on a view where supported. |
+| Granularity | Row triggers run for each affected row. Statement triggers run once for the statement, subject to product rules. |
+| Row images | NEW contains the new row for INSERT or UPDATE. OLD contains the previous row for UPDATE or DELETE. |
+| Coupling | Immediate rules execute with the triggering work. Deferred rules may execute later in the transaction. Asynchronous rules execute separately when the platform supports them. |
 
-### Temporal Data Model
+### When and how often a rule runs
+
+The event tells the DBMS when to consider the rule. The condition decides whether to take the action. When no condition is declared, every matching event can trigger the action, subject to timing and granularity.
+
+- **Before, after, or instead of.** A BEFORE rule can reject an invalid change. An AFTER rule can maintain a summary. An INSTEAD OF rule can translate an update on a view into changes to its base tables.
+- **Once per row or once per statement.** If one UPDATE gives five employees a raise, an applicable row trigger can run five times. A statement trigger can handle the update once, for example to write one audit entry for the whole operation.
+- **Immediate, deferred, or detached consideration.** An immediate rule evaluates its condition during the triggering work. A deferred rule checks at a later point, such as the end of the transaction where supported. A detached rule is handled in a separate transaction. A detached notification can be appropriate after a change is committed, while a stock constraint needs to affect the original sale.
+
+Disabling a rule leaves its definition available to enable again. Dropping it removes the definition. Some platforms support named rule groups or explicit invocation. The commands and available timing options depend on the DBMS.
+
+### Worked PostgreSQL example: prevent overselling
+
+Product stores the quantity available. Sale stores a purchase referencing one Product. The quantity constraint rejects invalid sale sizes. The trigger handles the stock check and deduction together: the UPDATE must find a product with enough stock, or the function raises an error and the sale fails.
+
+
 ```sql
--- Valid time table
-CREATE TABLE Employee (
-    emp_id INT,
-    name VARCHAR(100),
-    dept VARCHAR(50),
-    salary DECIMAL(10,2),
-    valid_from DATE,
-    valid_to DATE,
-    PRIMARY KEY (emp_id, valid_from)
+CREATE TABLE product (
+    product_id integer PRIMARY KEY,
+    available integer NOT NULL CHECK (available >= 0)
+);
+CREATE TABLE sale (
+    sale_id integer PRIMARY KEY,
+    product_id integer NOT NULL REFERENCES product(product_id),
+    quantity integer NOT NULL CHECK (quantity > 0)
 );
 
--- Query: Salary as of 2023-01-01
-SELECT * FROM Employee
+CREATE FUNCTION deduct_stock() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    UPDATE product
+       SET available = available - NEW.quantity
+     WHERE product_id = NEW.product_id
+       AND available >= NEW.quantity;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Insufficient stock for product %', NEW.product_id;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER deduct_stock_after_sale
+AFTER INSERT ON sale
+FOR EACH ROW EXECUTE FUNCTION deduct_stock();
+```
+
+Try these operations in order after creating the tables and trigger. Run the failing insert as its own statement, outside an explicit transaction, so you can inspect the prior committed sale afterward.
+
+```sql
+INSERT INTO product (product_id, available) VALUES (7, 8);
+INSERT INTO sale (sale_id, product_id, quantity) VALUES (1, 7, 3);
+SELECT available FROM product WHERE product_id = 7; -- 5
+
+INSERT INTO sale (sale_id, product_id, quantity) VALUES (2, 7, 6); -- error
+```
+
+After the first sale, five units remain. The second sale is rolled back. The conditional UPDATE makes the check and decrement one operation on the product row. A design permitting sale edits or deletion needs compensating logic or immutable sales plus reversal records.
+
+Use declarative constraints when they directly express an invariant. Triggers are appropriate for dependent actions such as audit entries, derived summaries and view updates. Think about firing order, repeated or recursive activation, termination, transactional rollback, bulk updates, rule enablement, and testability.
+
+### Worked trigger cases: maintain a department total
+
+The lecture's department salary example illustrates how a single derived value reacts to different row events. Assume every employee has one department and a non-null salary.
+
+| Event | Adjustment |
+|---|---|
+| INSERT | Add NEW.salary to the new department's total. |
+| DELETE | Subtract OLD.salary from the old department's total. |
+| UPDATE within one department | Apply NEW.salary minus OLD.salary to that department. |
+| UPDATE that moves an employee | Subtract OLD.salary from the old department and add NEW.salary to the new department. |
+
+If a department total starts at 100,000 and one salary changes from 40,000 to 45,000, the total becomes 105,000. A later move subtracts the full 45,000 from the old department. Use the same transaction when the total must reflect committed employee rows exactly. Test updates, transfers, deletion and rollback.
+
+## Temporal databases
+
+- A **temporal database** manages time-dependent facts.
+  - **Valid time:** When the fact holds in the modeled world.
+  - **Transaction time:** When the database considers a version current, usually maintained by the system.
+
+A **bitemporal** record has both. An event records a point in time, an interval records a period, and a time series records observations ordered by time.
+
+### Time dimensions and changes to versions
+
+The slides also distinguish **decision time**, when a person or process made the decision. An organization may approve a raise on January 25 (decision time), make it effective February 1 (valid time), and enter it on February 15 (transaction time). A **unitemporal** design tracks one axis. A **bitemporal** design tracks two, commonly valid and transaction time. A **tritemporal** design tracks all three when the decision date matters separately.
+
+A versioned table represents changes by opening and closing intervals. An insert starts the first version. A change closes the old version at the new version's start and adds a row for the new state. A logical deletion closes the current interval so future dates no longer match, while historical dates can still retrieve it. Some models represent an open end with a special value. The example below uses NULL as an explicit open-end convention, and its query checks for that case.
+
+### Worked example: the same date, two answers
+
+Suppose a raise takes effect February 1, 2026, but is recorded on February 15. The first row keeps what the database believed before the correction. The next two rows record the corrected salary history.
+
+| Employee | Salary | Valid period | Recorded period |
+|---|---:|---|---|
+| 101 | 50,000 | Jan 1 onward | Jan 1 to Feb 15 |
+| 101 | 50,000 | Jan 1 to Feb 1 | Feb 15 onward |
+| 101 | 55,000 | Feb 1 onward | Feb 15 onward |
+
+Each interval is half-open: [start, end) includes its start and excludes its end. An open-ended interval is stored with a NULL end in this example. Thus, the two recorded periods meet at February 15, and the corrected valid periods meet at February 1 without overlapping.
+
+```sql
+CREATE TABLE salary_history (
+    emp_id integer NOT NULL,
+    salary integer NOT NULL,
+    valid_start date NOT NULL,
+    valid_end date,
+    recorded_start date NOT NULL,
+    recorded_end date
+);
+
+INSERT INTO salary_history VALUES
+    (101, 50000, '2026-01-01', NULL,         '2026-01-01', '2026-02-15'),
+    (101, 50000, '2026-01-01', '2026-02-01', '2026-02-15', NULL),
+    (101, 55000, '2026-02-01', NULL,         '2026-02-15', NULL);
+
+SELECT salary
+FROM salary_history
 WHERE emp_id = 101
-  AND valid_from <= '2023-01-01'
-  AND valid_to > '2023-01-01';
+  AND valid_start <= DATE '2026-02-10'
+  AND (valid_end IS NULL OR DATE '2026-02-10' < valid_end)
+  AND recorded_start <= DATE '2026-02-20'
+  AND (recorded_end IS NULL OR DATE '2026-02-20' < recorded_end);
 ```
 
-### Operations
-- **Timeslice** - State at time t
-- **Temporal Join** - Join on overlapping time intervals
-- **Temporal Aggregation** - Avg salary over time
+The first two predicates about dates ask, "Which salary was effective on February 10?" The recorded-time predicates ask, "What did the database believe about that date on February 20?" The result is 55,000. Change both recorded-time comparisons to February 10 and the result is 50,000 because the correction had not yet been recorded.
 
----
+A **timeslice** returns facts at a chosen instant. A **temporal join** matches keys and overlapping intervals and typically returns the intersection period. For finite half-open intervals A and B, overlap requires both conditions:
 
-## 2. Spatial Databases
+$$
+A_{\text{start}}<B_{\text{end}}
+\quad\text{and}\quad
+B_{\text{start}}<A_{\text{end}}
+$$
 
-### Spatial Data Types
-| Type | Description | Example |
-|------|-------------|---------|
-| **Point** | Single coordinate | GPS location |
-| **LineString** | Connected points | Road, river |
-| **Polygon** | Closed LineString | Country boundary, building |
-| **MultiPoint/Line/Polygon** | Collections | Multiple locations |
+The intersection has the later start and the earlier end. For example, [1, 5) and [3, 7) intersect on [3, 5). **Coalescing** merges adjacent or overlapping intervals whose non-temporal values are identical.
 
-### Spatial Indexes
-| Index | Structure | Best For |
-|-------|-----------|----------|
-| **R-Tree** | Hierarchical MBRs | General spatial |
-| **R*-Tree** | Optimized R-Tree | Better overlap |
-| **Quad-Tree** | Space decomposition | Point data |
-| **KD-Tree** | k-dimensional split | Low-dim points |
+Temporal aggregation can weight quantities by duration. Attribute versioning stores a sequence of timestamped values for a changing property such as salary. A relational design can instead store one row per version. Enforce valid period order and any business rule against overlapping versions, and distinguish open-ended validity from missing timestamps.
 
-### Spatial Queries (PostGIS Example)
+## Spatial databases
+
+- A **spatial database** stores objects in a coordinate space and supports spatial predicates and indexes.
+  - **Vector representation:** Models objects as points, lines, or polygons.
+  - **Raster representation:** Stores values in cells, as in satellite imagery.
+
+- A **coordinate reference system (CRS)** establishes what coordinates and units mean.
+- An **SRID** identifies a spatial reference system in products such as PostGIS.
+
+Geometry uses the coordinate system's units. Geography in PostGIS models longitude and latitude on the earth and expresses ST_DWithin distance in metres.
+
+| Query | Example |
+|---|---|
+| Range | Find restaurants within 1 km of a hotel |
+| Point-in-polygon | Determine a parcel's municipality |
+| Nearest neighbor | Find the closest hospital |
+| Spatial join | Return pairs of roads and rivers that intersect |
+
+- An **R-tree** organizes objects by minimum bounding rectangles.
+  - **Mechanism:** Group bounding rectangles hierarchically to narrow the search.
+  - **Exact check:** A box match identifies a candidate, so the actual geometry may still need testing.
+  - **R*-tree variant:** Uses improved splits and reinsertion to reduce overlap.
+- A **quadtree** partitions two-dimensional space into quadrants.
+- A **k-d tree** splits space recursively along coordinate axes, which is useful for suitable point data.
+
+In PostGIS, a GiST index supports commonly used spatial predicates. The snippets below assume that the named tables and coordinate columns already exist. The first finds restaurants within 1,000 metres of hotel 7. The second pairs districts and sites when a district covers a site, including its boundary. The third returns road and river pairs that intersect.
+
 ```sql
--- Points within 10km
-SELECT name FROM cities
-WHERE ST_DWithin(geom, ST_MakePoint(85.3, 27.7)::geography, 10000);
+-- restaurants.location and hotels.location are geography(Point, 4326).
+CREATE INDEX restaurants_location_idx ON restaurants USING gist (location);
+SELECT r.name
+FROM restaurants r JOIN hotels h ON h.hotel_id = 7
+WHERE ST_DWithin(r.location, h.location, 1000);
 
--- Polygons containing point
-SELECT country FROM countries
-WHERE ST_Contains(geom, ST_MakePoint(85.3, 27.7));
+-- district.geom and site.geom are geometry with matching SRIDs.
+SELECT d.name, s.name
+FROM district d JOIN site s ON ST_Covers(d.geom, s.geom);
 
--- Intersection
 SELECT a.name, b.name
-FROM roads a, rivers b
-WHERE ST_Intersects(a.geom, b.geom);
+FROM roads a JOIN rivers b ON ST_Intersects(a.geom, b.geom);
 ```
 
-### Spatial Join
+ST_Covers includes an object lying on the boundary, while ST_Contains has stricter interior semantics. For raw longitude and latitude points use ST_SetSRID(ST_MakePoint(longitude, latitude), 4326) before casting to geography. Setting the SRID labels coordinates; ST_Transform converts values from one CRS to another. Use compatible SRIDs and units.
+
+## Multimedia databases
+
+A **multimedia database** manages media objects and associated descriptive, structural and technical metadata. Content includes formatted text, graphics, images, audio, video and animation. A hospital image archive can filter by modality and date, retrieve scans of similar appearance, and stream a large result without loading the whole object into memory.
+
+Media can reside in large objects or external object storage referenced by metadata, depending on consistency and delivery needs.
+
+- **Metadata-based retrieval** searches named attributes, such as the date or creator of an image.
+- **Content-based retrieval** extracts descriptions of the media and compares them by similarity.
+  - **Images:** Color histograms summarize distributions. Texture and local features such as SIFT describe visual structure.
+  - **Audio:** MFCC and pitch features characterize the signal.
+  - **Video:** Key frames, motion, or scene boundaries capture useful structure.
+  - **Learned representations:** Embeddings describe media as vectors.
+
+A search engine compares those vectors with Euclidean distance or cosine similarity. Locality-sensitive hashing and approximate nearest-neighbor indexes trade exactness for scalability. Multidimensional tree indexes can degrade when high-dimensional distances are weakly discriminating. High similarity can still miss semantic intent; this difference is termed the **semantic gap**.
+
+The lecture also mentions object recognition, semantic tags and image captions. Suppose a catalog contains a beach photo. A color histogram may retrieve images with similar blue and yellow regions, including irrelevant ones. An object recognizer can suggest tags such as “beach” or “boat,” while captioning produces a searchable sentence. The catalog can combine these cues with verified metadata, like date and photographer. Suggested tags and captions can be wrong, so preserve their source and review important labels.
+
+A typical content-based retrieval pipeline has three stages.
+
+1. **Ingest:** Store the object and metadata, extract features, and index the descriptors.
+2. **Search:** Extract a descriptor from the query and rank candidate objects by similarity.
+3. **Deliver:** Return ranked results and stream the selected media as needed.
+
+Data management issues include encoding and compression, transcoding, ownership and retention, synchronizing audio with video, latency and throughput for playback, and relevance assessment.
+
+## Deductive databases
+
+- A **deductive database** stores facts and rules and derives relations through logical inference.
+- The **extensional database (EDB)** contains stored facts.
+- The **intensional database (IDB)** contains rule-defined predicates.
+
+- **Datalog** expresses relations and inference rules as predicates.
+  - **Head:** The fact the rule derives, to the left of :-.
+  - **Body:** The conditions that must all hold, to the right of :-.
+  - **Safety:** In a safe positive rule, every head variable appears in a positive body predicate. This ties the derived values to facts or earlier results.
+
+```text
+parent(asha, bina).
+parent(bina, chandra).
+parent(chandra, dipa).
+
+ancestor(X,Y) :- parent(X,Y).
+ancestor(X,Y) :- parent(X,Z), ancestor(Z,Y).
+```
+
+The base rule first yields (asha,bina), (bina,chandra), and (chandra,dipa). One recursive pass adds (asha,chandra) and (bina,dipa). The next adds (asha,dipa). Evaluation reaches a **least fixed point** when no new facts appear. **Bottom-up** evaluation derives facts from rules and extensional data. **Top-down** evaluation starts from a query such as ancestor(asha,Y) and works toward the supporting facts.
+
+Memoization or tabling helps avoid repeating or cycling through the same goal. A **semi-naive** bottom-up evaluation uses newly derived tuples to avoid rederiving all earlier combinations each round. With negation, stratification gives a well-defined evaluation order when a predicate is not recursively dependent on its negation.
+
 ```sql
-SELECT c.name, r.name
-FROM cities c, rivers r
-WHERE ST_Distance(c.geom, r.geom) < 5000;
+CREATE TABLE parent (parent_id text, child_id text);
+INSERT INTO parent VALUES ('asha', 'bina'), ('bina', 'chandra'), ('chandra', 'dipa');
+
+WITH RECURSIVE ancestor(person, descendant) AS (
+    SELECT parent_id, child_id FROM parent
+    UNION
+    SELECT a.person, p.child_id
+    FROM ancestor a JOIN parent p ON p.parent_id = a.descendant
+)
+SELECT descendant FROM ancestor WHERE person = 'asha';
 ```
 
----
+The SQL anchor starts with the same parent facts. Its recursive step extends a known ancestry path by one parent link. It returns bina, chandra and dipa for asha, in no guaranteed order. Use UNION here to eliminate duplicate pairs and reach a fixed point even if a finite input contains cycles. Cycles can still create self-ancestor results and should be rejected where the real-world domain forbids them.
 
-## 3. Multimedia Databases
+## Information retrieval and web search
 
-### Challenges
-| Challenge | Description |
-|-----------|-------------|
-| **Large Size** | GBs per object |
-| **Complex Structure** | Frames, samples, metadata |
-| **Content-Based Retrieval** | Search by color, texture, shape |
-| **Real-Time Delivery** | Streaming, QoS |
+**Information retrieval (IR)** finds and often ranks documents by relevance to an information need. SQL filters use explicit predicates. IR also has to handle variation in wording, context, relevance, and incomplete queries.
 
-### Feature Extraction
-| Media | Features |
-|-------|----------|
-| **Image** | Color histogram, texture, shape, SIFT/SURF |
-| **Audio** | MFCC, spectral features, pitch |
-| **Video** | Key frames, motion vectors, scene changes |
+- An **inverted index** maps a term to its postings list.
+  - **Contents:** The list can store document IDs, frequencies, and positions.
+  - **Purpose:** Frequencies help ranking, while positions let the engine check whether words occur together in a phrase.
 
-### Indexing
-- **Multidimensional Index** - R-Tree on feature vectors
-- **Locality-Sensitive Hashing (LSH)** - Approximate nearest neighbor
-- **Deep Learning Embeddings** - CNN features + vector DB
+| Document | Terms |
+|---|---|
+| D1 | distributed database query |
+| D2 | database query query |
+| D3 | spatial map |
 
----
+In the postings below, the number after a document ID is the term frequency.
 
-## 4. Mobile Databases
+| Term | Postings with frequencies |
+|---|---|
+| database | D1:1, D2:1 |
+| query | D1:1, D2:2 |
 
-### Characteristics
-- **Disconnected Operation** - Work offline, sync later
-- **Limited Resources** - Battery, bandwidth, storage
-- **Location Awareness** - GPS-based queries
-- **Mobility** - Handoff between cells
+The Boolean query database AND query intersects the document IDs and returns D1 and D2. A **phrase query** also checks positions. In D1 the phrase "database query" starts at position 2, and in D2 it starts at position 1. The reverse phrase "query database" matches neither document because no occurrence of query is followed immediately by database. To rank documents instead, one common score is **TF-IDF**. Here tf is a word's frequency within one document, df is the number of documents containing the word, and N is the total number of indexed documents.
 
-### Data Management
-| Approach | Description |
-|----------|-------------|
-| **Hoarding** | Pre-fetch data before disconnect |
-| **Caching** | Local cache with invalidation |
-| **Synchronization** | Sync on reconnect (conflict resolution) |
+$$
+\operatorname{TF\!-\!IDF}=\operatorname{tf}\times\ln\!\left(\frac{N}{\operatorname{df}}\right)
+$$
 
-### Conflict Resolution
-- **Last Writer Wins** - Timestamp-based
-- **Application-Specific** - Custom merge logic
-- **User Intervention** - Manual resolution
+Here N = 3 and the term query has df = 2. Its raw frequency is 1 in D1 and 2 in D2, so its scores are about 0.405 and 0.811 before normalization. Cosine similarity compares document or query vectors relative to their lengths. **BM25** also adjusts for document length and reduces the extra credit from repeated occurrences of a term. Tokenization, normalization, stemming, and stop-word handling influence what the index matches.
 
----
+**Precision** measures how many retrieved results are relevant. **Recall** measures how many of all relevant documents were retrieved. With 10 retrieved results, 6 relevant results among them, and 8 relevant documents overall:
 
-## 5. XML/JSON Databases
+$$
+P=\frac{6}{10}=0.60,\qquad R=\frac{6}{8}=0.75
+$$
 
-### XML Database
+$$
+F_1=\frac{2PR}{P+R}\approx0.667
+$$
+
+Precision at k evaluates only the first k ranked results.
+
+A **web search engine** discovers URLs with a crawler, applies crawl policies, fetches and parses pages, canonicalizes duplicates, builds distributed indexes and ranks results. A crawl frontier schedules candidate URLs. Link analysis such as PageRank estimates link-based importance, while relevance signals can include text match, location or freshness.
+
+Web scale, rapidly changing content, multilingual pages, near duplicates, low-quality or adversarial content and uneven link coverage complicate retrieval. Search cannot return a page its accessible indexes have never encountered.
+
+## Supplementary models
+
+**Mobile databases** support clients with intermittent connectivity, variable bandwidth and limited power. Hoarding preloads expected data, caching keeps recent copies, and synchronization uploads offline changes. Use version numbers and idempotent operation IDs for reconnects. Last-writer-wins can drop a meaningful update; domain-specific merge or manual review is appropriate for conflicts such as editing the same booking.
+
+Location-awareness supports spatial lookups while mobility causes session handoff.
+
+**XML** stores ordered elements and attributes in a tree. XPath selects nodes such as //employee[dept='CS']/projects/project/@id. XQuery can select and transform XML. For the employee element below, the XPath returns project ID P1, and the XQuery returns the name element for Mira. Native XML systems include BaseX and eXist-db. **JSON** models objects, arrays and scalar values. PostgreSQL JSONB supports key/value filters and GIN indexes, while MongoDB and CouchDB use document-oriented storage.
+
 ```xml
-<!-- Document -->
 <employee id="101">
-    <name>John Doe</name>
-    <dept>CS</dept>
-    <projects>
-        <project id="P1">AI Research</project>
-        <project id="P2">ML Course</project>
-    </projects>
+  <name>Mira</name>
+  <dept>CS</dept>
+  <projects><project id="P1">AI Research</project></projects>
 </employee>
 ```
 
-**XPath Query:**
-```text
-//employee[dept='CS']/projects/project/@id
-```
-
-**XQuery:**
 ```text
 for $e in //employee
 where $e/dept = 'CS'
 return $e/name
 ```
 
-### JSON Database (PostgreSQL JSONB)
 ```sql
-CREATE TABLE employees (
-    id SERIAL PRIMARY KEY,
-    data JSONB
-);
+CREATE TABLE employee_document (id integer PRIMARY KEY, data jsonb NOT NULL);
+CREATE INDEX employee_document_skills_idx
+ON employee_document USING gin ((data -> 'skills'));
 
-INSERT INTO employees (data) VALUES 
-('{"name": "John", "dept": "CS", "skills": ["Python", "ML"]}');
+INSERT INTO employee_document VALUES
+    (101, '{"name":"Mira","dept":"CS","skills":["Python","SQL"]}');
 
--- Query
-SELECT data->>'name' FROM employees 
-WHERE data->>'dept' = 'CS' 
-  AND data->'skills' ? 'Python';
-
--- Index
-CREATE INDEX idx_skills ON employees USING GIN ((data->'skills'));
+SELECT data ->> 'name'
+FROM employee_document
+WHERE data ->> 'dept' = 'CS' AND (data -> 'skills') ? 'Python';
 ```
 
-### Native XML/JSON DBs
-- **XML:** BaseX, eXist-db, MarkLogic
-- **JSON:** MongoDB, CouchDB, Redis JSON
+The PostgreSQL query returns Mira because the document has department CS and the skills array contains Python.
 
----
+**Distributed SQL** systems offer SQL access and coordination over distributed storage. Spanner, CockroachDB, TiDB and YugabyteDB differ in architecture, replication protocols, SQL compatibility and workload focus. See [Unit 4](/advanced-db/unit-4) for CAP, NoSQL families and sharded query patterns.
 
-## 6. NoSQL Databases
+As a supplementary NoSQL exercise, use MongoDB aggregation with a department match, an unwind of skills, grouping by skill, sorting by count and a limit of five.
 
-### CAP Theorem
-```
-    Consistency
-       /\
-      /  \
-     /    \
-Availability ---- Partition Tolerance
-```
-**Pick 2 of 3** - In practice: CP or AP (network partitions inevitable)
+## Exam practice
 
-### NoSQL Categories
+- **Short answer:** Define ECA, valid time, spatial range query, inverted index and least fixed point. Give a concrete example of each.
+- **Long answer:** Compare trigger timing and granularity, then write a trigger that adjusts stock and trace successful and failed inserts.
+- **Problem:** Write an as-of query selecting both valid and recorded periods. Explain how revising a February fact in March affects both time dimensions.
+- **Problem:** Add parent(dipa, ema) to the Datalog example and trace the derivation of ancestor(asha, ema).
+- **Applied:** Design metadata and visual similarity queries for a photo collection and explain why relevance and exact field equality differ.
+- **Numerical:** A search returns 12 pages including 9 relevant ones, of 15 relevant overall. Precision is 0.75 and recall is 0.60. Describe one ranking change that can improve precision at the top five without changing full-list recall.
 
-| Type | Data Model | Examples | Use Case |
-|------|------------|----------|----------|
-| **Key-Value** | `key → value` | Redis, DynamoDB, Riak | Caching, sessions |
-| **Document** | JSON/BSON docs | MongoDB, CouchDB | Content mgmt, catalogs |
-| **Column-Family** | Sparse tables | Cassandra, HBase | Time series, analytics |
-| **Graph** | Nodes + edges | Neo4j, JanusGraph | Social, recommendations |
-
-### MongoDB (Document)
-```javascript
-// Insert
-db.employees.insertOne({
-    name: "John",
-    dept: "CS",
-    skills: ["Python", "ML"],
-    projects: [{id: "P1", name: "AI"}]
-});
-
-// Query
-db.employees.find({dept: "CS", skills: "Python"});
-
-// Aggregation
-db.employees.aggregate([
-    {$match: {dept: "CS"}},
-    {$group: {_id: "$dept", avg_salary: {$avg: "$salary"}}}
-]);
-```
-
-### Cassandra (Column-Family)
-```text
-CREATE TABLE employee_by_dept (
-    dept TEXT,
-    emp_id UUID,
-    name TEXT,
-    salary DECIMAL,
-    PRIMARY KEY (dept, emp_id)
-) WITH CLUSTERING ORDER BY (emp_id ASC);
-
-SELECT * FROM employee_by_dept WHERE dept = 'CS';
-```
-
-### Redis (Key-Value)
-```text
-SET employee:101 '{"name":"John","dept":"CS"}'
-GET employee:101
-
-# Hash
-HSET employee:101 name "John" dept "CS"
-HGETALL employee:101
-
-# Pub/Sub for real-time
-PUBLISH notifications "New employee added"
-```
-
----
-
-## NewSQL (Distributed SQL)
-
-| System | Architecture | Features |
-|--------|--------------|----------|
-| **Google Spanner** | Global Paxos | Strong consistency, SQL |
-| **CockroachDB** | Raft | PostgreSQL compatible |
-| **TiDB** | Raft | HTAP (Hybrid Transactional/Analytical) |
-| **YugabyteDB** | Raft | Geo-distributed |
-
----
-
-## Exam Focus
-
-| Topic | Weight | Key Points |
-|-------|--------|------------|
-| Temporal DB | Medium | Time dimensions, timeslice query |
-| Spatial DB | High | Data types, R-Tree, PostGIS queries |
-| Multimedia | Low | Feature extraction, indexing concepts |
-| Mobile DB | Low | Disconnected operation, sync |
-| XML/JSON | High | XPath/XQuery, JSONB in PostgreSQL |
-| NoSQL Types | Very High | 4 categories, CAP theorem, examples |
-| NewSQL | Low | Distributed SQL systems |
-
----
-
-## Resources
-
-- 📄 [Unit 5 PPTX](/resources/advanced-db/Unit5_AdvancedDatabaseModels.pptx)
-- 🔗 [Related: Lab Sheets](/advanced-db/lab)
-
----
-
-## Practice Questions
-
-1. Explain valid time vs transaction time. Design a bitemporal schema for employee salary history.
-
-2. Write a PostGIS query to find all restaurants within 1km of a hotel.
-
-3. Compare MongoDB vs Cassandra for a social media feed. Which would you choose?
-
-4. What does CAP theorem imply for a globally distributed e-commerce system?
-
-5. Write a MongoDB aggregation to find top 5 skills by frequency in CS department.
+[Database System Concepts companion material on XML and IR](https://www.db-book.com/slides-dir/) · [Introduction to Information Retrieval](https://nlp.stanford.edu/IR-book/) · [Advanced Database labs](/advanced-db/lab).

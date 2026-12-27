@@ -1,180 +1,44 @@
-# Decision Support System - Syllabus
+# Decision Support System and Expert System — Syllabus
 
-**Course:** CSC-411  
-**Semester:** 8th Semester  
-**Credits:** 3 Theory + 1 Practical
+**Tribhuvan University · Institute of Science and Technology · B.Sc. CSIT, semester VIII**
 
----
+The bundled 2079 syllabus identifies the course as **CSC483**, with 3 credits and 60 theory + 20 practical + 20 internal marks. The corresponding pass marks are 24 + 8 + 8.
 
-## Detailed Syllabus
+The course introduces intelligent business decision making, DSS design and evaluation, approaches to building DSS, and the principles of expert systems. [Official syllabus PDF, printed pages 140–141](/resources/B.Sc_.-CSIT-Syllabus-Grading-System-2079.pdf).
 
-### Unit 1: Business Decision Making (6 hours)
-- **Decision Making Concepts** - Types of decisions (structured, semi-structured, unstructured)
-- **Simon's Decision Making Model** - Intelligence, Design, Choice, Implementation phases
-- **Decision Support Systems (DSS)** - Definition, characteristics, objectives
-- **DSS vs MIS vs EIS** - Comparison, roles, users
-- **DSS Components** - Data, Model, Knowledge, User Interface subsystems
-- **DSS Classification** - Model-driven, Data-driven, Knowledge-driven, Document-driven, Communication-driven
+## Official unit coverage
 
-### Unit 2: Designing, Developing & Evaluating DSS (8 hours)
-- **DSS Development Life Cycle** - Phases, differences from traditional SDLC
-- **Prototyping** - Evolutionary vs Throwaway, advantages for DSS
-- **Agile for DSS** - Sprint-based model development, continuous user involvement
-- **End-User Development** - Spreadsheet DSS, low-code platforms
-- **Evaluation Frameworks** - DeLone & McLean IS Success Model, Technology Acceptance Model (TAM)
-- **Evaluation Dimensions** - Technical (accuracy, performance), User (usability, satisfaction), Organizational (ROI, strategic alignment)
+| Unit | Hours | Syllabus topics |
+|---|---:|---|
+| [1. Business Decision Making](/decision-support/unit-1) | 10 | DSS concepts, history, TPS comparison, application and product categories, framework, building DSS, technology trends, strategic advantage, IS planning, benefits and risks, resistance, and the context, stages and redesign of business decisions |
+| [2. Designing, Developing and Evaluating DSS](/decision-support/unit-2) | 10 | Decision-oriented diagnosis, feasibility, development approaches, project roles, interface styles and ROMC, dialogue and UI evaluation, architecture, networking and security |
+| [3. Building DSS Systems](/decision-support/unit-3) | 10 | Communications-driven and group DSS, data- and document-driven DSS, knowledge- and model-driven DSS, web and interorganizational DSS, and project evaluation |
+| [4. Expert Systems](/decision-support/unit-4) | 8 | Definition, features and architecture, people and roles, benefits and limitations, development life cycle and sources of error |
+| [5. Fuzzy Expert Systems](/decision-support/unit-5) | 7 | Fuzzy rules and reasoning, need, operations, inference systems and processes, system types and fuzzy controllers |
+| **Total** | **45** | Theory hours specified in the syllabus |
 
-### Unit 3: Building DSS (10 hours)
-- **DSS Architecture** - 4-layer architecture (Data, Model, Knowledge, User Interface)
-- **Data Management Subsystem** - Database, Data Warehouse, Data Marts, ETL, OLAP
-- **Model Management Subsystem (MBMS)** - Model base, solvers, model integration
-- **Knowledge Management Subsystem** - Knowledge base, inference engine, acquisition tools
-- **User Interface Subsystem** - Dialog management, presentation (charts, dashboards), interaction (what-if, goal seek)
-- **Development Tools** - Python/R/SQL, frameworks (Django, Streamlit), databases, visualization (D3, Plotly, Tableau)
+The five unit pages include lecture references, worked examples and practice questions. The [exam review](/decision-support/faq/exam-questions) covers fuzzy inference, fuzzy control and the Strategic Impact Grid.
 
-### Unit 4: Expert Systems (8 hours)
-- **Expert System Components** - Knowledge Base, Inference Engine, User Interface, Knowledge Acquisition, Working Memory
-- **Knowledge Representation** - Production Rules, Frames/Objects, Semantic Networks, Cases, Ontologies
-- **Inference Engine** - Forward Chaining (data-driven), Backward Chaining (goal-driven), Conflict Resolution Strategies
-- **Expert System Shells** - CLIPS, Jess, Drools, Prolog
-- **ES Development Process** - Identification, Conceptualization, Formalization, Implementation, Testing, Deployment, Maintenance
-- **ES vs Conventional Programs** - Knowledge separation, heuristic reasoning, explanation facility
+## Laboratory work and mini-project
 
-### Unit 5: Fuzzy Expert Systems (8 hours)
-- **Fuzzy Sets & Logic** - Membership functions (Triangular, Trapezoidal, Gaussian), Linguistic variables
-- **Fuzzy Logic Controller (FLC)** - Architecture (Fuzzification, Knowledge Base, Inference Engine, Defuzzification), 7 Design Steps
-- **Fuzzy Inference Systems** - Mamdani FIS (fuzzy output + defuzzification), Takagi-Sugeno FIS (functional output + weighted average)
-- **Mamdani FIS** - Process: Fuzzification → Rule Evaluation → Implication → Aggregation → Defuzzification
-- **Takagi-Sugeno FIS** - Process: Fuzzification → Rule Evaluation → Rule Output → Weighted Average
-- **Comparison** - Mamdani vs Sugeno: Consequent, Output, Defuzzification, Computation, Interpretability, Applications
-- **Defuzzification Methods** - Centroid (COG), Bisector, Mean of Maximum (MOM)
-- **Applications** - Process control, automotive, consumer electronics, medical, financial
+The syllabus asks students to study widely used DSS and expert systems and to develop a DSS or expert system as a mini-project. Use the following practice sequence with the lecture examples. The deliverables in the table are a study structure.
 
----
+| Unit | Practical task | Evidence |
+|---|---|---|
+| 1 | Study a spreadsheet planning DSS or an analytics dashboard and contrast it with the TPS that supplies its data | Identify decision, decision owner, alternatives, inputs and an outcome measure |
+| 2 | Prototype a ROMC interface for the same decision | Show representations, operations, memory aids and controls; document tasks and observable usability measures |
+| 3 | Build a break-even or multi-criteria DSS in a spreadsheet, SQL-backed application, or simple web prototype | Include baseline results, a what-if case, model assumptions and validation checks |
+| 4 | Study the role and boundaries of a historical expert system, then implement a small rule-based consultation | Record ordinary, missing-evidence and conflict cases and show a reasoning trace |
+| 5 | Implement a small Mamdani or Sugeno model for a fan or irrigation application | List rules, membership definitions, firing strengths, a by-hand output and a zero-rule fallback test |
 
-## Practical Syllabus
+### Worked mini-project brief
 
-| Lab | Topic | Hours |
-|-----|-------|-------|
-| 1 | DSS Concepts & Case Studies | 2 |
-| 2 | Decision Matrix & Payoff Tables | 2 |
-| 3 | Expert System Shell (CLIPS/Jess) - Rule Based | 4 |
-| 4 | Fuzzy Logic Controller Design (MATLAB/Python) | 4 |
-| 5 | Mamdani FIS Implementation | 2 |
-| 6 | Takagi-Sugeno FIS Implementation | 2 |
-| 7 | DSS Prototype Development (Streamlit/Python) | 4 |
-| 8 | Strategic Impact Grid Analysis | 2 |
-| **Total** | | **22 hours** |
+Build an inventory decision aid for a campus bookstore. Use synthetic sales, inventory and supplier lead-time data. The tool can compare reorder plans using projected contribution and stockout risk. Present the inputs and assumptions through a ROMC-based interface. Define a goal, a cost or storage constraint, and a manager approval step.
 
----
+Compare the prototype with a baseline rule and record sensitivity to demand and lead time. Test stale data and missing records, and state when the result should be escalated. An alternative expert-system project could advise on a focused equipment-maintenance issue using a reviewable knowledge base, explicit explanations and test outcomes.
 
-## Textbooks & References
+## Textbooks and resources
 
-### Primary Textbooks
-1. **Decision Support Systems** - Efraim Turban, Jay E. Aronson, Ting-Peng Liang (Pearson)
-2. **Fuzzy Logic with Engineering Applications** - Timothy J. Ross (Wiley)
-3. **Expert Systems: Principles and Programming** - Joseph C. Giarratano, Gary D. Riley (Course Technology)
-
-### Reference Books
-1. **Building Decision Support Systems** - Ronald G. Askin, Charles R. Standridge
-2. **Fuzzy Sets and Fuzzy Logic: Theory and Applications** - George J. Klir, Bo Yuan
-3. **Knowledge-Based Systems** - Rajendra Akerkar, Priti Sajja
-
----
-
-## Assessment Scheme
-
-| Component | Weight | Details |
-|-----------|--------|---------|
-| **Mid-term Exam** | 20% | Theory (Units 1-3) |
-| **Final Exam** | 40% | Theory (All units, Unit 5 high weight) |
-| **Practical Exam** | 20% | FIS implementation, DSS prototype |
-| **Assignments/Quizzes** | 10% | Regular |
-| **Project** | 10% | DSS prototype or Expert System |
-
----
-
-## Exam Pattern (Theory)
-
-| Section | Questions | Marks Each | Total |
-|---------|-----------|------------|-------|
-| **Section A** | 10 (Short) | 2 | 20 |
-| **Section B** | 5 (Medium) | 6 | 30 |
-| **Section C** | 3 (Long) | 10 | 30 |
-| **Total** | | | **80** |
-
-**Pass Marks:** 32/80 (40%)
-
----
-
-## Important Topics for Exam (Priority)
-
-### Very High Priority (Almost certain 10-mark questions)
-1. **FLC Architecture** - Diagram + 4 components + 7 design steps
-2. **Mamdani FIS** - Architecture + working mechanism + example
-3. **Takagi-Sugeno FIS** - Architecture + working mechanism + weighted average calculation
-4. **Mamdani vs Sugeno Comparison** - Detailed table with 7+ criteria
-5. **Strategic Impact Grid** - 4 quadrants + examples + importance
-
-### High Priority (6-10 marks)
-1. **DSS Components** - 4 subsystems, functions, diagram
-2. **Expert System Components** - 5 components, inference methods
-3. **Knowledge Representation** - Rules vs Frames vs Cases vs Ontologies
-4. **DSS Development Life Cycle** - Phases, prototyping
-5. **Defuzzification Methods** - Centroid, Bisector, MOM with formulas
-
-### Medium Priority (2-6 marks)
-1. **Decision Types** - Structured/Semi-structured/Unstructured examples
-3. **Simon's Model** - 4 phases with examples
-4. **DSS vs MIS vs EIS** - Comparison table
-5. **Forward vs Backward Chaining** - Process, use cases
-6. **Fuzzy Membership Functions** - Triangular, Trapezoidal, Gaussian
-
----
-
-## Practical Exam Pattern
-
-| Task | Example | Marks |
-|------|---------|-------|
-| **FIS Implementation** | Mamdani or Sugeno FIS for given problem (Python/MATLAB) | 40% |
-| **DSS Prototype** | Simple DSS with what-if analysis (Streamlit/Excel) | 30% |
-| **Expert System** | CLIPS/Jess rule base for domain problem | 20% |
-| **Viva/Documentation** | Explanation, design choices | 10% |
-
-**Time:** 3 hours
-
----
-
-## Project Ideas
-
-1. **Fuzzy Tip Calculator** - Service + Food quality → Tip percentage (Mamdani & Sugeno)
-2. **AC Temperature Controller** - Room temp + Humidity → Fan/Compressor speed
-3. **Stock Investment Advisor** - Risk + Return + Market trend → Recommendation
-4. **Medical Diagnosis ES** - Symptoms → Possible diseases (CLIPS)
-5. **Academic Performance DSS** - Attendance + Assignments + Midterm → Final grade prediction
-6. **Traffic Signal FLC** - Vehicle density + Queue length → Green light duration
-
----
-
-## Download Resources
-
-| Document | Link |
-|----------|------|
-| Unit 1 PDF | [Unit_1_Business_Decision_Making.pdf](/resources/decision-support/Unit_1_Business_Decision_Making.pdf) |
-| Unit 2 PDF | [Unit_2_Designing_Developing_and_Evaluating_DSS.pdf](/resources/decision-support/Unit_2_Designing_Developing_and_Evaluating_DSS.pdf) |
-| Unit 3 PDF | [Unit_3_Building_DSS.pdf](/resources/decision-support/Unit_3_Building_DSS.pdf) |
-| Unit 4 PDF | [Unit_4_Expert_Systems.pdf](/resources/decision-support/Unit_4_Expert_Systems.pdf) |
-| Unit 5 PDF | [Unit_5_Fuzzy_Expert_Systems.pdf](/resources/decision-support/Unit_5_Fuzzy_Expert_Systems.pdf) |
-| Exam FAQ | [FAQ Page](/decision-support/faq/exam-questions) |
-
----
-
-## Related Pages
-
-- [Unit 1: Business Decision Making](/decision-support/unit-1)
-- [Unit 2: DSS Development & Evaluation](/decision-support/unit-2)
-- [Unit 3: Building DSS](/decision-support/unit-3)
-- [Unit 4: Expert Systems](/decision-support/unit-4)
-- [Unit 5: Fuzzy Expert Systems](/decision-support/unit-5)
-- [Exam FAQ](/decision-support/faq/exam-questions)
-- [PDF Resources](/decision-support/resources/pdfs)
+- Daniel J. Power, *Decision Support Systems: Concepts and Resources for Managers*.
+- I. Gupta and G. Nagpal, *Artificial Intelligence and Expert Systems*, Mercury Learning & Information, 2020.
+- [Course lecture PDFs](/decision-support/resources/pdfs).

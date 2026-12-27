@@ -4,47 +4,37 @@
 
 ---
 
-## Lab Overview
+## Supplied lab handouts
 
-| Lab | Topic | Resources |
-|-----|-------|-----------|
-| **Lab 1** | AWS Account Setup & IAM | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2001%20-%20Introduction%20to%20AWS%20Cloud%20and%20Account%20Setup.md" target="_blank" rel="noreferrer">Lab 01 Instructions</a> |
-| **Lab 2** | EC2 & Web Server Deployment | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2002%20-%20Exploring%20Cloud%20Service%20Models%20(IaaS,%20PaaS,%20SaaS).md" target="_blank" rel="noreferrer">Lab 02 Instructions</a> |
-| **Lab 3** | S3 Static Website Hosting | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2003%20-%20Cloud%20Storage%20Services.md" target="_blank" rel="noreferrer">Lab 03 Instructions</a> |
-| **Lab 4** | VPC & Networking | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2004%20-%20Cloud%20Computing%20Architecture%20-%20Public,%20Private,%20and%20Hybrid%20Cloud.md" target="_blank" rel="noreferrer">Lab 04 Instructions</a> |
-| **Lab 5** | RDS & Database Connectivity | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2011%20-%20Database%20as%20a%20Service%20-%20Amazon%20RDS%20and%20DynamoDB.md" target="_blank" rel="noreferrer">Lab 11 Instructions</a> |
-| **Lab 6** | Lambda & Serverless | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2009%20-%20Serverless%20Computing%20with%20AWS%20Lambda.md" target="_blank" rel="noreferrer">Lab 09 Instructions</a> |
-| **Lab 7** | Auto Scaling & Load Balancing | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2006%20-%20Load%20Balancing%20and%20Auto%20Scaling.md" target="_blank" rel="noreferrer">Lab 06 Instructions</a> |
-| **Lab 8** | CloudFormation / IaC | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2012%20-%20Infrastructure%20as%20Code%20with%20AWS%20CloudFormation.md" target="_blank" rel="noreferrer">Lab 12 Instructions</a> |
-| **Lab 9** | Monitoring & Logging | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2013%20-%20Elasticity%20Load%20Balancing%20Monitoring.md" target="_blank" rel="noreferrer">Lab 13 Instructions</a> |
-| **Lab 10** | Docker & Container Basics | <a href="../Introduction-to-Cloud-Computing-Lab/Lab%2010%20-%20Web%20Services%20and%20Application%20Deployment.md" target="_blank" rel="noreferrer">Lab 10 Instructions</a> |
+| Lab | Topic | Instructions |
+|---:|---|---|
+| 1 | Account setup and identity | [Lab 01 handout](https://github.com/ronish-ghim/CSIT/blob/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab/Lab%2001%20-%20Introduction%20to%20AWS%20Cloud%20and%20Account%20Setup.md) |
+| 2 | IaaS, PaaS and SaaS | [Lab 02 handout](https://github.com/ronish-ghim/CSIT/blob/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab/Lab%2002%20-%20Exploring%20Cloud%20Service%20Models%20%28IaaS%2C%20PaaS%2C%20SaaS%29.md) |
+| 3 | Object storage | [Lab 03 handout](https://github.com/ronish-ghim/CSIT/blob/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab/Lab%2003%20-%20Cloud%20Storage%20Services.md) |
+| 4 | Public, private and hybrid architecture | [Lab 04 handout](https://github.com/ronish-ghim/CSIT/blob/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab/Lab%2004%20-%20Cloud%20Computing%20Architecture%20-%20Public%2C%20Private%2C%20and%20Hybrid%20Cloud.md) |
+| 5 | VMs and instance sizing | [Lab 05 handout](https://github.com/ronish-ghim/CSIT/blob/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab/Lab%2005%20-%20Cloud%20Virtualization%20-%20EC2%20Instance%20Types%20and%20Hypervisor%20Exploration.md) |
+| 6 | Load balancing and autoscaling | [Lab 06 handout](https://github.com/ronish-ghim/CSIT/blob/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab/Lab%2006%20-%20Load%20Balancing%20and%20Auto%20Scaling.md) |
+| 7 | MapReduce on EMR | [Lab 07 handout](https://github.com/ronish-ghim/CSIT/blob/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab/Lab%2007%20-%20MapReduce%20Programming%20with%20Amazon%20Elastic%20MapReduce.md) |
+| 8 | IAM, encryption and security groups | [Lab 08 handout](https://github.com/ronish-ghim/CSIT/blob/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab/Lab%2008%20-%20Cloud%20Security%20-%20IAM%2C%20Encryption%2C%20and%20Security%20Groups.md) |
+| 9 | Serverless functions | [Lab 09 handout](https://github.com/ronish-ghim/CSIT/blob/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab/Lab%2009%20-%20Serverless%20Computing%20with%20AWS%20Lambda.md) |
+| 10 | Web services and application deployment | [Lab 10 handout](https://github.com/ronish-ghim/CSIT/blob/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab/Lab%2010%20-%20Web%20Services%20and%20Application%20Deployment.md) |
+| 11 | Managed databases | [Lab 11 handout](https://github.com/ronish-ghim/CSIT/blob/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab/Lab%2011%20-%20Database%20as%20a%20Service%20-%20Amazon%20RDS%20and%20DynamoDB.md) |
+| 12 | Infrastructure as code | [Lab 12 handout](https://github.com/ronish-ghim/CSIT/blob/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab/Lab%2012%20-%20Infrastructure%20as%20Code%20with%20AWS%20CloudFormation.md) |
 
----
+The exercises below provide additional practice. Use an instructor-authorized lab account and confirm which services, regions and costs your account permits before provisioning resources.
 
-## Lab 1: AWS Account & IAM
+## Lab 1: AWS account and IAM
 
-### Objectives
-- Create AWS account (Free Tier)
-- Set up MFA for root user
-- Create IAM users, groups, roles
-- Apply least privilege policies
+Use the instructor’s access method and an isolated lab account. For administrative human access, prefer the account’s federated sign-in or approved roles with temporary credentials and MFA. Keep everyday users separate from root or break-glass access.
 
-### Steps
-1. **Sign up** at aws.amazon.com (credit card required for verification)
-2. **Enable MFA** for root: Console → Security Credentials → MFA
-3. **Create Admin Group** with `AdministratorAccess` policy
-4. **Create Developer User** in Admin group
-5. **Create ReadOnly User** with `ReadOnlyAccess` policy
-6. **Create S3FullAccess Role** for EC2 instances
+Choose one narrow exercise permission, such as reading objects in a specific lab prefix, and verify both a permitted read and a denied out-of-scope operation. For a VM or function, attach a scoped workload role through the platform.
 
-### Verification
 ```bash
-# Configure CLI
-aws configure
-# Test
-aws iam list-users
+# Run after signing in through the approved lab access method.
 aws sts get-caller-identity
 ```
+
+Check that the account and role shown match the lab before proceeding.
 
 ---
 
@@ -59,8 +49,8 @@ aws sts get-caller-identity
 ### Steps
 1. **Launch Instance:**
    - AMI: Amazon Linux 2023
-   - Type: t3.micro (Free Tier)
-   - Key Pair: Create/download `.pem`
+   - Type: instructor-approved small instance type
+   - If using SSH, generate a lab-specific key pair and protect the private key.
    - Security Group: Allow SSH (22) from My IP, HTTP (80) from 0.0.0.0/0
    - Storage: 8 GB gp3
 
@@ -84,43 +74,17 @@ echo "<h1>Hello from EC2!</h1>" | sudo tee /var/www/html/index.html
 
 ## Lab 3: S3 Static Website
 
-### Objectives
-- Create S3 bucket
-- Enable static website hosting
-- Configure bucket policy for public read
-- Optional: CloudFront CDN + custom domain
+For a public website exercise, use an isolated bucket and sample HTML only. An S3 website endpoint is an HTTP website origin and requires deliberate public read access for objects. Follow the instructor’s public-access setup when that endpoint is the learning goal.
 
-### Steps
+For an HTTPS design with a private bucket, use a CloudFront distribution with an S3 REST origin and origin access control.
+
 ```bash
-# Create bucket
-aws s3 mb s3://my-static-site-<unique>
-
-# Enable website hosting
-aws s3 website s3://my-static-site-<unique> \
-  --index-document index.html \
-  --error-document error.html
-
-# Upload files
-aws s3 sync ./website s3://my-static-site-<unique>
-
-# Bucket policy for public read
-cat > policy.json << 'EOF'
-{
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Sid": "PublicReadGetObject",
-    "Effect": "Allow",
-    "Principal": "*",
-    "Action": "s3:GetObject",
-    "Resource": "arn:aws:s3:::my-static-site-<unique>/*"
-  }]
-}
-EOF
-aws s3api put-bucket-policy --bucket my-static-site-<unique> --policy file://policy.json
+# Set BUCKET to your lab bucket name and prepare these two sample files.
+aws s3 website "s3://$BUCKET" --index-document index.html --error-document error.html
+aws s3 sync ./website "s3://$BUCKET"
 ```
 
-### Access
-- Website URL: `http://my-static-site-<unique>.s3-website-<region>.amazonaws.com`
+Verify the intended page can be retrieved and that unrelated objects and write operations remain inaccessible. An authorization error at a public website endpoint may mean its bucket policy or effective public access settings block the read. Resolve it according to the approved lab design.
 
 ---
 
@@ -183,7 +147,7 @@ aws ec2 create-route --route-table-id rtb-private --destination-cidr-block 0.0.0
 2. **Create Security Group** for RDS (allow 3306 from app SG)
 3. **Launch RDS:**
    - Engine: MySQL 8.0 / PostgreSQL 15
-   - Class: db.t3.micro (Free Tier)
+   - Class: an instructor-approved small DB instance class
    - Storage: 20 GB gp3
    - Multi-AZ: No (for lab)
    - Public Access: No
@@ -210,14 +174,14 @@ def lambda_handler(event, context):
     # Handle API Gateway proxy event
     http_method = event.get('httpMethod', 'GET')
     path = event.get('path', '/')
-    
+
     if path == '/hello' and http_method == 'GET':
         return {
             'statusCode': 200,
             'headers': {'Content-Type': 'application/json'},
             'body': json.dumps({'message': 'Hello from Lambda!'})
         }
-    
+
     return {
         'statusCode': 404,
         'body': json.dumps({'error': 'Not Found'})
@@ -397,35 +361,32 @@ docker push <account>.dkr.ecr.us-east-1.amazonaws.com/myapp:v1
 
 ---
 
-## Practical Exam Preparation
+## Practice by syllabus unit
 
-### Common Lab Exam Tasks
+| Unit | Practical task | Evidence to collect |
+|---|---|---|
+| 1 | Compare object storage with storage attached to a VM | Demonstrate object retrieval and explain why the interfaces differ |
+| 2 | Draw a service and deployment architecture before provisioning | Trace client and management paths and mark trust boundaries |
+| 3 | Compare two instance sizes and trace balancing under a target failure | Record health status, target capacity, and request success |
+| 4 | Run and verify a word-count or aggregation job | Record mapper output, grouped keys, reducer output, and an efficiency calculation |
+| 5 | Grant a scoped role and generate an observable denied operation | Record identity, policy, and audit evidence |
+| 6 | Deploy a small HTTP application or diagram a parameter sweep | Capture endpoint tests or a scheduling trace and estimate cost or runtime |
 
-| Task | Weight | Key Steps |
-|------|--------|-----------|
-| **VPC Setup** | 20% | Subnets, IGW, NAT, Route Tables, SGs |
-| **EC2 + Web Server** | 15% | Launch, SG, User Data, Test |
-| **S3 Static Site** | 10% | Bucket, Policy, Website Hosting |
-| **RDS + Connect** | 15% | Subnet Group, SG, Client Test |
-| **Lambda + API Gateway** | 15% | Function, Trigger, Test |
-| **Auto Scaling + ALB** | 15% | Launch Template, TG, ASG, Policy |
-| **CloudFormation** | 10% | Template, Deploy, Outputs |
+### Worked check for the MapReduce lab
 
-### Tips
-1. **Practice in Free Tier** - All labs work within Free Tier limits
-2. **Clean up** - Delete resources after each lab to avoid charges
-3. **Use CLI** - Faster for exams, script common tasks
-4. **Know defaults** - Default VPC, default SG, Amazon Linux AMI
-4. **Debugging** - CloudWatch Logs, Serial Console, SSH
+Use the supplied mapper and reducer from [Lab 07 handout](https://github.com/ronish-ghim/CSIT/blob/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab/Lab%2007%20-%20MapReduce%20Programming%20with%20Amazon%20Elastic%20MapReduce.md) or run them locally before provisioning EMR. Hadoop groups equal keys before calling the reducer. The local sort supplies that property for the small fixture below.
 
----
+```bash
+printf 'cloud task cloud\nTask map\n' | python3 mapper.py | sort | python3 reducer.py
+```
 
-## Download Lab Data
+Expected output has three lines: cloud with 2, map with 1, and task with 2. This checks the mapper’s case normalization, repeated occurrences across lines, and the reducer’s final flush. On a cluster, compare the combined part files with the local result. Record worker count, elapsed time and known differences in configuration if comparing efficiency.
 
-📁 [Lab Data Folder](https://github.com/ronish-ghim/CSIT/tree/main/docs/resources/labs/lab_data)
-📁 [Lab Instructions](https://github.com/ronish-ghim/CSIT/tree/main/docs/resources/labs/Introduction-to-Cloud-Computing-Lab)
+### Prepare for a practical assessment
 
----
+Explain the service model, draw the architecture, complete the procedure, and record evidence of success. Test a plausible failure, such as a blocked security rule, an unhealthy target or an invalid object path, and explain the observable result. Before ending a lab, verify which resources the exercise created and remove them if the instructor’s retention rules allow it.
+
+Some resources can incur charges while idle. The exercises use sample resources and do not prescribe an official exam weighting.
 
 ## Related
 

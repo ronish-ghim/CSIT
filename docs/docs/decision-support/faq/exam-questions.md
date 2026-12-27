@@ -3,12 +3,12 @@
 ---
 
 ## Table of Contents
-1. [Fuzzy Logic Controller (FLC)](#1-fuzzy-logic-controller-flc)
-2. [Two Methods of Fuzzy Inference System (FIS)](#2-two-methods-of-fuzzy-inference-system-fis)
-   - [Mamdani Fuzzy Inference System](#21-mamdani-fuzzy-inference-system)
-   - [Takagi-Sugeno (TS) Fuzzy Model](#22-takagi-sugeno-ts-fuzzy-model)
-   - [Comparison Table](#23-difference-between-mamdani-and-takagi-sugeno-fis)
-3. [Strategic Impact Grid](#3-strategic-impact-grid)
+1. [Fuzzy Logic Controller (FLC)](#_1-fuzzy-logic-controller-flc)
+2. [Two Methods of Fuzzy Inference System (FIS)](#_2-two-methods-of-fuzzy-inference-system-fis)
+   - [Mamdani Fuzzy Inference System](#_2-2-mamdani-fuzzy-inference-system)
+   - [Takagi-Sugeno (TS) Fuzzy Model](#_2-3-takagi-sugeno-ts-fuzzy-model)
+   - [Comparison Table](#_2-4-difference-between-mamdani-and-takagi-sugeno-fis)
+3. [Strategic Impact Grid](#_3-strategic-impact-grid)
 
 ---
 
@@ -24,7 +24,7 @@ A **Fuzzy Logic Controller (FLC)** is an intelligent control system that uses fu
 
 It uses **linguistic variables**, **fuzzy sets**, **membership functions**, and **IF–THEN rules** to make control decisions.
 
-Unlike conventional controllers that generally use precise numerical values, FLC can handle uncertainty and imprecise information.
+An FLC can take precise sensor readings and evaluate them against overlapping, graded categories such as warm and hot.
 
 ### Example: Automatic Air Conditioner
 | Temperature | Cooling Level |
@@ -134,7 +134,7 @@ The knowledge base contains two parts:
 
 ## 1.6 Advantages of Fuzzy Logic Control
 
-1. **Handles Uncertainty:** Can work with vague, imprecise, and uncertain information
+1. **Models vagueness:** Represents graded concepts and qualitative rules
 2. **Easy to Understand:** Uses simple linguistic rules such as LOW, MEDIUM, and HIGH
 3. **No Exact Mathematical Model Required:** Can be designed using expert knowledge without requiring a precise mathematical model
 4. **Flexible:** Rules and membership functions can be modified according to changing requirements
@@ -170,7 +170,7 @@ The knowledge base contains two parts:
 
 ## 1.9 Conclusion
 
-A Fuzzy Logic Controller is an intelligent control system that uses fuzzy logic and approximate reasoning to control complex systems. Its four major components are **fuzzification**, **knowledge base**, **inference engine**, and **defuzzification**. FLC is widely used because it handles uncertainty, supports human-like reasoning, and does not always require an exact mathematical model.
+A Fuzzy Logic Controller is an intelligent control system that uses fuzzy logic and approximate reasoning to control complex systems. Its four major components are **fuzzification**, **knowledge base**, **inference engine**, and **defuzzification**. An FLC can express qualitative control rules without requiring a complete mathematical model of the process.
 
 ---
 
@@ -181,7 +181,7 @@ A Fuzzy Logic Controller is an intelligent control system that uses fuzzy logic 
 | **Components** | Fuzzification, Knowledge Base, Inference Engine, Defuzzification |
 | **Knowledge Base** | Database + Rule Base |
 | **Designing Steps** | Variables → Fuzzy Sets → Membership Functions → Rules → Inference → Defuzzification → Testing |
-| **Advantages** | Uncertainty handling, flexibility, no exact model required |
+| **Advantages** | Linguistic rules, gradual transitions, and flexibility |
 | **Disadvantages** | Rule complexity, tuning difficulty, stability issues |
 
 ### Exam Focus
@@ -259,7 +259,7 @@ The Mamdani FIS works through the following steps:
 - IF temperature is MEDIUM, THEN fan speed is MODERATE
 - IF temperature is HIGH, THEN fan speed is FAST
 
-If the room temperature is 30°C, the system evaluates the membership values of the temperature in the fuzzy sets LOW, MEDIUM, and HIGH. It activates the relevant rules, combines their fuzzy outputs, and defuzzifies the result to produce a numerical fan speed.
+If the room temperature is 30°C, the system evaluates the temperature memberships, aggregates the implied fuzzy outputs, and defuzzifies the result. See the [numerical Mamdani example](/decision-support/unit-5#worked-example-mamdani-fan-controller) for a complete centroid calculation using explicit input and output membership functions.
 
 ---
 
@@ -407,7 +407,7 @@ $$
 
 ## 2.6 Conclusion
 
-Mamdani and Takagi-Sugeno are two important methods of Fuzzy Inference Systems. 
+Mamdani and Takagi-Sugeno are two important methods of Fuzzy Inference Systems.
 
 - **Mamdani** uses fuzzy sets in its output and requires defuzzification
 - **Takagi-Sugeno** uses mathematical functions or constants and calculates the final output through a weighted average
@@ -443,42 +443,14 @@ It classifies IT applications according to their impact on **current business op
 
 ---
 
-## 3.2 Diagram
+## 3.2 Grid
 
-```mermaid
-quadrantChart
-    title Strategic Impact Grid
-    x-axis Low --> "New IS/IT Impact"
-    y-axis Low --> "Existing IS/IT Impact"
-    quadrant-1 STRATEGIC
-    quadrant-2 TURNAROUND
-    quadrant-3 SUPPORT
-    quadrant-4 FACTORY
-    "STRATEGIC": [0.8, 0.8]
-    "FACTORY": [0.2, 0.8]
-    "SUPPORT": [0.2, 0.2]
-    "TURNAROUND": [0.8, 0.2]
-```
+| Impact of existing systems | Low impact of planned systems | High impact of planned systems |
+|---|---|---|
+| High | Factory | Strategic |
+| Low | Support | Turnaround |
 
-### Text-Based Representation
-
-```
-                    Existing IS/IT Impact
-                         High
-              ┌─────────────────────────────┐
-              │     FACTORY      │ STRATEGIC │
-              │  High existing,  │ High both │
-              │   low new        │           │
-              ├─────────────────────────────┤
-              │     SUPPORT      │ TURNAROUND│
-              │   Low both       │ Low exist │
-              │                  │  High new │
-              └─────────────────────────────┘
-                         Low
-                     New IS/IT Impact → High
-```
-
----
+Read across for the expected strategic impact of new systems and down for current operational dependence. Classify the organization and period described in the question.
 
 ## 3.3 Four Categories
 

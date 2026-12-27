@@ -1,184 +1,152 @@
-# Unit 3: Building DSS
+# Unit 3: Building DSS Systems
 
-**Course:** Decision Support System  
-**Priority:** High  
-**Source:** `Unit_3_Building_DSS.pdf`
+**CSC483 · 10 hours** · [Syllabus](/decision-support/syllabus) · [Lecture slides](/resources/decision-support/Unit_3_Building_DSS.pdf)
 
----
+## Choose an architecture for the decision
 
-## Overview
+A **data management subsystem** connects sources, maintains decision data and metadata, and supports queries.
 
-This unit covers how DSS are actually built: communications-driven (group) DSS, data- and document-driven DSS, knowledge-driven DSS, model-driven DSS, web-based DSS, and how DSS projects are evaluated.
+- A **model management subsystem** stores model definitions and versions, validates parameters, executes runs and records results.
+- A **knowledge management subsystem** maintains rules, cases or explanations when the DSS provides specialized guidance.
 
----
+A **dialogue subsystem** receives inputs and renders comparisons, reports and recommendations. A communication-driven design also needs shared workspaces, meeting controls and group decision records. These components can share the same deployment, and a useful system can emphasize one capability with others supporting it.
 
-## 3.1 Building DSS Systems
+## Communication-driven and group DSS
 
-### Communications-Driven / Group Decision Support Systems (GDSS)
+A **communications-driven DSS** uses collaborative and networking technologies to help participants exchange evidence and coordinate action. A **Group Decision Support System (GDSS)** structures a collective decision using activities such as agenda setting, parallel idea generation, ranking, voting and recording. **Groupware** supports collaborative work more generally, while an **electronic meeting system** specifically supports activities within a structured meeting.
 
-Globalization has dispersed teams geographically; collaborative decision-making is now routine. A **communications-driven GDSS** is a hybrid computer-based interactive DSS that uses communication and network technologies to enable communication, resource/information sharing, face-to-face meetings and collaboration among decision makers separated by distance.
+Web workspaces, shared documents, conferencing, multimedia support and voting tools can be combined. A virtual organization can use these tools to coordinate participants across locations and institutional boundaries.
 
-**Group support tools:**
+| Situation | Example tool and use |
+|---|---|
+| Same time, same place | Meeting-room display with individual scoring terminals |
+| Same time, different place | Video meeting with live polling and a shared decision board |
+| Different time, same place | Shared workspace or shift log updated by crews using the same facility |
+| Different time, different place | Asynchronous forum with versioned evidence and a deadline for votes |
 
-| Tool | Description |
-|------|-------------|
-| **Groupware** | Software enhancing collaboration among participants to complete group tasks |
-| **Multimedia Decision Support** | Integration of computer, video and decision-support technologies for information sharing and group decisions |
-| **Electronic Meeting System (EMS)** | Software facilitating creative problem solving via electronic technologies |
-| **Collaborative Workgroup Software** | Web-based team collaboration and project management for group tasks and live discussions |
+To implement a GDSS, identify the decision owner, facilitator, participants and voting rights. Decide which inputs should be anonymous and how the group will handle ties, quorum and missing votes. Provide a shared alternative list, allow parallel contribution where useful, and preserve the score rationale and decision record. This can increase participation and reduce coordination effort.
 
-**Four group decision situations (time/place matrix):**
+Risks include groupthink, dominant participants, unequal network access, low participation, leakage of confidential submissions, and misleading aggregation of preferences.
 
-| | Same place | Different place |
-|---|-----------|-----------------|
-| **Same time** | Face-to-face meetings with support | Synchronous distributed (video conferencing) |
-| **Different time** | Asynchronous same-place (shift work) | Asynchronous distributed (email, bulletin boards) |
+**Worked example.** A procurement committee uses weighted criteria with scores from 0 to 10. Quality, cost and delivery have weights 0.50, 0.30 and 0.20. Vendor A scores 8, 6, 9 for 7.6 overall. B scores 7, 9, 7 for 7.6. The tie prompts discussion, additional evidence, or a pre-agreed tie-break.
 
-**Virtual organizations** — physically/professionally detached individuals working toward a shared mission; GDSS makes them:
-- Look real, work in real time
-- Establish innovative relationships and professional alliances
-- Rely on: PCs, intranet/extranet, wireless, collaborative technologies, web conferencing, groupware, WWW
+Raising the cost weight to 0.40 and reducing quality to 0.40 makes A score 7.4 and B 7.8. Reveal sensitivity to the committee and keep weight changes visible in the audit trail. A cost score here already converts cost to a higher-is-better scale.
 
-**Benefits of communications-driven GDSS:** contributions regardless of location/time zone · greater participation · faster, more secure document sharing · more focused decision making · saves travel time/cost · faster task completion · bulletin boards/whiteboards reduce forgetfulness · encourages input through simplicity · faster knowledge capture · results immediately available · graphics improve understanding · more structure to virtual operations.
+## Data-driven and document-driven DSS
 
----
+A **data-driven DSS** emphasizes access to structured information and exploratory analysis. Operational databases hold current transactions and support frequent writes. A **data warehouse** consolidates historical data for analysis across sources. Common characteristics are subject orientation, integration, time variance and relatively stable analytical storage. **ETL** extracts, transforms and loads data. ELT loads first and transforms within the destination.
 
-### Data-Driven & Document-Driven DSS
+Both require data-quality checks, source reconciliation, lineage and refresh schedules. A **data mart** narrows the warehouse to a domain such as sales.
 
-| | Data-driven DSS | Document-driven DSS |
-|--|-----------------|---------------------|
-| **Handles** | Large structured datasets (numeric, short character strings) | Textual documents (logical units of text) |
-| **Analysis tools** | Quantitative/statistical tools on subject-oriented **data warehouses** (ordering, summarizing, evaluating) | Natural language + statistical tools for extracting, categorizing, indexing, summarizing **document warehouses** |
-| **Examples** | Data warehouses, OLAP, EIS, spatial DSS | Document retrieval and analysis systems |
+- A **fact table** records measurements at a declared grain, the meaning of one row.
+- **Dimension tables** describe axes such as time, store and product.
 
-**Data-driven DSS subcategories:**
-1. Data Warehouses
-2. On-Line Analytical Processing (OLAP)
-3. Executive Information Systems (EIS)
-4. Geographic Information Systems (GIS) and Spatial DSS
+**OLAP** supports multidimensional analysis. Slice selects one dimension value, dice selects a subset across dimensions, roll-up aggregates to a higher level, drill-down exposes finer detail, and pivot changes presentation orientation. Executive information systems summarize key indicators. A geographic information system adds spatial layers and operations, for example matching service demand to delivery zones.
 
-Both categories are expensive to build and implement, but many companies adopt them. Document-driven integrates "a variety of storage and processing technologies to provide complete document retrieval and analysis."
+```sql
+-- sales_fact has one row per posted sales line.
+-- store_dim identifies stores and their regions.
+SELECT d.region, SUM(f.revenue) AS total_revenue
+FROM sales_fact f
+JOIN store_dim d ON f.store_id = d.store_id
+WHERE f.sale_date >= '2026-01-01' AND f.sale_date < '2027-01-01'
+GROUP BY d.region;
+```
 
----
+If two stores in one region report Rs 90,000 and Rs 60,000, regional revenue is Rs 150,000. Ensure orders, returns and currencies use one documented definition. A drill-down should reconcile to the aggregate. Ratios such as profit margin should usually be recomputed from totals, because averaging percentages may misrepresent differently sized groups.
 
-### Knowledge-Driven DSS
+A **document-driven DSS** emphasizes finding and inspecting unstructured or semi-structured evidence such as policies, meeting minutes, manuals, catalogs or multimedia records. Collect and classify documents, normalize metadata, index searchable text, apply source access controls, and return relevant results with document dates and authoritative versions. Search, filtering, summarization and comparison can help.
 
-A **knowledge-driven DSS** is a computer-based reasoning system that provides information, comprehension and suggestions to support decisions — an integration of business intelligence tools customized to organizational needs.
+A **document repository** manages stored content and versions. A retrieval index maps search terms to content so users can find relevant passages. For procurement, filter to approved current policies, retrieve the page governing purchasing thresholds, and show both the applicable clause and its effective date. This differs from calculating totals across rows in a data warehouse.
 
-**Key focus areas:** identify knowledge-sharing needs · set objectives · select tools/technologies · understand the work and decision making of users · select data mining techniques.
+A hybrid DSS can do both.
 
-**Key terms:** expertise · expert system · knowledge discovery & data mining · development environment · domain expert · knowledge engineer · knowledge acquisition · knowledge base · inference engine · heuristic.
+## Knowledge-driven DSS
 
-**Characteristics (different from conventional systems — emulates human reasoning):**
-- Aid managers in solving complex problems
-- Allow interaction during decision making
-- Recommendations based on human knowledge
-- Knowledge base engineered for the problem domain
-- Aid in performing **limited** tasks
-- Use **heuristic** problem-solving techniques
+- A **knowledge-driven DSS** offers guidance or recommendations using represented expertise.
+- The **knowledge base** contains domain facts, rules, cases or concepts.
+- A **heuristic** is a practical rule that often works under stated conditions without guaranteeing optimal results.
 
-**Development stages:** Identification → Conceptualization → Formalization → Implementation → Testing
+An **inference engine** draws conclusions, and an explanation facility can show the evidence and reasoning. **Knowledge acquisition** captures facts and judgment from experts, historical cases and documented guidance.
 
-**Examples:**
-- **TAXADVISOR** — advised attorneys on tax/estate planning for large estates (insurance, retirement, gifts/wills)
-- **XCON** — configured VAX 11/780 systems from customer orders; built with Carnegie-Mellon + DEC; implemented in OPS5; the largest, most mature rule-based expert system in operation for years
+**Knowledge discovery** uses analytical methods to find patterns in data; discovered patterns still require validation before becoming decision rules.
 
----
+Begin with a narrow task, identify authoritative sources and exceptions, elicit terminology and rules, select a representation, implement a prototype, and test ordinary, edge and conflicting cases. Maintain rules with owners, dates and review procedures.
 
-### Model-Driven DSS (MDSS)
+For example, an academic timetable advisor can recommend reserving a larger room when enrollment exceeds capacity, except when a verified remote option changes expected attendance. Record the inputs and exception explicitly and escalate unknown cases. Lecture examples include TAXADVISOR for estate planning and XCON for computer configuration. See [Unit 4](/decision-support/unit-4) for inference and the development life cycle.
 
-A model-driven DSS uses a **model** — statistical, financial, mathematical, analytical, simulation or optimization — to solve problems; one model or a combination.
+## Model-driven DSS
 
-**Model selection is the most crucial step.** Modeling proceeds: problem identification → model selection → **validation** (compare model output vs actual behavior).
+- A **model-driven DSS** uses explicit mathematical, financial, statistical, simulation or decision-analysis models as its primary support.
+- A **decision variable** represents a controllable choice.
+- A **parameter** represents an assumption or observed value.
 
-**Assumptions & forecasts:** every model carries assumptions about time and risk; tested via sensitivity / **what-if analysis**. Models are analyzed statically (no long-term response) or dynamically (real-time testing). The situation determines whether to assume **certainty, uncertainty or risk**.
+A **constraint** limits feasible solutions.
 
-**Model categories:**
+- An **objective** defines what to improve.
+- A **static model** describes a state or period without modeling evolution explicitly.
+- A **dynamic model** represents time and changing state.
 
-| Category | Examples / Notes |
-|----------|------------------|
-| **Explanatory / descriptive** | Describe and explain why something is the way it is and how it works |
-| **Contemplative** | Forecast outcomes for a given set of parameters |
-| **Algebraic** | High-level system solving complex simultaneous equations; optimizes a variable |
-| **Accounting & financial** | Break-even analysis (fixed/variable costs, zero-profit point), budget financial models (enterprise-wide planning), ratio analysis |
-| **Decision analysis** | AHP (multi-criteria, hierarchy: objective → criteria → alternatives), decision trees (nodes/branches for consequences, costs, utilities), Multi-Attribute Utility Analysis (attribute weights → utility of alternatives), influence diagrams (geometric shapes for decision situation variables) |
-| **Forecasting** | Short-run (deterministic, near-term) and long-run (investment/planning) |
-| **Network & optimization** | Resource allocation, project control, location, scheduling, transportation, distribution, cash-flow management |
-| **Simulation** | Experiments approximating real conditions: manpower planning, inventory control, reliability/replacement, sequencing/scheduling, queuing/congestion |
+Deterministic models use fixed relationships and inputs, while stochastic models represent random variation. Model inputs and methods depend on whether the decision is made under certainty, risk or uncertainty.
 
-**Where MDSS help:** credit/lending decisions, demand forecasting, budgeting, marketing, production forecasting, resource allocation, project planning, investment decisions.
+| Model family | Purpose and example |
+|---|---|
+| Descriptive and explanatory | Represent current behavior, such as the relationship between staffing and queues |
+| Forecasting or contemplative | Estimate possible future demand given trends and assumptions |
+| Accounting and financial | Compute cash flow, ratios, budgets or break-even |
+| Algebraic and optimization | Solve equations or find feasible, objective-maximizing allocations |
+| Network | Model links and flows in transport, routing or project dependencies |
+| Decision analysis | Compare alternatives using decision trees, influence diagrams, AHP or utility models |
+| Simulation | Experiment with behavior over time, such as congestion or inventory shortages |
 
----
+**AHP** decomposes a decision into a goal, criteria and alternatives, and uses pairwise comparisons to derive priorities and check consistency. A simple weighted scoring model such as the GDSS example is related to multi-criteria analysis, but it does not perform AHP’s pairwise comparison steps. A **decision tree** lays out decisions, chance events and consequences.
 
-### Web-Based & Inter-Organizational DSS
+An **influence diagram** depicts relationships among decisions, uncertain variables and objectives. **Multi-attribute utility** combines preferences over multiple attributes using a stated utility model and appropriate assumptions. **Simulation** estimates outcomes under supplied policies and does not itself prove that a policy is optimal.
 
-Web technologies can be combined with any DSS type (data-, model-, knowledge-, document-, communication-driven or hybrid).
+### Worked example: break-even and sensitivity
 
-**Design steps (standard process; steps may be adapted):**
+A store considers a new service with monthly fixed cost Rs 120,000, a price of Rs 1,000 per job and variable cost of Rs 600 per job. The net contribution of a job toward fixed cost is Rs 400. Break-even volume equals fixed cost divided by unit contribution:
 
-1. Problem identification
-2. Conceptualization
-3. Feasibility analysis
-4. System development
-5. UI development
-6. DSS architecture
-7. Tool selection
-8. System implementation
+$$
+\text{Break-even volume}=\frac{120{,}000}{400}=300\ \text{jobs}.
+$$
 
-**Potential problems & fixes:**
+At 350 jobs, estimated operating profit is Rs 20,000. If variable cost rises to Rs 700, the break-even volume becomes 400 and the same volume loses Rs 15,000. A goal-seek operation can solve for price given a target profit and expected demand.
 
-| Problem | Solution |
-|---------|----------|
-| Peak load when many managers use it simultaneously | High-performance hardware |
-| Web is stateless; users don't want to re-login each time | Handle auth/session with developers/providers |
-| Rapidly advancing web tech requires retraining | Regular user training |
+With unit contribution zero or negative and positive fixed cost, there is no finite positive break-even volume under this model.
 
-**Inter-organizational issues to resolve:** who uses the system (managers, suppliers, customers, all?) · process redesign needs · training · success likelihood · availability of in-house technical talent vs technology partners · legal/privacy/copyright issues of information shared externally.
+Build the model by defining scope and variables, selecting a suitable representation, implementing and verifying calculations, comparing outputs with known cases, testing sensitivity, and publishing a named version. Validate assumptions about linear pricing, capacity and demand. Log inputs and expose infeasible or uncertain plans.
 
-**Examples:** Microsoft CarPoint (data + model-driven car comparison) · TCB Works (communication-driven, structured/multi-criteria decisions) · Fidelity Retirement Planning Calculator (model-driven) · Netscape Decision Guides (model + knowledge-driven, 25 guides) · Stockfinder (data-driven stock screening).
+A model base stores versions and metadata, while its management system controls discovery, execution, updates and permissions.
 
----
+## Web-based and interorganizational DSS
 
-### Evaluating DSS Projects
+A **web-based DSS** delivers interactive decision capabilities through a browser or web API. An **interorganizational DSS** shares decision capabilities across independent organizations. Define the decision, intended users, feasibility, data ownership, interaction and deployment architecture before selecting tools. Prototype, validate and deploy with training and support.
 
-Most DSS project failures are avoidable with proper evaluation. Common evaluation questions:
+Plan for response times, session handling, peak concurrency, versioned interfaces, partner governance and outage recovery. Browser delivery can support either individual managers or groups.
 
-- What is the **ROI**? **Payback period**?
-- What is the **opportunity cost**? Anticipated benefits? What can the new system do that current systems cannot?
-- Do competitors have a data warehouse / OLAP / EIS?
+A supplier-portal DSS can show item-level demand and inventory exceptions, let suppliers propose delivery changes, and retain the retailer’s final approval. Exchange agreed fields under a versioned interface. Store partner and item access entitlements, records of consent or sharing agreements where applicable, revocation paths and an audit trail.
 
-**Ethics & privacy issues** (easy to overlook, cause failures):
-- Model/knowledge-driven DSS embed assumptions (criteria, weights) that may unfairly exclude alternatives
-- Privacy: personal/behavioral data (e.g., religious donations, hospital records) belongs to the individual — not to companies, the public, or government
+Use a shared definition for units and timestamps, and keep unrelated supplier data separate. Peak batches may require queues and asynchronous results. Historical examples in the slides include CarPoint, TCB Works, Fidelity’s retirement calculator, Netscape’s decision guides and Stockfinder.
 
----
+## Evaluating a DSS project
 
-## Exam Focus
+Plan evaluation before rollout. Define who evaluates, what baseline and comparison will be used, which users and decision cases are sampled, and when results will be reviewed. Test technical correctness, usability, fit with the business process, outcomes, costs, and unintended effects. Combine representative task tests, pilots, interviews, audit reviews and quantitative comparisons.
 
-| Topic | Weight | Key Points |
-|-------|--------|------------|
-| GDSS: definition, tools, 4 time/place situations | High | Groupware, EMS, collaborative software |
-| Data-driven vs document-driven DSS | High | OLAP, DW, EIS, GIS; warehouse vs document analysis |
-| Knowledge-driven DSS | High | Characteristics, development stages (ICE-FT), XCON/TAXADVISOR |
-| Model-driven DSS & model types | High | Break-even, AHP, decision trees, forecasting, simulation |
-| Web-based DSS design steps | Medium | 8 steps; peak load, statelessness, training |
-| DSS evaluation & ethics/privacy | Medium | ROI, payback, opportunity cost |
+An independent evaluator can challenge assumptions and counter sponsor bias.
 
----
+**ROI** compares net benefits to cost over a stated period. **Payback** estimates time to recover an investment.
 
-## Resources
+**Opportunity cost** is the benefit forgone from the best excluded alternative. Include maintenance and data stewardship. In a supplier DSS pilot, observe baseline and post-pilot stockouts, lead time, approval delays, forecast errors, overrides and data-quality incidents. Use a comparison group or account for seasonality where possible.
 
-- 📄 [Unit 3 PDF](/decision-support/resources/pdfs#unit-3)
-- 🔗 [Related: Exam FAQ](/decision-support/faq/exam-questions)
-- 🔗 [Unit 2: DSS Design & Evaluation](/decision-support/unit-2) · [Unit 4: Expert Systems](/decision-support/unit-4)
+Protect privacy by collecting only relevant data, limiting access and retention, and documenting the purpose. Review criteria for unjustified disadvantages, and provide a way to contest or correct outcomes.
 
----
+## Exam preparation
 
-## Practice Questions
+- **Short answer:** Define GDSS, OLAP, grain, model base and document-driven DSS. Give one example of each.
+- **Long answer:** Compare methods to build a GDSS, a model-driven DSS and an interorganizational web DSS. Include interface, data, governance and evaluation.
+- **Problem:** At Rs 100,000 fixed cost and Rs 250 contribution per unit, break-even is 400 units. At 500 units, profit is Rs 25,000. Explain one assumption that could overturn the result.
+- **Design:** Build a model-and-data hybrid for a hospital’s nonclinical staffing schedule. Identify facts, dimensions, constraints and evaluation measures.
+- **Applied:** Explain how a document repository and a sales warehouse can cooperate in a purchasing DSS while preserving document authority and common data definitions.
 
-1. What is a GDSS? List the four group decision support situations and give a tool example for each.
-2. Compare data-driven and document-driven DSS. List the subcategories of data-driven DSS.
-3. Explain the characteristics of knowledge-driven DSS and its five development stages.
-4. Describe the model types used in model-driven DSS with examples (break-even, AHP, decision trees).
-5. What are the steps in designing a web-based DSS? What problems can arise?
-6. Why do DSS projects fail, and how do evaluation questions and ethics/privacy analysis reduce failure?
+[Unit 2](/decision-support/unit-2) · [Unit 4](/decision-support/unit-4).

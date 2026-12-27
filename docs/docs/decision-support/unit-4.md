@@ -1,183 +1,132 @@
 # Unit 4: Expert Systems
 
-**Course:** Decision Support System  
-**Priority:** High  
-**Source:** `Unit_4_Expert_Systems.pdf`
+**CSC483 · 8 hours** · [Syllabus](/decision-support/syllabus) · [Lecture slides](/resources/decision-support/Unit_4_Expert_Systems.pdf)
 
----
+## Definition, features and applications
 
-## Overview
+An **expert system** is a knowledge-based computer system designed to offer conclusions or advice in a bounded domain using explicitly represented domain expertise and a reasoning mechanism. It can assist with diagnosis, classification, interpretation, planning, configuration, monitoring and recommendations. The lecture frames its **three Cs** as characteristics, capabilities and components.
 
-Expert systems (ES) are the knowledge-driven branch of AI applied to decision support: programs that solve problems in a narrow domain at the level of a human expert.
+Desirable characteristics include dependable domain performance, understandable explanations and timely responses. Capabilities include advising, diagnosis, justification and proposing alternatives. Components provide the architecture that supports those capabilities.
 
----
+| Historical system | Domain and contribution |
+|---|---|
+| MYCIN | Research system that recommended treatments for certain infections using production rules and certainty factors, and supported explanation |
+| DENDRAL | Used chemical knowledge and mass spectra to help infer molecular structures |
+| CALEX | Combined domain rules, simulation, regression and data management in agricultural advisory work |
+| EMYCIN | Reusable framework derived from MYCIN that separated much of the reasoning machinery from medical content |
+| XCON | Used production rules to configure DEC computer systems from customer orders |
 
-## What is an Expert System?
+An ordinary program can also use rules, explanations or modular data. The distinction lies in the range of tasks and the emphasis on separating auditable domain knowledge from generic inference. Expert systems can respond consistently, preserve scarce expertise, support training and scale routine consultations.
 
-An **expert system** is a computer system whose performance is guided by specific, expert knowledge in solving problems. It simulates the decision-making process of a human expert in a specific domain — an "intelligent" program that solves problems in a narrow problem area using **high-quality knowledge rather than an algorithm**.
+Their cost includes acquiring and validating tacit knowledge, maintaining rules, handling exceptions and updating explanations. A narrow knowledge base does not supply broad common sense. Under out-of-scope or incomplete evidence, an expert system should identify limitations or request escalation. Classical rule bases change when maintained by people unless an explicit learning mechanism is provided.
 
-- One of the early (large-scale) successes of AI
-- Used by most large and medium organizations to improve productivity and quality
-- Knowledge is obtained from expert sources and coded in a form the system can use
-- Examples: diagnosing illness, financial forecasts, vehicle routing
-- A branch of AI designed to work within a **particular domain**
-
-### Classic Expert Systems
-
-| System | Domain | Notes |
-|--------|--------|-------|
-| **MYCIN** | Medical diagnosis | Diagnosed patients from symptoms/lab results; suggested tests and treatment; could explain its reasoning |
-| **DENDRAL** | Chemistry | Identified unknown organic molecules from mass spectra using chemistry knowledge |
-| **CALEX** | Agriculture | Blackboard-based system (Univ. of California) combining DBMS, regression, simulation models and rule bases ("advisor") for pest control/crop management |
-| **EMYCIN** | Framework | "Empty MYCIN" — shell for building ES; backward-chaining, uncertainty handling, explanation facility |
-| **XCON** | Computer configuration | Configured VAX 11/780 systems (see Unit 3) |
-
----
-
-## The Three C's of Expert Systems
-
-### 1. Characteristics
-- High performance levels
-- Easy to understand
-- Completely reliable
-- Highly responsive
-
-### 2. Capabilities
-- Advising
-- Assistance in human decision making
-- Demonstrations and instructions
-- Deriving solutions
-- Diagnosis
-- Interpreting inputs and providing relevant outputs
-- Predicting results
-- Justification of conclusions
-- Suggesting alternative solutions to a problem
-
-### 3. Components (Architecture)
+## Architecture and people
 
 ```mermaid
-graph LR
-    A[User Interface] --> B[Inference Engine]
-    B --> C[Knowledge Base]
-    D[Knowledge Acquisition & Learning Module] --> C
-    B --> E[Explanation Module]
-    E --> A
+flowchart TD
+    U["User and consultation interface"] <--> I["Inference engine"]
+    I <--> K["Domain knowledge base"]
+    I <--> W["Working memory for this case"]
+    I --> E["Explanation facility"]
+    E --> U
+    A["Knowledge acquisition and review"] --> K
 ```
 
-| Component | Role |
-|-----------|------|
-| **Knowledge Base** | Domain facts, rules (IF-THEN), heuristics — the expert's knowledge, formally represented |
-| **Inference Engine** | Applies the rules to the facts (forward/backward chaining); the "reasoning" part |
-| **Knowledge Acquisition & Learning Module** | Helps capture, validate and add knowledge from experts |
-| **User Interface** | Dialogue with the end user (consult, answer questions) |
-| **Explanation Module** | Explains *why* a conclusion was reached and *how* — builds trust and aids debugging |
+- The **knowledge base** stores general domain concepts, facts, rules or cases.
+- **Working memory** stores observed and derived facts for a particular consultation.
 
----
+The **inference engine** matches conditions, selects applicable rules and derives conclusions. The **explanation facility** answers how a conclusion was derived and why an observation is requested. The **knowledge acquisition subsystem** supports collecting, encoding, reviewing and revising expert knowledge. The **user interface** mediates the consultation and can receive evidence from connected systems.
 
-## People Involved
+The **domain expert** supplies and validates domain knowledge. The **knowledge engineer** elicits concepts and exceptions, chooses representations and tests rule behavior. A developer integrates the system and manages the technical platform. **End users** supply case context and use the advice. Independent reviewers or test users can assess correctness and identify omissions.
 
-| Role | Description |
-|------|-------------|
-| **Domain expert** | Has the skill/knowledge to solve the problem better than others |
-| **Knowledge engineer** | Designs, builds and tests the expert system (elicits and encodes expert knowledge) |
-| **End-user** | Individual or group who uses the finished system |
+Separate responsibility for the technical implementation from approval of the underlying knowledge. Users should know who to consult when a system cannot establish a conclusion.
 
----
+## Knowledge representation and inference
 
-## Expert System vs Conventional Program
+| Representation | Mechanism | Example or trade-off |
+|---|---|---|
+| Production rules | IF conditions hold, THEN infer a conclusion or perform an action | Easy to trace individual rules. Interactions can become hard to manage at scale. |
+| Frames | Represent concepts as records with slots, defaults and relationships | A Printer frame stores model, power state and diagnostic defaults. Defaults need override rules. |
+| Semantic networks | Use nodes and labeled relationships | A device can be a type of printer and share inherited properties. |
+| Cases | Store prior problems and resolutions for similarity-based reuse | Adapting the closest maintenance case requires compatible conditions. |
+| Logic | Use formal facts and predicates | Offers explicit inference semantics with a suitable logic language. |
 
-| Aspect | Expert System | Conventional Program |
-|--------|---------------|----------------------|
-| Problem type | III-structured, domain-specific, heuristic | Well-structured, algorithmic |
-| Knowledge | Separated from processing (knowledge base vs inference engine) | Embedded in code/logic |
-| Reasoning | Heuristic, symbolic | Algorithmic, numeric |
-| Explanation | Can explain *why/how* | Cannot explain beyond code trace |
-| Maintenance | Update knowledge base independently | Change program logic directly |
-| Errors | Degrades gracefully; can say "don't know" | Fails or gives wrong precise answer |
+**Forward chaining** is data-driven. It begins with available facts, identifies matching rules, picks one, changes working memory and repeats until no rule applies or a stopping condition is reached.
 
----
+The **agenda** contains eligible rule activations. A conflict-resolution policy such as priority, specificity or recency determines the next activation. Prevent needless repetitions and decide how premises that change should affect derived facts.
 
-## Expert System Development Life Cycle
+**Backward chaining** is goal-driven. It selects a proposed conclusion and tries to establish premises by looking for matching facts or proving subgoals. Avoid cycles and decide how unanswered questions are handled. Failure to prove a proposition from incomplete evidence does not establish its negation unless the system explicitly adopts a closed-world assumption.
 
-| Phase | Activities |
-|-------|-----------|
-| **1. Identification** | Is the problem suitable for an ES? Find domain experts; establish cost-effectiveness |
-| **2. Conceptualization** | Identify the ES technology; establish degree of integration with other systems/databases; decide how concepts best represent domain knowledge |
-| **3. Formalization** | Choose knowledge-representation techniques and heuristic search methods; select ES tools/shells; check existing similar systems |
-| **4. Implementation** | Program the formalized concepts using chosen techniques/tools on the target computer → first-pass prototype |
-| **5. Testing** | Identify weaknesses in structure and implementation; make corrections; may reveal earlier phases were wrong |
-| (Maintenance) | Ongoing refinement as knowledge evolves |
+### Worked inference: classroom printing service
 
-### Errors in Development Stages
-- Expert's knowledge may be **erroneous**, propagating errors throughout — mitigate with formal expert certification, panel scrutiny, focus groups
-- Knowledge may be **miscommunicated or misinterpreted** by the knowledge engineer
-- Knowledge base may be **corrupted** by incorrect rules/facts
+Initial facts are device_powered, queue_paused and connection_ok. The policy has three rules.
 
----
+| Rule | IF | THEN |
+|---|---|---|
+| R1 | device_powered AND queue_paused | blocked_queue |
+| R2 | blocked_queue AND connection_ok | recommend_resume_queue |
+| R3 | device_powered AND network_unreachable | recommend_check_network |
 
-## Benefits of Expert Systems
+Forward chaining applies R1, adds blocked_queue, then applies R2 and returns recommend_resume_queue. R3 never fires because network_unreachable is absent. Backward chaining begins with recommend_resume_queue, reduces it to R2’s premises, proves connection_ok from memory and blocked_queue through R1, then establishes the original goal.
 
-- **Availability** — easily available (mass-produced software)
-- **Speed** — much faster than manual expert consultation
-- **Less error** — lower error rate than humans
-- **Risk reduction** — can work in environments dangerous to humans
-- **Steady response** — no fatigue, emotion, or tension; consistent 24/7
+“Why ask whether the queue is paused?” R1 needs the observation to establish a premise of R2. “How was the recommendation reached?” Show the original facts and the R1–R2 chain. If connection_ok is unknown, ask the user or withhold the recommendation pending investigation.
 
-## Limitations of Expert Systems
+The following small CLIPS example represents the same forward-chaining trace. Load it in CLIPS, run reset and run, and inspect the asserted facts.
 
-- Limitations of the underlying technology
-- Difficult knowledge acquisition (experts are scarce, busy, and can't always articulate tacit knowledge)
-- Difficult to maintain (knowledge bases grow and drift)
-- High development costs
+```text
+(deffacts opening-case
+    (device-powered)
+    (queue-paused)
+    (connection-ok))
 
-## Human Expert vs Expert System
+(defrule identify-blocked-queue
+    (device-powered)
+    (queue-paused)
+    =>
+    (assert (blocked-queue)))
 
-| Human Expert | Expert System |
-|--------------|---------------|
-| Creative, adaptive, uses common sense | Cannot go beyond its knowledge base |
-| Learns from experience naturally | Learning must be engineered |
-| Broad background knowledge | Narrow, deep domain only |
-| Expensive, scarce, inconsistent | Cheap to copy, consistent, always available |
+(defrule recommend-resume-queue
+    (blocked-queue)
+    (connection-ok)
+    =>
+    (assert (recommendation resume-queue)))
 
----
+(defrule recommend-network-check
+    (device-powered)
+    (network-unreachable)
+    =>
+    (assert (recommendation check-network)))
+```
 
-## Typical Applications
+An **expert system shell** provides facilities such as rule execution and working memory without a completed domain knowledge base. EMYCIN is a historical example. CLIPS and Jess can express production rules. A shell’s default agenda, matching and explanation capabilities affect the resulting behavior.
 
-- **Medical diagnosis** (MYCIN and descendants)
-- **Financial** — loan approval, investment advising, fraud detection
-- **Agriculture** — crop/pest management (CALEX)
-- **Chemistry** — molecular structure identification (DENDRAL)
-- **Computer configuration** — XCON
-- **Process control, scheduling, fault diagnosis** in industry
+### Uncertainty and scope
 
----
+When reliable probability estimates exist, probabilistic methods can represent evidence and uncertainty. **Certainty factors**, as used in historical systems such as MYCIN, encode rule-based degrees of support under specific combination conventions. They should not be casually interpreted as probabilities.
 
-## Exam Focus
+**Fuzzy membership** describes graded fit to a concept. For example, a reading can be partly warm even if measured precisely. [Unit 5](/decision-support/unit-5) develops this distinction. An expert system should distinguish unknown evidence from a known negative result, expose contradictory evidence, and preserve the assumptions behind advice.
 
-| Topic | Weight | Key Points |
-|-------|--------|------------|
-| ES definition & architecture | High | 5 components — KB, inference engine, acquisition, UI, explanation |
-| ES vs conventional programs | High | Knowledge/inference separation, explanation facility |
-| ES development life cycle | High | Identification → Conceptualization → Formalization → Implementation → Testing |
-| MYCIN / XCON / DENDRAL examples | Medium | One line each: domain + contribution |
-| Benefits & limitations | Medium | Availability/speed/consistency vs acquisition cost & narrowness |
-| People involved | Low | Domain expert, knowledge engineer, end-user |
+## Development life cycle and error sources
 
----
+| Phase | Main work | Typical error and check |
+|---|---|---|
+| Identification | Select a bounded problem, users and success criteria, and obtain expertise | Inappropriate scope. Review cases outside the domain and define limits. |
+| Conceptualization | Elicit concepts, relationships, exceptions and decision strategies | Miscommunication or missed exceptions. Validate with multiple experts and contrasting cases. |
+| Formalization | Use rules, cases, frames or logic and choose inference and conflict policies | Ambiguous symbols or wrong reasoning direction. Review a glossary and manually trace rules. |
+| Implementation | Encode representative knowledge, build a prototype and integrate sources | Reversed conditions, duplicate rules or invalid facts. Use unit and integration cases. |
+| Testing | Verify execution and validate recommendations and explanations with experts | Biased test data or missing exception cases. Reserve independent and out-of-scope cases. |
+| Deployment and maintenance | Monitor use, retire stale rules, version knowledge and repeat tests | Drift or unauthorized updates. Require reviewed changes, audit and rollback. |
 
-## Resources
+A domain expert may supply incorrect or incomplete knowledge. A knowledge engineer can misread the explanation. A correct rule can be encoded incorrectly or connected to a wrong field. Combining individually reasonable rules may cause a conflict or cycle. **Verification** checks logical and implementation consistency, while **validation** checks how well the system performs for its real purpose.
 
-- 📄 [Unit 4 PDF](/decision-support/resources/pdfs#unit-4)
-- 🔗 [Related: Exam FAQ](/decision-support/faq/exam-questions)
-- 🔗 [Unit 3: Building DSS](/decision-support/unit-3) · [Unit 5: Fuzzy Expert Systems](/decision-support/unit-5)
+Rule coverage, reachability, contradiction checks, benchmark cases and review of explanations all provide different evidence. A confident answer based on bad evidence is a failure even if the rule engine performed as programmed.
 
----
+## Exam preparation
 
-## Practice Questions
+- **Short answer:** Define working memory, inference engine, expert system shell and heuristic. Explain why explanations make a rule base easier to debug.
+- **Long answer:** Draw expert system architecture, describe all participant roles, and map errors to the stages that introduce or detect them.
+- **Trace:** Remove connection_ok from the printer example. R1 still derives blocked_queue, and R2 cannot establish the recommendation. Explain the difference between unknown and false.
+- **Design:** Represent three equipment-maintenance rules, including an exception. Trace forward and backward reasoning and design tests for inconsistent or missing evidence.
+- **Conceptual:** Compare MYCIN, DENDRAL, CALEX and XCON by domain, sources of expertise and outputs.
 
-1. Define an expert system. How does it differ from a conventional program?
-2. Explain the five components of an expert system architecture.
-3. Describe the expert system development life cycle.
-4. Compare MYCIN, DENDRAL, CALEX and XCON (domain and contribution).
-5. What are the benefits and limitations of expert systems?
-6. Who are the three types of people involved in ES development and use?
+[CLIPS documentation](https://www.clipsrules.net/Documentation.html) · [Unit 5](/decision-support/unit-5).

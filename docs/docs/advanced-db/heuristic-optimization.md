@@ -6,16 +6,16 @@
 
 ## Overview
 
-Heuristic optimization applies a set of fixed rules to transform a query into a more efficient form **without** considering cost estimates. It's rule-based and always applied before cost-based optimization.
+Heuristic optimization applies equivalence rules and planning shortcuts to produce promising query plans. Equivalence rules preserve the answer under stated conditions. A planner may apply rewrites before or during cost-based exploration.
 
 ---
 
 ## Why Heuristics?
 
 - **Fast** - No statistics needed
-- **Always beneficial** - Rules proven to improve or maintain performance
+- **Often reduces intermediate work** - Safe rewrites preserve results, while performance still depends on access paths and data.
 - **Reduces search space** - Simplifies cost-based optimizer's job
-- **Platform independent** - Works on any DBMS
+- **Transferable ideas** - Specific rewrites and applicability vary across engines.
 
 ---
 
@@ -35,7 +35,7 @@ $$
 &&\text{if } \theta \text{ only uses R attributes} \\
 \sigma_{\theta}(R \bowtie S) &\to R \bowtie \sigma_{\theta}(S)
 &&\text{if } \theta \text{ only uses S attributes} \\
-\sigma_{\theta}(R \times S) &\to \sigma_{\theta_1}(R) \bowtie \sigma_{\theta_2}(S)
+\sigma_{\theta}(R \times S) &\to \sigma_{\theta_1}(R) \times \sigma_{\theta_2}(S)
 &&\text{if } \theta = \theta_1 \land \theta_2 \text{ split by relation}
 \end{aligned}
 $$
@@ -43,9 +43,9 @@ $$
 
 ### Rule 3: Push Projection Down (Projection Pushdown)
 $$
-\pi_{A}(R \bowtie S) \to \pi_{A}(\pi_{A \cup J}(R) \bowtie \pi_{A \cup J}(S))
+\pi_{A}(R \bowtie S) \to \pi_{A}(\pi_{(A \cup J)\cap \mathrm{attrs}(R)}(R) \bowtie \pi_{(A \cup J)\cap \mathrm{attrs}(S)}(S))
 $$
-where $J$ = join attributes needed for join
+Here $J$ contains the join attributes. The rule uses inner joins and set semantics as written. For SQL bags, retain duplicate multiplicity and all columns needed by higher operators.
 
 **Why:** Removes unused columns early, reduces tuple width.
 
@@ -53,7 +53,7 @@ where $J$ = join attributes needed for join
 $$
 \sigma_{\theta}(R \times S) \to R \bowtie_{\theta} S
 $$
-**Why:** Join is vastly more efficient than Cartesian product + filter.
+**Why:** Join operators can avoid generating all Cartesian pairs.
 
 ### Rule 5: Reorder Join Operations
 $$
@@ -62,7 +62,7 @@ $$
 $$
 **Heuristics for ordering:**
 1. Join on primary key/foreign key first
-2. Join smallest relations first
+2. Prefer small estimated intermediate results, taking fan-out and available access paths into account
 3. Apply most selective conditions first
 
 ### Rule 6: Eliminate Redundant Operations
@@ -74,13 +74,14 @@ $$
 
 ## Complete Heuristic Algorithm
 
-**Input:** Relational Algebra Expression  
+**Input:** Relational Algebra Expression
+
 **Output:** Optimized Expression
 
 1. **BREAK UP SELECTIONS** — Replace $\sigma_{\theta_1 \land \theta_2}(R)$ with $\sigma_{\theta_1}(\sigma_{\theta_2}(R))$
 2. **PUSH SELECTIONS DOWN** — For each $\sigma$, move it as close to leaf relations as possible:
    - Use commutativity/associativity of join
-   - Split multi-relation conditions
+   - Split conjunctions into individual predicates and place each where every required relation is available
 3. **PUSH PROJECTIONS DOWN** — For each $\pi$, move it down keeping only needed attributes:
    - Preserve join attributes
    - Preserve attributes used in upper selections
@@ -92,9 +93,7 @@ $$
 6. **ELIMINATE REDUNDANCY**
    - Remove duplicate operations
    - Merge adjacent projections/selections
-7. **INTRODUCE COMMUTATIVE JOINS**
-   - Reorder for pipelining
-   - Enable index usage
+After rewrites, compare physical implementations including available indexes and pipelining.
 
 ---
 
@@ -102,7 +101,7 @@ $$
 
 ### Original Query
 ```sql
-SELECT E.name, D.dname, P.pname
+SELECT DISTINCT E.name, D.dname, P.pname
 FROM Employee E, Department D, Project P
 WHERE E.dno = D.dnumber
   AND E.ssn = P.mgr_ssn
@@ -111,6 +110,9 @@ WHERE E.dno = D.dnumber
 ```
 
 ### Initial Relational Algebra
+
+This equivalent starting expression already uses explicit joins. In the canonical product-first form used by the lecture, put the product of E, D and P under one selection containing both join conditions and both local filters, followed by the final projection. [Unit 3 shows both tree forms](/advanced-db/unit-3#heuristic-optimization-and-worked-query-tree).
+
 $$
 \pi_{\text{name,dname,pname}}\Big(
 \sigma_{\text{dname='Research'} \land \text{salary>40000}}\Big(
@@ -121,16 +123,16 @@ $$
 
 ### Step 1: Decompose Selections
 $$
-\pi(\dots)\Big(
+\pi_{\text{name,dname,pname}}\Big(
 \sigma_{\text{dname='Research'}}\Big(
-\sigma_{\text{salary>40000}}\big(E \bowtie D \bowtie P\big)
+\sigma_{\text{salary>40000}}\big((E \bowtie_{\text{dno=dnumber}} D) \bowtie_{\text{ssn=mgr\_ssn}} P\big)
 \Big)
 \Big)
 $$
 
 ### Step 2: Push Selections
 $$
-\pi(\dots)\Big(
+\pi_{\text{name,dname,pname}}\Big(
 \sigma_{\text{dname='Research'}}(D) \bowtie_{\text{dno=dnumber}}
 \sigma_{\text{salary>40000}}(E) \bowtie_{\text{ssn=mgr\_ssn}} P
 \Big)
@@ -149,7 +151,7 @@ $$
 \end{aligned}
 $$
 
-### Step 4: Reorder Joins (Department filtered to 1 tuple first)
+### Step 4: Choose a join order using estimated cardinalities
 $$
 \begin{aligned}
 \pi_{\text{name,dname,pname}}\Big(
@@ -162,7 +164,9 @@ $$
 \end{aligned}
 $$
 
-### Final Optimized Plan
+### Final Plan Under Example Assumptions
+
+Suppose Research matches one department, 1,000 employees exceed the threshold, and about 100 of those belong to Research. An index is an available candidate only if it exists and its lookup cost is favorable.
 1. $\sigma_{\text{dname='Research'}}(D)$ → 1 tuple (use index on dname)
 2. $\sigma_{\text{salary>40000}}(E)$ → ~1000 tuples (index on salary)
 3. Join (1) $\bowtie$ (2) on dno=dnumber → ~100 tuples
@@ -181,7 +185,7 @@ $$
 | **No cost comparison** | Can't choose between two good plans |
 | **Fixed rules** | Can't adapt to specific workloads |
 
-**That's why** heuristic optimization is followed by **cost-based optimization**.
+Cost-based comparison is useful when several equivalent plans remain.
 
 ---
 
@@ -192,31 +196,19 @@ $$
 | **Input** | Query structure | Query + statistics |
 | **Rules** | Fixed equivalence rules | Cost model + search |
 | **Speed** | Very fast | Slower |
-| **Optimality** | Good, not guaranteed | Optimal (within search space) |
+| **Plan quality** | Depends on which heuristics apply | Chooses according to estimated costs among explored alternatives |
 | **Statistics needed** | None | Cardinality, histograms, indexes |
-| **Typical use** | First pass | Second pass |
+| **Typical use** | Rewrite and prune | Compare physical alternatives |
 
 ---
 
-## Implementation in DBMS
+## Apply the lecture handout example
 
-### PostgreSQL
-- **No explicit heuristic phase** - Integrated into planner
-- Uses `enable_nestloop`, `enable_hashjoin`, etc. to guide
+The [heuristic handout](/resources/advanced-db/Heuristic%20Query%20Optimization.pdf) asks for employees born after 1957 who work on Aquarius. Filter Employee on birth date and Project on name, then join Project.ProjectNo to WorksOn.ProjectNo and WorksOn.EmployeeID to Employee.EmployeeID. Retain the employee surname and both assignment keys until their last use. ProjectNo being unique does not prove that the name Aquarius is unique.
 
-### Oracle
-- **RBO (Rule-Based Optimizer)** - Legacy, removed in 10g+
-- **CBO (Cost-Based Optimizer)** - Current, uses heuristics internally
+To estimate one selected project, assume unique project names or check the statistics.
 
-### SQL Server
-- **Trivial Plan** - Simple queries get heuristic plan
-- **Full Optimization** - Cost-based for complex queries
-
-### MySQL
-- **Heuristic-like** - Join order by table size, index hints
-- **Cost model** - Improved in 8.0
-
----
+In PostgreSQL, compare estimates and actual rows using EXPLAIN (ANALYZE, BUFFERS) on a representative SELECT. Analyze whether a sequential or index scan is actually selected and inspect both join order and intermediate row counts. Query plans and rewrite options vary across PostgreSQL, Oracle, SQL Server and MySQL.
 
 ## Exam Questions
 
@@ -237,10 +229,10 @@ Draw the query tree before and after heuristic optimization.
 ## Key Takeaways
 
 1. **6 Rules** - Decompose, Push $\sigma$, Push $\pi$, Combine $\times$+$\sigma$, Reorder $\bowtie$, Eliminate redundancy
-2. **Order matters** - Apply in sequence for best results
-3. **Always reduces intermediate sizes** - Core principle
-4. **Precursor to CBO** - Heuristics first, then cost-based
-5. **Memorize steps** - Frequently asked in exams
+2. **Apply each rewrite with its validity conditions** - Preserve both join keys and result multiplicity.
+3. **Estimate size and cost** - Selectivity, row width and access paths affect the result.
+4. **Compare physical alternatives** - Equivalent logical plans can have very different costs.
+5. **Show intermediate trees** - Label the relations, join predicates and columns retained at each step.
 
 ---
 
