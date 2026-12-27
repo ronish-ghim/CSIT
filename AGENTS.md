@@ -23,7 +23,7 @@ Personal study-notes repository for B.Sc. CSIT 8th semester (Tribhuvan Universit
 
 ## Known config drift (do not silently "fix" without checking)
 
-- `config.ts` nav/sidebar link decision-support pages to `/decision-support/unit-N`, but the actual pages live at `/decision-support/units/unit-N` (index.md uses the correct path). `ignoreDeadLinks` hides this.
+- Decision Support System pages were flattened from `decision-support/units/unit-N` to `decision-support/unit-N` so `config.ts` nav/sidebar (`/decision-support/unit-N`) and `index.md` agree. Any new page under `decision-support/` should use the flat layout. `ignoreDeadLinks` is still set, so verify links by eye or against the build.
 - `package.json` declares pnpm config but the repo uses npm.
 - `docs/package-lock.json` is the lockfile CI caches against; keep it in sync when adding deps.
 

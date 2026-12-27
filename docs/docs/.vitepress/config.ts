@@ -73,7 +73,9 @@ export default withMermaid(defineConfig({
             { text: 'Unit 3: Building DSS', link: '/decision-support/unit-3' },
             { text: 'Unit 4: Expert Systems', link: '/decision-support/unit-4' },
             { text: 'Unit 5: Fuzzy Expert Systems', link: '/decision-support/unit-5' },
-            { text: 'Exam FAQ', link: '/decision-support/faq/exam-questions' }
+            { text: 'Exam FAQ', link: '/decision-support/faq/exam-questions' },
+            { text: 'Syllabus', link: '/decision-support/syllabus' },
+            { text: 'PDF Resources', link: '/decision-support/resources/pdfs' }
           ]
         }
       ]
