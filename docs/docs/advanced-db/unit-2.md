@@ -342,3 +342,74 @@ In an object database, an Enrollment follows references to its Student and Cours
 - **Conceptual:** Compare a REF, a foreign key and an embedded value for a department associated with many employees.
 
 Further reading: Elmasri and Navathe, *Fundamentals of Database Systems*, object and object-relational chapter. [Database System Concepts companion material, chapters 8 and 29](https://www.db-book.com/slides-dir/). [Lab exercises](/advanced-db/lab). For the SQL examples, see [PostgreSQL value expressions](https://www.postgresql.org/docs/current/sql-expressions.html) and [Oracle collection data types](https://docs.oracle.com/en/database/oracle/oracle-database/21/adobj/collection-data-types.html).
+
+## Past-year and model-set questions
+
+Questions are grouped by topic. The labels identify their original paper and question number. Repeated prompts share one answer, and parts spanning different units appear under their respective topics.
+
+### Object identity, type constructors and OODBMS benefits
+
+**Model Set Q5 · 2081 Q1 · 2079 Q2 (object database part)**
+
+**Question.** Explain object database concepts, type constructors, object identity and benefits.
+
+An OODBMS stores objects with **identity**, **state** and **behavior**. An **OID** identifies an object independently of its current values and physical location. Two people with the same name and address can have different OIDs, and updating one address does not change the corresponding person's identity.
+
+$$
+(i,\ c,\ v)
+$$
+
+Here $i$ is the identifier, $c$ is the type constructor and $v$ is the state. Constructors determine value structure. Atomic values form leaves. Tuples group named fields, sets contain unique unordered members, bags allow duplicates, lists and arrays are ordered, and dictionaries map keys to values. A Person can contain an address tuple and reference a shared Department object.
+
+**Encapsulation** exposes operations such as withdraw while hiding internal representation. **Inheritance** shares definitions between types. **Polymorphism** lets an operation dispatch to a subtype implementation. **Persistence** lets objects survive application termination. The model handles complex structures, preserves sharing and reduces conversion between application objects and storage. Tooling and portability vary by implementation.
+
+### ODMG, ODL and schema diagrams
+
+**2081 Q6 · 2080 Q6 · 2079 Q6 (ODMG part) · 2082 Q10**
+
+**Question.** Explain the ODMG model and the role and graphical representation of ODL.
+
+The **Object Data Management Group** specification defines an object model, ODL, OQL and language bindings. Objects have identity, while literals are values. A type can declare attributes, relationships and operations. An **extent** is a named collection of instances of a type when declared. A key specifies unique properties within an extent and coexists with object identity.
+
+**Object Definition Language (ODL)** declares the schema. In a diagram, named type nodes identify classes or interfaces, labeled attributes and operations describe their properties and behavior, and relationship connections identify roles and multiplicity. A collection-valued role such as Department.staff has a many end. Inverse roles describe both directions of the same association. An inheritance connection identifies subtype and supertype. For example, connect Department.staff to Employee.department as inverse roles and show Manager inheriting Employee.
+
+### OQL
+
+**Model Set Q6 · 2079 Q6 (OQL part)**
+
+**Question.** Explain Object Query Language with an example.
+
+**OQL** is ODMG's declarative query language. It supports SQL-like clauses as well as object references, path expressions and collections. Suppose Employees is an extent and each Employee has a department reference.
+
+```sql
+SELECT DISTINCT e.name
+FROM Employees e
+WHERE e.department.name = "Computing"
+```
+
+The path follows the department reference and reads its name. The result contains distinct names of Computing employees. Selecting e instead returns the matching objects.
+
+### Persistence by naming and reachability
+
+**2082 Q12**
+
+**Question.** How can an object be made persistent through naming and reachability?
+
+- **Naming.** Use the database's binding operation to assign an object a unique persistent name. It becomes a durable entry point an application can retrieve after restart. Naming every object individually is impractical.
+- **Reachability.** Follow references from persistent roots and persist reachable objects. If UniversityCatalog names a Catalog that points to a Course that points to a Professor, all three can persist. The Course and Professor need no separate names.
+
+An unrelated transient object stays in application memory until it is explicitly persisted or becomes reachable from a persistent root, depending on the system's rules.
+
+### Object-oriented and object-relational models
+
+**2080 Q2 · 2079 Q2 (object-relational part)**
+
+**Question.** Compare the models and explain object features added to SQL.
+
+| Aspect | Object-oriented DBMS | Object-relational DBMS |
+|---|---|---|
+| Storage model | Persistent objects and extents | SQL tables and rows with extended types |
+| Links | OIDs and navigable references | Keys and joins, plus typed references where supported |
+| Behavior | Methods and inheritance as core object features | Types, routines and object features extend the relational model |
+
+The **object-relational model** retains relational tables and SQL while extending the kinds of values and operations available. SQL object features include structured user-defined types, collections such as arrays, typed tables and REF values, and type inheritance and methods where implemented. For example, Address can group Street and City inside one Customer column while Customer remains queryable in SQL.

@@ -115,3 +115,84 @@ For example, a planner may submit scenarios, an analyst may edit assumptions in 
 - **Applied:** Redesign a route-planning screen with ROMC and assess it using three observable measures.
 
 [Daniel J. Power on ROMC](https://dssresources.com/faq/article.php?id=183) · [Davis on perceived usefulness and ease of use](https://doi.org/10.2307/249008) · [Unit 3](/decision-support/unit-3).
+
+## Past-year and model-set questions
+
+These paraphrased questions are grouped by topic. Labels identify the original question numbers.
+
+Sources: [TU 2079 model paper](https://cdcsit.edu.np/wp-content/uploads/2022/07/B.Sc_.-CSIT-8th-Sem-Model-Questions.pdf#page=8) and [2080 paper transcribed by Hamro CSIT](https://hamrocsit.com/semester/eight/decision-support-system-and-expert-system/question-bank/) and [2082 paper transcribed by CSIT Notes](https://csitnotes.com/eighth-semester/decision-support-system-and-expert-system/past-questions/2082).
+
+### Decision-oriented diagnosis and project participants
+
+**2079 Model Q2, Q6**
+
+**Question.** How does decision-oriented diagnosis guide development, and who participates in a DSS project?
+
+**Decision-oriented diagnosis** studies the decision and its current process before choosing technology. Establish who decides, what triggers the decision, what alternatives and constraints apply, which information is used, where decisions fail, and what outcome would count as an improvement.
+
+1. Interview the decision owner and observe real cases.
+2. Map inputs, activities and handoffs. Separate symptoms such as repeated stockouts from causes such as late stock data.
+3. Collect sample cases, identify gaps and turn them into requirements and acceptance criteria.
+4. Confirm the proposed scope with stakeholders and use a prototype to test whether the diagnosis was correct.
+
+For a purchasing DSS, a store manager owns order decisions, a sponsor funds the project, buyers supply workflows and test cases, analysts translate needs into requirements, data stewards check source quality, developers implement the system, and operations staff maintain it. A pilot could compare current and proposed decision times and stockout rates under comparable demand.
+
+### DSS interface design and ROMC
+
+**2080 Q6, Q12(a)**
+
+**Question.** Which factors shape the DSS user interface? Explain the ROMC design approach.
+
+Start with users, decision tasks and working conditions. Consider domain knowledge, accessibility, frequency of use and interruption. Choose clear labels, suitable visual encodings, consistent navigation, visible assumptions, meaningful error feedback and a way to undo or reset scenario inputs. Test representative users on realistic tasks and observe completion, mistakes and interpretation.
+
+| ROMC element | Meaning | Inventory DSS example |
+|---|---|---|
+| Representations | Ways to display the decision context | Demand chart and stock table |
+| Operations | Actions users apply to information and models | Compare scenarios or change lead time |
+| Memory aids | Ways to retain context and previous work | Save a scenario with its assumptions |
+| Control mechanisms | Ways to direct interaction | Choose a warehouse, undo changes or return to baseline |
+
+### Enterprise-wide DSS networking
+
+**2080 Q2**
+
+**Question.** Explain networking issues that arise when a DSS spans an enterprise.
+
+Multiple sites share data and services across a network. **Bandwidth and latency** affect how quickly data and results travel. A large report can saturate a branch connection, so aggregate at the server and send the smaller result. **Capacity and availability** affect peak-time access, so plan for concurrent workloads, redundant links or failover where warranted.
+
+**Interoperability** requires compatible interfaces and shared definitions across sites. Where local caches or replicas improve response times, define their refresh rules and show data age. **Security and administration** require authenticated access, role-based authorization, encryption in transit where appropriate, and monitoring of connections, failures and service performance. For example, a branch manager should see their authorized region and be told if its sales data is a day old.
+
+### Cost-effectiveness analysis
+
+**2079 Model Q12(a)**
+
+**Question.** Explain cost-effectiveness analysis and illustrate it with a DSS example.
+
+**Cost-effectiveness analysis** compares alternatives using a common nonmonetary outcome. Compare costs and outcomes over the same period with the same measurement rules. Suppose a dashboard costs Rs. 40,000 per year and saves 200 analyst-hours. A scenario tool costs Rs. 60,000 and saves 350 hours.
+
+$$
+\frac{40{,}000}{200}=200,\qquad
+\frac{60{,}000}{350}\approx171.43
+$$
+
+The scenario tool has the lower average cost per hour saved. Moving from the dashboard to the scenario tool costs an additional Rs. 20,000 for 150 additional hours saved, or about Rs. 133.33 per extra hour. The choice depends on the budget and whether the added hours justify the additional cost.
+
+### DSS architecture and a usable dialog
+
+**2082 Q2**
+
+**Question.** Explain how DSS subsystems work together and give guidelines for the user dialog.
+
+**Data management** supplies governed records and metadata. **Model management** stores and runs analytical models. **Knowledge management**, when present, supplies rules or advice. **Dialog management** handles the exchange between users and the other components. In a budgeting DSS, a user selects a period and changes a sales assumption. The system retrieves the baseline, runs a forecast and displays the financial result beside the original scenario.
+
+Use familiar labels, indicate units and required fields, give timely feedback, and keep navigation consistent. Validate inputs before running expensive analyses, preserve previous input on errors, and explain how to correct them. Provide examples, defaults or undo where helpful. Test whether users can compare and interpret scenarios using the interface guidelines above.
+
+### Improving DSS security
+
+**2082 Q7**
+
+**Question.** Describe a process for improving a DSS's security.
+
+Inventory sources, models, outputs, users and external connections. Assess who should see or change each asset and what would happen if it were exposed, altered or unavailable. Prioritize risks and apply controls such as role-based permissions, protected transport, approved model versions, audited changes and tested backups. Verify access with representative roles, monitor decisions and system events, and periodically review access and restore readiness.
+
+For a branch dashboard, enforce regional restrictions at the data or service layer so exports follow the same rules as the on-screen report. Test with accounts from two regions and inspect the corresponding audit records.

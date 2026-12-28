@@ -130,3 +130,51 @@ Rule coverage, reachability, contradiction checks, benchmark cases and review of
 - **Conceptual:** Compare MYCIN, DENDRAL, CALEX and XCON by domain, sources of expertise and outputs.
 
 [CLIPS documentation](https://www.clipsrules.net/Documentation.html) · [Unit 5](/decision-support/unit-5).
+
+## Past-year and model-set questions
+
+These paraphrased questions are grouped by topic. Labels identify the original question numbers.
+
+Sources: [TU 2079 model paper](https://cdcsit.edu.np/wp-content/uploads/2022/07/B.Sc_.-CSIT-8th-Sem-Model-Questions.pdf#page=8) and [2080 paper transcribed by Hamro CSIT](https://hamrocsit.com/semester/eight/decision-support-system-and-expert-system/question-bank/) and [2082 paper transcribed by CSIT Notes](https://csitnotes.com/eighth-semester/decision-support-system-and-expert-system/past-questions/2082).
+
+### Expert system architecture and people
+
+**2079 Model Q8 · 2080 Q11**
+
+**Question.** Explain the structure of an expert system and the roles of the people who interact with it.
+
+An **expert system** uses explicit domain knowledge to make inferences and offer advice in a defined field. The **knowledge base** stores general rules and facts. **Working memory** holds facts about the current case. The **inference engine** matches facts to rules, selects applicable rules and derives conclusions. The **user interface** collects inputs and presents advice. An **explanation facility** shows which evidence and rules support the conclusion, and knowledge acquisition tools help maintain rules.
+
+A **domain expert** supplies and validates expertise. A **knowledge engineer** elicits and encodes it. Developers integrate and maintain the software, and **end users** enter case evidence and interpret recommendations. A project sponsor or manager defines scope and resources where the project requires one.
+
+For printer diagnosis, working memory records that the printer has power and the network test fails. A rule infers a connectivity problem if those facts hold. The explanation identifies both observations so a technician can verify the advice.
+
+### Expert system development life cycle and errors
+
+**2079 Model Q11 · 2080 Q8 · 2082 Q11**
+
+**Question.** Describe the development life cycle and major sources of error.
+
+1. **Scope and feasibility.** Define the domain, expert availability, case types and criteria for success.
+2. **Knowledge acquisition.** Gather rules, exceptions and representative cases through interviews, records and observation.
+3. **Representation and prototyping.** Encode rules or another suitable representation and run a small set of cases through it.
+4. **Verification and validation.** Verify that the implementation follows the specification and validate recommendations against held-out cases or expert judgments.
+5. **Deployment and maintenance.** Train users, log outcomes and review rules when equipment or policy changes.
+
+Errors can come from incomplete or conflicting expert knowledge, inaccurate case inputs, mistranslated thresholds, missing exceptions, rule priority or cycles, weak test coverage and outdated knowledge. For example, encoding a service rule as “temperature above 80” when it should be “80 or above” misses an exact boundary case. Tests at 79, 80 and 81 expose the distinction.
+
+### Expert system features, advantages and limitations
+
+**2082 Q4, Q9**
+
+**Question.** What features characterize an expert system, and what are its benefits and limitations?
+
+Expert systems use knowledge from a defined domain, reason from facts about a case and commonly explain their conclusions. Some model uncertainty through certainty factors, probabilities or fuzzy logic. An explicit knowledge base can be inspected and updated independently of much of the inference machinery.
+
+| Benefit | Limitation |
+|---|---|
+| Consistent application of encoded expertise | Incomplete or obsolete rules produce consistently weak advice. |
+| Availability for routine cases | Unfamiliar cases can fall outside its competence. |
+| Explanations can support training and review | Acquiring and maintaining reliable knowledge costs time. |
+
+For example, a maintenance system can identify common fault patterns consistently. When conflicting sensor readings match no validated case, returning uncertainty and referring the case to a technician is preferable to forcing a diagnosis.

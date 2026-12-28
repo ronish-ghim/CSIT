@@ -318,3 +318,85 @@ An unindexed heap equality search on a unique key requires up to 100 page reads.
 - **Storage problem:** Compare hash and B+ tree indexes for membership lookup and monthly date ranges. Explain the role of overflow and linked leaves.
 
 Further reading: Elmasri and Navathe, *Fundamentals of Database Systems*, chapters on conceptual design and indexing. [Database System Concepts companion material, chapters 5–7 and 13–14](https://www.db-book.com/slides-dir/). Continue to [Unit 2](/advanced-db/unit-2) or [lab practice](/advanced-db/lab).
+
+## Past-year and model-set questions
+
+Questions are grouped by topic. The labels identify their original paper and question number. Repeated prompts share one answer, and parts spanning different units appear under their respective topics.
+
+### EER, specialization and generalization
+
+**Model Set Q1, Q4 · 2080 Q1, Q5 · 2079 Q5**
+
+**Question.** What does EER add to ER modeling? Compare specialization and generalization, and explain aggregation.
+
+The **enhanced entity–relationship model** extends entities, attributes and relationships with subtype hierarchies, inheritance, subtype membership constraints, categories and aggregation. A **category** is a subset of a union of entity types. For example, an Owner may be a Person or a Company.
+
+| Process | Direction | Example |
+|---|---|---|
+| Specialization | Top-down, from a general type to particular subtypes | Divide Employee into Engineer and Technician. |
+| Generalization | Bottom-up, from multiple types to a common supertype | Combine shared properties of Car and Truck in Vehicle. |
+
+**Aggregation** represents a relationship and its participants as a higher-level unit that can participate in another relationship. Suppose Employee works on Project and a Manager monitors a specific assignment. Aggregate Employee–WorksOn–Project and relate Manager to that combination. In relations, an Assignment table with key (EmployeeID, ProjectID) can be referenced by Monitoring.
+
+### Supertype, subtype and membership constraints
+
+**2082 Q7–Q9 · 2081 Q4**
+
+**Question.** Explain supertypes and subtypes and distinguish the constraints on specialization and generalization.
+
+A **supertype** defines shared attributes and relationships. A **subtype** is a subset whose members inherit those properties and retain the same identity. Engineer inherits EmployeeID and Name from Employee and may add EngineeringGrade.
+
+| Dimension | Options | Meaning |
+|---|---|---|
+| Disjointness | Disjoint or overlapping | An entity belongs to at most one subtype if disjoint and may belong to several if overlapping. |
+| Completeness | Total or partial | Every supertype entity belongs to at least one subtype if total. Partial allows entities in none. |
+
+These dimensions are independent. An item may be required to be either a Book or a Journal, giving total and disjoint membership. A library member may be a student, staff member, both or neither, giving partial and overlapping membership. Common EER notation uses **d** and **o** for disjointness and overlap, and double and single lines for total and partial completeness.
+
+### Library EER design and relational mapping
+
+**2082 Q11 · 2079 Q1**
+
+**Question.** Design a library EER model with both types of disjointness constraint and mandatory participation. Map it to relations.
+
+Generalize Book and Journal into LibraryItem, sharing ItemID and Title. Every item is exactly one of Book or Journal. Specialize Member into StudentMember and StaffMember, permitting both or neither. Each Loan must reference exactly one Member and one LibraryItem. Each member or item can occur in many loans.
+
+```mermaid
+flowchart TD
+    I["LibraryItem"] --> D["Total and disjoint"]
+    D --> B["Book"]
+    D --> J["Journal"]
+    M["Member"] --> O["Partial and overlapping"]
+    O --> S["StudentMember"]
+    O --> T["StaffMember"]
+    I -->|one item per loan| L["Loan"]
+    M -->|one member per loan| L
+```
+
+| Relation | Primary key | Attributes and references |
+|---|---|---|
+| LibraryItem | ItemID | Title |
+| Book | ItemID | ItemID → LibraryItem, ISBN |
+| Journal | ItemID | ItemID → LibraryItem, ISSN |
+| Member | MemberID | Name |
+| StudentMember | MemberID | MemberID → Member, StudentNumber |
+| StaffMember | MemberID | MemberID → Member, StaffNumber |
+| Loan | LoanID | MemberID → Member, ItemID → LibraryItem, IssuedOn, DueOn |
+
+Each subtype uses its supertype key as both primary and foreign key. The one-to-many loan relationships put foreign keys on Loan, the many side. Both must be non-null to enforce mandatory Loan participation. The Book and Journal foreign keys enforce parent existence. Add a transaction-level constraint or encode the rule in the schema so that each item occurs in exactly one subtype.
+
+### Primary file organization and hashing
+
+**2081 Q5 · 2080 Q4**
+
+**Question.** Define primary file organization and explain why hashing helps.
+
+**Primary file organization** determines how records themselves occupy pages. A heap places rows without key order, a sorted file orders by a key, and a hashed file maps keys to buckets. A **hash function** computes a bucket from a key. With $h(k)=k\bmod 10$, both 27 and 37 go to bucket 7. To find key 27, read that bucket and compare actual keys to handle the collision. Overflow pages or bucket splitting can handle growth. Hashing reduces page reads for equality searches when keys are well distributed. Range queries benefit little because adjacent keys may occupy different buckets.
+
+### Indexing and multilevel indexes
+
+**Model Set Q12(a) · 2079 Q4**
+
+**Question.** What is an index, and how does a multilevel index work?
+
+An **index** stores search-key entries that locate matching rows or pages. An ordered OrderDate index can seek to the beginning of a date range and scan the matching keys. Indexes require space and maintenance during writes. A **multilevel index** places an index over pages of the level below it. With 1,000 leaf pages and an ideal fan-out of 100, about ten parent pages and one root suffice. Search follows a root-to-parent-to-leaf path before any separate data-page fetch. A B+ tree maintains balanced levels and links leaves for range scans.

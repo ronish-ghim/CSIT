@@ -155,3 +155,74 @@ A good decision uses a sound process with evidence available at the time. A favo
 - **Design:** Apply Simon’s phases to deciding whether to add a delivery zone. Identify constraints, feedback indicators, and possible resistance.
 
 [Unit 2](/decision-support/unit-2) · [Exam review](/decision-support/faq/exam-questions).
+
+## Past-year and model-set questions
+
+These paraphrased questions are grouped by topic. Labels identify the original question numbers.
+
+Sources: [TU 2079 model paper](https://cdcsit.edu.np/wp-content/uploads/2022/07/B.Sc_.-CSIT-8th-Sem-Model-Questions.pdf#page=8) and [2080 paper transcribed by Hamro CSIT](https://hamrocsit.com/semester/eight/decision-support-system-and-expert-system/question-bank/) and [2082 paper transcribed by CSIT Notes](https://csitnotes.com/eighth-semester/decision-support-system-and-expert-system/past-questions/2082).
+
+### DSS framework, purpose and decision structure
+
+**2079 Model Q1 · 2080 Q4–Q5**
+
+**Question.** Explain the DSS framework, its main characteristics and how it supports decisions of varying structure.
+
+A **decision support system (DSS)** is an interactive information system that helps a person or group make a decision using relevant data, models, documents, knowledge or collaboration tools. A DSS is particularly useful when some steps can be analyzed systematically but the decision also requires judgment.
+
+| Decision structure | Meaning | Example |
+|---|---|---|
+| Structured | A known procedure specifies how to decide. | Reorder stock when the inventory position falls below a defined threshold. |
+| Semistructured | Some steps are rule-based and others require judgment. | Use a demand forecast to estimate reorder size, then adjust for a local event. |
+| Unstructured | There is no established procedure for making the whole decision. | Decide whether to enter a new market. |
+
+In the **Gorry–Scott Morton framework**, decision structure is one dimension and management activity is the other. Operational control deals with day-to-day execution, management control with monitoring and resource use, and strategic planning with long-term direction. Each level can involve decisions of varying structure. For example, scheduling extra shifts during an event can be a semistructured operational decision.
+
+A DSS typically combines a **data subsystem**, a **model subsystem**, a **user interface** and, where applicable, a **knowledge subsystem**. The interface gives users access to evidence and assumptions, lets them run what-if analyses and supports comparison of alternatives. For a staffing decision, a manager spots a shortage during **intelligence**, builds schedules during **design**, selects an alternative during **choice** and monitors waiting times after **implementation**.
+
+### DSS versus transaction processing
+
+**2079 Model Q4 · 2082 Q6**
+
+**Question.** Distinguish a DSS from a transaction processing system (TPS).
+
+| Dimension | TPS | DSS |
+|---|---|---|
+| Purpose | Record and process routine transactions reliably | Analyze alternatives and support judgment |
+| Workload | Frequent inserts and updates with standardized operations | Queries, aggregations and scenario runs |
+| Data | Detailed, current records such as individual sales | Historical, integrated or summarized data plus external inputs where useful |
+| Example | Record a sale and decrement stock | Use sales history to compare order quantities under different demand assumptions |
+
+A TPS can supply the source data for a DSS. A manager can use those records to test an ordering policy, then use the TPS to record approved purchases.
+
+### Strategic impact grid and executive DSS
+
+**2079 Model Q5, Q12(b)**
+
+**Question.** Explain the strategic impact grid and describe executive DSS.
+
+The **strategic impact grid** classifies information systems by how strongly the organization depends on them today and how much it expects them to contribute in the future.
+
+| Mode | Present impact | Future impact | Example |
+|---|---|---|---|
+| Support | Low | Low | An optional internal meeting-room report |
+| Factory | High | Low | Established order processing that must stay available |
+| Turnaround | Low | High | An early planning system expected to enable a new distribution model |
+| Strategic | High | High | A retail platform central to current orders and future growth |
+
+An **executive DSS** gives senior managers quick access to indicators, trends, exceptions and external information to support strategic decisions. For example, an executive sees that delivery performance fell from 95% to 88%, drills down by region and uses the results to decide where to investigate.
+
+### Good decisions and the decision-making process
+
+**2082 Q1**
+
+**Question.** What makes a decision good, and how do the decision-making stages help produce one?
+
+A good decision has a clear objective, considers feasible alternatives, draws on relevant evidence and makes uncertainty and trade-offs explicit. It is timely, implementable and reviewable. Decision quality depends on the evidence and reasoning available at the time. Outcomes also depend on events the decision maker cannot control.
+
+For example, a store manager aims to cut stockouts without exceeding shelf capacity.
+
+1. **Intelligence.** Check sales and replenishment records to locate stockouts and identify demand peaks.
+2. **Design.** Compare larger orders with more frequent deliveries. Estimate shortage risk, space use and cost.
+3. **Choice.** Select the feasible option that best meets the objective and record the assumptions behind it.
+4. **Implementation and review.** Pilot the policy, monitor fill rate and storage usage, and revisit it if conditions change.

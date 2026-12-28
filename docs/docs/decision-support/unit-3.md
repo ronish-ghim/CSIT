@@ -150,3 +150,82 @@ Protect privacy by collecting only relevant data, limiting access and retention,
 - **Applied:** Explain how a document repository and a sales warehouse can cooperate in a purchasing DSS while preserving document authority and common data definitions.
 
 [Unit 2](/decision-support/unit-2) · [Unit 4](/decision-support/unit-4).
+
+## Past-year and model-set questions
+
+These paraphrased questions are grouped by topic. Labels identify the original question numbers.
+
+Sources: [TU 2079 model paper](https://cdcsit.edu.np/wp-content/uploads/2022/07/B.Sc_.-CSIT-8th-Sem-Model-Questions.pdf#page=8) and [2080 paper transcribed by Hamro CSIT](https://hamrocsit.com/semester/eight/decision-support-system-and-expert-system/question-bank/) and [2082 paper transcribed by CSIT Notes](https://csitnotes.com/eighth-semester/decision-support-system-and-expert-system/past-questions/2082).
+
+### Data-, model-, knowledge- and document-driven DSS
+
+**2080 Q1 · 2079 Model Q7 · 2082 Q3 (DSS types part)**
+
+**Question.** Compare the four DSS types, and distinguish decision-support data from operating data.
+
+| DSS type | Main resource | Example |
+|---|---|---|
+| Data-driven | Integrated data, querying and summaries | Compare monthly regional sales using a warehouse and drill-down. |
+| Model-driven | Mathematical or analytical models | Simulate demand or choose staffing subject to a labor budget. |
+| Knowledge-driven | Rules, cases or other domain knowledge | Recommend likely causes of a machine fault. |
+| Document-driven | Searchable documents and their metadata | Retrieve applicable supplier contracts and policy clauses. |
+
+A supply planner can look up historical demand in a data-driven tool and vary lead time in a model-driven tool. The first retrieves and summarizes evidence. The second computes outcomes under chosen assumptions. One DSS can combine both capabilities.
+
+**Operating data** supports daily transactions and changes frequently at a detailed level. **DSS data** often integrates several sources, retains history and includes summaries suited to analysis. An individual sales receipt is operating data. Monthly revenue by product and region, assembled from receipts, is DSS data.
+
+### GDSS and group decision situations
+
+**2079 Model Q3 · 2080 Q12(b)**
+
+**Question.** Why is a group decision support system useful, and how does it support teams in different time and place arrangements?
+
+A **GDSS** combines collaboration tools with a structured group decision process. Parallel idea entry generates alternatives, facilitated discussion clarifies them, and ranking or voting makes preferences visible. Where suitable, anonymous input can reduce status pressure. The system also records decisions and unresolved disagreements.
+
+| Situation | Example support |
+|---|---|
+| Same time, same place | Meeting-room brainstorming and live voting |
+| Same time, different places | Video meeting with a shared decision board |
+| Different times, same place | Staff on different shifts add evidence to a shared workstation or workspace |
+| Different times, different places | Distributed reviewers post comments and rank proposals before a deadline |
+
+For supplier selection, team members submit candidates, agree on criteria, score each bid independently and discuss large score differences before voting. A facilitator should state the voting rule and document minority concerns.
+
+### Web-based DSS architecture
+
+**2080 Q3 · 2082 Q8**
+
+**Question.** Explain the components and request flow of a web-based DSS.
+
+A **web-based DSS** delivers analysis through a browser. A typical architecture divides presentation, decision logic and data management into tiers.
+
+```mermaid
+flowchart TD
+    U["Browser interface"] -->|scenario request| A["Application service"]
+    A --> M["Model or rule engine"]
+    A --> D["Analytical data store"]
+```
+
+The browser captures inputs and displays outputs. The application service authenticates the user, validates the request, retrieves authorized data and invokes a model or rule engine. The data tier supplies integrated data, and the service returns the result with its assumptions. For example, a planner enters peak demand and a staffing budget, then compares the coverage and cost of feasible schedules. Access controls matter when the DSS serves multiple branches or partner organizations.
+
+To build the system, identify the decision and its users, specify input sources and model assumptions, then prototype the browser workflow. Implement the application service, connect the model and data tiers, and test correct results, authorized access and response times before piloting.
+
+### Data mining tools and case-based reasoning
+
+**2080 Q7**
+
+**Question.** Give examples of data mining tools and techniques, and explain case-based reasoning.
+
+Tools include **Weka**, **Orange** and Python libraries such as **scikit-learn**. Classification predicts categories, regression estimates numeric outcomes, clustering groups similar records, association mining finds co-occurrences and anomaly detection flags unusual patterns.
+
+**Case-based reasoning (CBR)** solves a new problem using similar past cases. **Retrieve** the closest cases using relevant features, **reuse** a prior solution with suitable adaptation, **revise** it after testing, and **retain** the validated outcome for later use. For example, a support system retrieves a prior ticket with the same printer symptoms. The technician adapts the documented fix to the current model, verifies a test print and stores the confirmed resolution. A close match is a starting point, so the result still needs validation.
+
+### Evaluating a DSS project
+
+**2082 Q3 (evaluation part)**
+
+**Question.** How can you evaluate whether a DSS project succeeded?
+
+Define outcome measures before deployment, record a baseline and compare it with a representative pilot. Check technical correctness, response time, usability, adoption, operating cost and decision outcomes. Use representative historical cases to check model accuracy, observe users completing real tasks, and review actual outcomes against comparable conditions.
+
+For example, median planning time falls from 30 to 18 minutes in a pilot. That is a 40% reduction. Also check service levels and planning errors so faster work does not conceal worse decisions. Record training and maintenance costs and decide whether to revise, expand or stop the system.

@@ -183,3 +183,63 @@ Assess response time, overshoot, settling, steady-state error, disturbances and 
 - **Design:** Build two input variables and at least four rules for an irrigation controller. Describe overlap, a sensor fault test, actuator limits and one hard safety constraint.
 
 [Exam review](/decision-support/faq/exam-questions) · [Mamdani and Sugeno FIS reference](https://www.mathworks.com/help/fuzzy/types-of-fuzzy-inference-systems.html).
+
+## Past-year and model-set questions
+
+These paraphrased questions are grouped by topic. Labels identify the original question numbers.
+
+Sources: [TU 2079 model paper](https://cdcsit.edu.np/wp-content/uploads/2022/07/B.Sc_.-CSIT-8th-Sem-Model-Questions.pdf#page=8) and [2080 paper transcribed by Hamro CSIT](https://hamrocsit.com/semester/eight/decision-support-system-and-expert-system/question-bank/) and [2082 paper transcribed by CSIT Notes](https://csitnotes.com/eighth-semester/decision-support-system-and-expert-system/past-questions/2082).
+
+### Fuzzy rules and approximate reasoning
+
+**2079 Model Q9 · 2080 Q9**
+
+**Question.** Define a fuzzy rule and show how a fuzzy expert system reasons with it.
+
+A **fuzzy rule** links linguistic conditions to a conclusion, for example, “IF temperature is Hot AND occupancy is High, THEN fan speed is Fast.” A membership function maps a crisp input to a degree between 0 and 1. The degree measures how well the input fits a linguistic term.
+
+1. **Fuzzify.** Suppose the current temperature has membership 0.7 in Hot and current occupancy has membership 0.4 in High.
+2. **Evaluate the antecedent.** With minimum for AND, the rule fires at $\min(0.7,0.4)=0.4$.
+3. **Apply and aggregate.** In a Mamdani system using minimum implication, clip Fast at 0.4. Combine the output from all active rules pointwise, commonly using maximum.
+4. **Produce the output.** A controller can use the centroid of the aggregate to obtain a crisp fan setting.
+
+### Mamdani and Takagi–Sugeno fuzzy inference
+
+**2079 Model Q10 · 2080 Q10**
+
+**Question.** Explain the main types of fuzzy inference systems and compare their outputs.
+
+| Feature | Mamdani | Takagi–Sugeno |
+|---|---|---|
+| Rule consequent | A fuzzy set such as Fast | A constant or a function of the crisp inputs |
+| Combining rules | Aggregate the activated output sets | Weight each consequent by its rule's firing strength |
+| Crisp output | Often centroid defuzzification | Normalized weighted average when total weight is positive |
+| Typical use | Interpretable linguistic control rules | Efficient numerical control, approximation and tuning |
+
+**Worked example.** Suppose two rules fire at 0.4 and 0.6. Their zero-order Sugeno outputs are 40% and 80% fan speed.
+
+$$
+z=\frac{0.4(40)+0.6(80)}{0.4+0.6}=64\%
+$$
+
+In Mamdani inference, the consequents could instead be Moderate and Fast, each with a defined membership curve. Clip those curves at their rule strengths, combine them and calculate the centroid of the combined shape. The firing strengths alone are insufficient to calculate that centroid. In a **first-order Sugeno** system, each consequent is a linear function of the crisp inputs plus a constant, so evaluate the function before taking the weighted average.
+
+### Why use fuzzy expert systems and how inference handles graded inputs
+
+**2082 Q5, Q10**
+
+**Question.** Why use a fuzzy expert system? Explain its inference characteristics, fuzzification and defuzzification.
+
+A fuzzy expert system represents gradual concepts such as Warm or Hot. This is useful when expert knowledge is expressed in language or abrupt thresholds produce undesirable jumps. At 28°C, a room can partially belong to both sets, so both corresponding rules can contribute to the result. Membership expresses degree of fit to a concept.
+
+**Fuzzification** evaluates membership functions on crisp inputs. The inference system supports overlapping categories, computes rule strengths and combines rule outputs. **Defuzzification** converts a combined fuzzy output into a crisp number, for example by calculating its centroid. Sugeno inference instead combines numerical consequents by weighted averaging. Both can supply a usable actuator setting.
+
+### Generating and validating a fuzzy rule base
+
+**2082 Q12**
+
+**Question.** Describe the process of generating fuzzy rules.
+
+Choose the decision objective, input and output variables, and their meaningful ranges. Define linguistic terms with overlapping membership functions. Elicit rules from experts or derive candidate rules from labeled examples, then confirm the conditions and consequences against domain knowledge.
+
+For a fan controller, a rule table may use temperature and occupancy as inputs. A warm crowded room can map to Fast, while a warm lightly occupied room maps to Moderate. Check that the rules cover plausible combinations, including boundaries. Review conflicting consequents, test transitions and out-of-range inputs, and tune rules or membership functions using cases held apart from those used to design them.

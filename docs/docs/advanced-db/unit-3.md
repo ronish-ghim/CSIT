@@ -317,6 +317,98 @@ WHERE dept = 'CS';
 
 This query reads the stored summary. It is a separate example from the employee-project plan comparison.
 
+## Worked examples: SQL, relational algebra, and query trees
+
+In both examples, read the tree from the bottom up. A selection ($\sigma$) filters rows, a join ($\bowtie$) matches rows from two inputs, and a projection ($\pi$) keeps the listed columns. Classical relational algebra uses sets, so the final projection removes duplicates. The SQL examples use `DISTINCT` to match that behavior.
+
+### Example 1: Stafford projects and their department managers
+
+Find the project number, controlling department number, manager's last name, address, and birth date for each project located in Stafford. `P.Dnum` identifies the controlling department. `D.Mgr_ssn` identifies that department's manager in `EMPLOYEE`.
+
+```sql
+SELECT DISTINCT P.Pnumber, P.Dnum, E.Lname, E.Address, E.Bdate
+FROM PROJECT AS P
+JOIN DEPARTMENT AS D ON P.Dnum = D.Dnumber
+JOIN EMPLOYEE AS E ON D.Mgr_ssn = E.Ssn
+WHERE P.Plocation = 'Stafford';
+```
+
+In the algebra, $P$, $D$, and $E$ denote the three aliased input relations. The parentheses show which join is evaluated first in this tree.
+
+$$
+\begin{aligned}
+\pi_{P.\mathrm{Pnumber},\,P.\mathrm{Dnum},\,E.\mathrm{Lname},\,E.\mathrm{Address},\,E.\mathrm{Bdate}}\Bigl(
+  &\bigl(\sigma_{P.\mathrm{Plocation}=\text{'Stafford'}}(P)
+    \bowtie_{P.\mathrm{Dnum}=D.\mathrm{Dnumber}} D\bigr)\\
+  &\bowtie_{D.\mathrm{Mgr\_ssn}=E.\mathrm{Ssn}} E
+\Bigr)
+\end{aligned}
+$$
+
+```mermaid
+flowchart TD
+    A["Project P.Pnumber, P.Dnum, E.Lname, E.Address, E.Bdate"] --> B["Join on D.Mgr_ssn = E.Ssn"]
+    B --> C["Join on P.Dnum = D.Dnumber"]
+    B --> E["EMPLOYEE AS E"]
+    C --> S["Select P.Plocation = Stafford"]
+    C --> D["DEPARTMENT AS D"]
+    S --> P["PROJECT AS P"]
+```
+
+1. **Select the Stafford projects.** Suppose project 12 is in Stafford and project 15 is in Houston. Only project 12 reaches the first join.
+2. **Find the controlling department.** If project 12 has `Dnum = 5`, it matches department 5. Suppose that department's `Mgr_ssn` is 101.
+3. **Find the manager and project the result.** If employee 101 is Shah, the output is one row, shown below. The join follows the department's manager key, so it returns the manager even if that employee has no assignment to project 12.
+
+| Pnumber | Dnum | Lname | Address | Bdate |
+|---|---|---|---|---|
+| 12 | 5 | Shah | 10 Oak Street | 1980-04-15 |
+
+### Example 2: Students who passed a database course
+
+Suppose `STUDENT(StudentID, StudentName)` stores students, `ENROLLMENT(StudentID, CourseID, Grade)` stores grades, and `COURSE(CourseID, Title, Subject)` stores courses. Find student names and course titles for database enrollments with a grade of at least 50.
+
+```sql
+SELECT DISTINCT S.StudentName, C.Title
+FROM STUDENT AS S
+JOIN ENROLLMENT AS N ON S.StudentID = N.StudentID
+JOIN COURSE AS C ON N.CourseID = C.CourseID
+WHERE N.Grade >= 50 AND C.Subject = 'Database';
+```
+
+Use $N'$ and $C'$ for the filtered and narrowed inputs. Each filter runs before its filter column is dropped. The early projections in this set-algebra expression keep all keys required by the joins.
+
+$$
+\begin{aligned}
+N' &= \pi_{N.\mathrm{StudentID},\,N.\mathrm{CourseID}}
+       \bigl(\sigma_{N.\mathrm{Grade}\ge 50}(N)\bigr)\\
+C' &= \pi_{C.\mathrm{CourseID},\,C.\mathrm{Title}}
+       \bigl(\sigma_{C.\mathrm{Subject}=\text{'Database'}}(C)\bigr)
+\end{aligned}
+$$
+
+$$
+\pi_{S.\mathrm{StudentName},\,C.\mathrm{Title}}
+\bigl(S \bowtie_{S.\mathrm{StudentID}=N.\mathrm{StudentID}}
+      (N' \bowtie_{N.\mathrm{CourseID}=C.\mathrm{CourseID}} C')\bigr)
+$$
+
+```mermaid
+flowchart TD
+    A["Project S.StudentName, C.Title"] --> B["Join on S.StudentID = N.StudentID"]
+    B --> S["STUDENT AS S"]
+    B --> J["Join on N.CourseID = C.CourseID"]
+    J --> NP["Project N.StudentID, N.CourseID"]
+    J --> CP["Project C.CourseID, C.Title"]
+    NP --> NF["Select N.Grade >= 50"]
+    CP --> CF["Select C.Subject = Database"]
+    NF --> N["ENROLLMENT AS N"]
+    CF --> C["COURSE AS C"]
+```
+
+**Trace the rows.** Mira (student 1) scores 68 in Query Optimization (course 20, Database) and 90 in Routing (course 30, Networks). Arun (student 2) scores 42 in Query Optimization. The grade filter removes Arun's enrollment. Mira's Routing enrollment clears the grade filter but finds no match among the database courses. The surviving enrollment joins to Mira's student row and yields **(Mira, Query Optimization)**.
+
+**Exam check.** Why can `Grade` and `Subject` be dropped before the joins? Both filters have already run. `N.CourseID` and `C.CourseID` must reach the first join, and `N.StudentID` must reach the second. Dropping any of these keys too early makes its join condition impossible to evaluate.
+
 ## Exam practice
 
 - **Short answer:** Define a logical query tree, physical plan, selectivity, and an interesting order, giving one example of each.
@@ -326,3 +418,61 @@ This query reads the stored summary. It is a separate example from the employee-
 - **Debugging:** Explain why projecting out WorksOn.proj_id before its join breaks the example, and why a projection that removes duplicates can change COUNT.
 
 [Detailed heuristic walkthrough](/advanced-db/heuristic-optimization) · [Database System Concepts companion material, chapters 15–16](https://www.db-book.com/slides-dir/) · [Unit 4](/advanced-db/unit-4).
+
+## Past-year and model-set questions
+
+Questions are grouped by topic. The labels identify their original paper and question number. Repeated prompts share one answer, and parts spanning different units appear under their respective topics.
+
+### Query processing stages and relational algebra
+
+**2080 Q7 · 2079 Q7 · 2082 Q1 (translation part)**
+
+**Question.** Explain query processing, distinguish it from optimization, and explain why SQL is translated into relational algebra.
+
+**Query processing** covers the path from a submitted statement to its result. **Query optimization** is the stage that searches for an efficient equivalent plan.
+
+1. **Parse and validate.** Check syntax, resolve tables and columns, and verify types.
+2. **Translate.** Form a logical tree of operations such as selection, projection and join. The tree exposes predicates, required columns and operator dependencies.
+3. **Rewrite and optimize.** Apply valid equivalences and choose physical access paths, join order and algorithms with estimated costs.
+4. **Execute.** Run the physical operators and return the results.
+
+For example, a SQL WHERE clause on a single table becomes a selection node. Its position is explicit and an optimizer can move it below an inner join when it references just one input. The logical representation supports such transformations while retaining the required SQL semantics, including duplicates and NULL handling.
+
+### Query trees
+
+**Model Set Q7 · 2081 Q7**
+
+**Question.** What is a query tree, and why is it used?
+
+A **query tree** depicts how operators consume their inputs. Leaves are input relations or their physical access operators, internal nodes apply operations, and the root produces the final answer. The optimizer can identify filters to push down, compare join orders and annotate nodes with cardinality estimates. A physical tree records concrete scans and join algorithms for the executor.
+
+For example, to return names of employees in Computing, start at Employee, filter Dept = 'Computing', then project Name. The filter must see Dept even though the output contains only Name.
+
+### Heuristic optimization and its main rules
+
+**2082 Q1 (heuristics part) · 2081 Q2 · 2080 Q8 · Model Set Q3 (need for optimization)**
+
+**Question.** Why optimize queries? Explain the main heuristics with an example.
+
+Equivalent plans can require very different amounts of I/O, CPU, memory and intermediate storage. **Heuristic optimization** applies rules that usually reduce work while preserving the query result.
+
+Suppose Employee E joins Department D on E.DeptID = D.DeptID, with E.Status = 'Active' and output E.Name and D.Name. A canonical tree combines E and D, applies all predicates, and then projects the names. Rewrite it in this order.
+
+1. Split the conjunction into the local status filter and the join predicate. Apply the status filter directly to Employee.
+2. Replace the Cartesian product and matching predicate with an inner equijoin. For longer inner-join chains, consider joining highly selective inputs early.
+3. After filtering, carry only E.Name and E.DeptID on the Employee side. Keep D.DeptID and D.Name on the Department side. At the root keep the two names. Preserve SQL row multiplicity unless the query calls for DISTINCT.
+
+The selection reduces row count and the projections reduce row width. The join keys must remain until they are used.
+
+### Heuristic versus cost-based optimization and plan choices
+
+**Model Set Q3 · 2082 Q5 (optimization part) · 2079 Q8**
+
+**Question.** Compare heuristic and cost-based optimization, and illustrate physical plan choices.
+
+| Approach | Basis | Limitation |
+|---|---|---|
+| Heuristic | Equivalence and rules of thumb, such as applying local filters early | A useful rule can be less effective for a particular data distribution or access path. |
+| Cost-based | Estimates of rows, I/O, CPU and other resource use from statistics and available operators | Stale statistics, skew or a restricted search can lead to poor estimates or choices. |
+
+For Employee joined to Department, one plan scans and filters Employee, then probes a Department key index for each surviving row. Another scans both inputs, builds a hash table on Department and probes it with matching Employee rows. An index nested-loop join can be attractive for a small outer input. If many employees qualify and separate index probes are expensive, a hash join can be preferable for the equijoin if memory is adequate. Optimizers often use rule-based rewrites and cost comparisons together.
