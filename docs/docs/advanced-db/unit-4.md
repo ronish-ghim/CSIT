@@ -323,13 +323,13 @@ flowchart TD
 
 ## Past-year and model-set questions
 
-Questions are grouped by topic. The labels identify their original paper and question number. Repeated prompts share one answer, and parts spanning different units appear under their respective topics.
+Questions are grouped by topic. The labels identify their original paper and question number. Repeated prompts share one answer, and parts spanning different units appear under their respective topics. Select a question to reveal its answer.
 
 ### Distributed database benefits, architectures and transparency
 
 **2079 Q3 · 2080 Q3 · 2081 Q3 (architecture part) · 2082 Q2**
 
-**Question.** Define a distributed database, explain its benefits and architectural choices, and describe transparency.
+::: details Define a distributed database, explain its benefits and architectural choices, and describe transparency.
 
 A **distributed database** is a logically related collection of data stored at multiple networked sites. A distributed DBMS coordinates access and transactions across them. For example, bank branches can process local accounts nearby while the system supports a consolidated query.
 
@@ -343,11 +343,17 @@ A **distributed database** is a logically related collection of data stored at m
 
 **Transparency** hides implementation details behind a common interface. **Location transparency** hides which site stores the data. **Fragmentation transparency** lets applications query the logical relation while the system finds and reconstructs fragments. **Replication transparency** hides which copy is chosen and how copies are maintained. **Naming transparency** supports stable, unambiguous access names. **Transaction, concurrency and failure transparency** expose coherent transaction semantics, coordinate conflicts and provide fault handling within the system's guarantees.
 
+**Architecture in operation.** A client submits a global query. A coordinating site uses the catalog to locate relevant fragments and copies, sends subqueries to the sites that hold them, and combines their replies. In a client–server system, database servers manage storage and execute requests. In a peer system, a database site can coordinate a query and also process requests from other sites. A federation may add adapters and mappings to integrate autonomous systems while allowing them to retain local control.
+
+For example, a query against the logical Account relation can retrieve accounts from two regional fragments. The application uses the same logical name, the coordinator selects a nearby available copy, and the result contains the requested accounts across regions. This single query illustrates naming, location, replication and fragmentation transparency.
+
+:::
+
 ### Fragmentation techniques
 
 **Model Set Q2 · 2081 Q3 (fragmentation part) · 2080 Q9 · 2079 Q9**
 
-**Question.** Why fragment data? Compare horizontal and vertical fragmentation and explain other techniques.
+::: details Why fragment data? Compare horizontal and vertical fragmentation and explain other techniques.
 
 **Fragmentation** divides a logical relation into pieces for access locality, parallel processing or placing only needed data at a site. Suppose Account has AcctID, Region, Customer and Balance.
 
@@ -360,11 +366,31 @@ A **distributed database** is a logically related collection of data stored at m
 
 A valid design supports **completeness** and **lossless reconstruction**. Disjointness keeps rows or non-key attributes in separate fragments where required. Vertical fragmentation deliberately repeats a reconstruction key. Ensure the horizontal predicates cover all intended rows, including any permitted NULL regions.
 
+**Worked decomposition and reconstruction.** Assume Region is non-null and AcctID is a primary key. Let $A$ denote Account. Horizontal fragments select different rows and keep the same columns.
+
+$$
+A_K=\sigma_{\mathrm{Region}=\text{'Kathmandu'}}(A),\qquad
+A_O=\sigma_{\mathrm{Region}\ne\text{'Kathmandu'}}(A),\qquad
+A=A_K\cup A_O
+$$
+
+Vertical fragments retain different columns from the same rows. Keep AcctID in both so each row can be reconstructed without false matches.
+
+$$
+A_1=\pi_{\mathrm{AcctID,Customer,Region}}(A),\qquad
+A_2=\pi_{\mathrm{AcctID,Balance}}(A),\qquad
+A=A_1\bowtie_{\mathrm{AcctID}} A_2
+$$
+
+An account $(17,\text{Kathmandu},\text{Mira},5000)$ goes entirely into $A_K$ under horizontal fragmentation. Under vertical fragmentation, joining $(17,\text{Mira},\text{Kathmandu})$ with $(17,5000)$ recovers it. Derived horizontal fragmentation can place the corresponding Payment rows at the same site as account 17 using their AcctID foreign key.
+
+:::
+
 ### Distributed design, allocation and replication
 
 **Model Set Q8 · 2082 Q4**
 
-**Question.** Explain distributed database design techniques, especially replication and allocation.
+::: details Explain distributed database design techniques, especially replication and allocation.
 
 A **top-down** design starts with global requirements and a global schema, then chooses fragments, copies and sites. A **bottom-up** design integrates existing local schemas, resolving differences in naming, keys and representations. Within either approach, **allocation** decides where to place each fragment and **replication** decides how many copies to maintain.
 
@@ -374,21 +400,34 @@ A **top-down** design starts with global requirements and a global schema, then 
 
 **Synchronous replication** waits for the required replica acknowledgments before success. **Asynchronous replication** can acknowledge earlier but permits replica lag. Choose locations and copy policies from read/write patterns, latency, availability targets and consistency requirements.
 
+**Worked allocation.** Suppose Kathmandu and Pokhara each write local Orders frequently, and both read Product prices frequently. Allocate each Orders fragment to its region, then replicate Product to both sites. Local orders and catalog queries can usually run without cross-site reads. If the catalog must reflect approved prices immediately, select an acknowledgement and read policy that provides the required consistency. If the business allows brief lag, asynchronous replication can reduce write latency. Include the cost of network traffic, storage, update coordination and recovery when choosing the allocation.
+
+:::
+
 ### CAP theorem
 
 **2082 Q5 (CAP part) · 2081 Q8 · 2079 Q12(a)**
 
-**Question.** State CAP and explain the trade-off during a partition.
+::: details State CAP and explain the trade-off during a partition.
 
 CAP states that when a network partition prevents some nodes from communicating, a distributed system cannot guarantee both **linearizable consistency** and **availability** for all requests to nonfailed nodes. Linearizability makes operations appear to take effect atomically between invocation and response. Availability requires requests to nonfailed nodes to complete with the operation's prescribed result. Partition tolerance means the model allows communication splits.
 
 Suppose both replicas previously showed stock 10. A write sets stock to 9 on one side during a partition. To preserve consistency, the isolated replica may need to reject or wait on a read it cannot safely serve. If it answers immediately with stock 10 after the write has completed, it sacrifices linearizability. The trade-off arises during the partition.
 
+| Choice during a partition | Consequence |
+|---|---|
+| Favor consistency and partition tolerance (CP) | Serve only requests for which a current result can be guaranteed. An isolated side may have to refuse service. |
+| Favor availability and partition tolerance (AP) | Keep responding on both sides, allowing stale or divergent values and reconciling them as the design permits. |
+
+For the stock example, a successful read after a completed write of 9 must reflect that write or a later one to remain linearizable. Returning the old value of 10 illustrates the loss of that guarantee. The choice concerns specific operations under a communication failure. Replication alone does not establish either guarantee.
+
+:::
+
 ### NoSQL and document databases
 
 **Model Set Q9 · 2082 Q6 · 2080 Q10 · 2079 Q10**
 
-**Question.** Why use NoSQL systems, what are their characteristics, and how does a document store work?
+::: details Why use NoSQL systems, what are their characteristics, and how does a document store work?
 
 **NoSQL** covers systems such as key–value, document, wide-column and graph databases. They can suit changing record shapes, large distributed workloads or access patterns built around aggregates and relationships. Common features include flexible schemas, partitioning, replication and data-model-specific query APIs. Transaction, consistency and query capabilities vary by engine. Denormalization can simplify reads while making updates to repeated data harder.
 
@@ -400,18 +439,50 @@ A **document database** stores and queries structured documents by ID and often 
 
 Reading order 42 can retrieve its items in one fetch. A query can also match items.sku to find orders containing DB101 if the engine supports that path. Frequently updated information shared by many orders may be better stored separately and referenced.
 
+**How a document design supports the workload.** Group fields that are usually retrieved together. For order 42, storing line items inside the order lets the application fetch the order and its items in one read. A nested-field index can support finding orders by stock-keeping unit. In MongoDB-style syntax, the query reads documents containing at least one matching item.
+
+```javascript
+db.orders.find({ "items.sku": "DB101" })
+```
+
+A document schema can evolve as new fields are introduced, and validation can still enforce required structure. Embedded data simplifies reads, while replicated shared attributes can be harder to keep current. Choose references for frequently updated shared information whose independent lifecycle matters.
+
+:::
+
 ### Big Data and the three Vs
 
 **2081 Q9 · 2080 Q12(a)**
 
-**Question.** Define Big Data and explain the three Vs.
+::: details Define Big Data and explain the three Vs.
 
 **Big Data** refers to workloads whose scale, arrival rate or diversity lead to specialized storage and processing approaches. **Volume** is the amount of data, such as years of sensor histories. **Velocity** is the rate at which data arrives and must be processed, such as continuous telemetry. **Variety** refers to different forms, such as tabular readings, JSON messages and images. A traffic monitoring service can face all three at once.
+
+| Dimension | Traffic monitoring example | Processing implication |
+|---|---|---|
+| Volume | Years of camera footage and sensor logs | Partition storage and process history in parallel. |
+| Velocity | New vehicle counts arrive continuously | Process events fast enough for congestion alerts. |
+| Variety | The same system receives table rows, JSON messages and video | Use suitable formats and integrate data through shared identifiers and timestamps. |
+
+A traffic dashboard can process current sensor events for alerts while a batch job analyzes historical patterns. Different characteristics shape different parts of the design.
+
+:::
 
 ### MapReduce
 
 **Model Set Q12(b) · 2081 Q12(a)**
 
-**Question.** Explain MapReduce with an example.
+::: details Explain MapReduce with an example.
 
-**MapReduce** divides batch processing into parallel map tasks and aggregation by key. For word count, the mapper emits (word, 1) for each token. Shuffle and sort route the same word to the same reducer and group its values. The reducer sums them. For documents “data query” and “data index,” the data group is (data, [1, 1]) and yields (data, 2). Query and index each yield 1. The model supports partitioned inputs and retryable tasks. Repeated shuffles and batch overhead can make it inefficient for low-latency or iterative workloads.
+**MapReduce** is a batch processing model in which parallel mappers emit intermediate key-value pairs. The framework groups values by key, and reducers process those groups. Partitioned input and retryable tasks support processing across machines. Repeated shuffles and batch overhead can make MapReduce inefficient for iterative or low-latency work.
+
+**Worked example.** Count words in the documents 'data query' and 'data index'.
+
+| Stage | Output in the word-count example |
+|---|---|
+| Map | Document 1 emits $(\text{data},1)$ and $(\text{query},1)$. Document 2 emits $(\text{data},1)$ and $(\text{index},1)$. |
+| Shuffle and sort | Group the values as $(\text{data},[1,1])$, $(\text{index},[1])$ and $(\text{query},[1])$. |
+| Reduce | Sum each group to produce $(\text{data},2)$, $(\text{index},1)$ and $(\text{query},1)$. |
+
+All occurrences of a key reach the same reducer. Different keys or partitions can be handled in parallel. An optional local combiner can sum counts before transfer because summation preserves the result when applied in stages. The shuffle may still be expensive when intermediate data is large.
+
+:::

@@ -345,13 +345,13 @@ Further reading: Elmasri and Navathe, *Fundamentals of Database Systems*, object
 
 ## Past-year and model-set questions
 
-Questions are grouped by topic. The labels identify their original paper and question number. Repeated prompts share one answer, and parts spanning different units appear under their respective topics.
+Questions are grouped by topic. The labels identify their original paper and question number. Repeated prompts share one answer, and parts spanning different units appear under their respective topics. Select a question to reveal its answer.
 
 ### Object identity, type constructors and OODBMS benefits
 
 **Model Set Q5 · 2081 Q1 · 2079 Q2 (object database part)**
 
-**Question.** Explain object database concepts, type constructors, object identity and benefits.
+::: details Explain object database concepts, type constructors, object identity and benefits.
 
 An OODBMS stores objects with **identity**, **state** and **behavior**. An **OID** identifies an object independently of its current values and physical location. Two people with the same name and address can have different OIDs, and updating one address does not change the corresponding person's identity.
 
@@ -363,21 +363,43 @@ Here $i$ is the identifier, $c$ is the type constructor and $v$ is the state. Co
 
 **Encapsulation** exposes operations such as withdraw while hiding internal representation. **Inheritance** shares definitions between types. **Polymorphism** lets an operation dispatch to a subtype implementation. **Persistence** lets objects survive application termination. The model handles complex structures, preserves sharing and reduces conversion between application objects and storage. Tooling and portability vary by implementation.
 
+**How the features work together.** An Employee can hold a reference to a Department shared by several employees. All references reach the same department after its name changes. A Manager subtype can inherit the employee interface and override a bonus calculation. An application can call the same operation on Employee and Manager objects and get the implementation for the actual type. These features are useful for objects with complex state, shared links and specialized behavior, such as engineering assemblies and their components.
+
+:::
+
 ### ODMG, ODL and schema diagrams
 
 **2081 Q6 · 2080 Q6 · 2079 Q6 (ODMG part) · 2082 Q10**
 
-**Question.** Explain the ODMG model and the role and graphical representation of ODL.
+::: details Explain the ODMG model and the role and graphical representation of ODL.
 
 The **Object Data Management Group** specification defines an object model, ODL, OQL and language bindings. Objects have identity, while literals are values. A type can declare attributes, relationships and operations. An **extent** is a named collection of instances of a type when declared. A key specifies unique properties within an extent and coexists with object identity.
 
 **Object Definition Language (ODL)** declares the schema. In a diagram, named type nodes identify classes or interfaces, labeled attributes and operations describe their properties and behavior, and relationship connections identify roles and multiplicity. A collection-valued role such as Department.staff has a many end. Inverse roles describe both directions of the same association. An inheritance connection identifies subtype and supertype. For example, connect Department.staff to Employee.department as inverse roles and show Manager inheriting Employee.
 
+**Example ODL schema.** Declare an extent and application key for Employee, and define inverse associations for the Department relationship. The declarations specify schema structure. The implementation of any operation is defined separately.
+
+```text
+class Department {
+    attribute string name;
+    relationship set<Employee> staff inverse Employee::department;
+};
+
+class Employee (extent Employees key employeeNo) {
+    attribute long employeeNo;
+    relationship Department department inverse Department::staff;
+};
+```
+
+In the diagram, connect the Department and Employee type boxes. Label the Employee end staff with multiplicity many and the Department end department with multiplicity one for a design in which each employee belongs to one department. Show an inheritance link from Manager to Employee if Manager is introduced as a subtype.
+
+:::
+
 ### OQL
 
 **Model Set Q6 · 2079 Q6 (OQL part)**
 
-**Question.** Explain Object Query Language with an example.
+::: details Explain Object Query Language with an example.
 
 **OQL** is ODMG's declarative query language. It supports SQL-like clauses as well as object references, path expressions and collections. Suppose Employees is an extent and each Employee has a department reference.
 
@@ -389,22 +411,30 @@ WHERE e.department.name = "Computing"
 
 The path follows the department reference and reads its name. The result contains distinct names of Computing employees. Selecting e instead returns the matching objects.
 
+**Trace the query.** If employee objects Mira and Arun refer to Computing and Finance respectively, the extent first supplies both objects. The WHERE expression navigates from each employee to that employee's department. Only Mira satisfies the condition, and the SELECT clause yields her name. DISTINCT matters if several qualifying employee objects share a name. Their OIDs remain distinct even when the projected names match.
+
+:::
+
 ### Persistence by naming and reachability
 
 **2082 Q12**
 
-**Question.** How can an object be made persistent through naming and reachability?
+::: details How can an object be made persistent through naming and reachability?
 
 - **Naming.** Use the database's binding operation to assign an object a unique persistent name. It becomes a durable entry point an application can retrieve after restart. Naming every object individually is impractical.
 - **Reachability.** Follow references from persistent roots and persist reachable objects. If UniversityCatalog names a Catalog that points to a Course that points to a Professor, all three can persist. The Course and Professor need no separate names.
 
 An unrelated transient object stays in application memory until it is explicitly persisted or becomes reachable from a persistent root, depending on the system's rules.
 
+**Mechanism and effect.** Naming establishes a durable database entry point. Reachability determines which other objects must survive to preserve links from that entry point. If two catalog courses reference the same professor, persistence by reachability preserves the single shared professor object. An application can retrieve the catalog by name and follow either reference to it. A temporary draft course with no path from a persistent root remains transient under reachability unless explicitly persisted.
+
+:::
+
 ### Object-oriented and object-relational models
 
 **2080 Q2 · 2079 Q2 (object-relational part)**
 
-**Question.** Compare the models and explain object features added to SQL.
+::: details Compare the models and explain object features added to SQL.
 
 | Aspect | Object-oriented DBMS | Object-relational DBMS |
 |---|---|---|
@@ -413,3 +443,7 @@ An unrelated transient object stays in application memory until it is explicitly
 | Behavior | Methods and inheritance as core object features | Types, routines and object features extend the relational model |
 
 The **object-relational model** retains relational tables and SQL while extending the kinds of values and operations available. SQL object features include structured user-defined types, collections such as arrays, typed tables and REF values, and type inheritance and methods where implemented. For example, Address can group Street and City inside one Customer column while Customer remains queryable in SQL.
+
+**SQL application.** Consider a Customer table with a structured Address column and a collection of contact numbers. A query can return the customer's row and access a particular address field where supported. Typed table and REF facilities can express links to typed rows. Ordinary keys, joins and set-oriented queries remain available. An object-oriented design instead represents the customer and related entities as persistent application objects and can traverse references directly. Compare the two using the need for relational reporting, integration with existing tables, and representation of complex linked objects.
+
+:::

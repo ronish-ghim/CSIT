@@ -421,13 +421,13 @@ flowchart TD
 
 ## Past-year and model-set questions
 
-Questions are grouped by topic. The labels identify their original paper and question number. Repeated prompts share one answer, and parts spanning different units appear under their respective topics.
+Questions are grouped by topic. The labels identify their original paper and question number. Repeated prompts share one answer, and parts spanning different units appear under their respective topics. Select a question to reveal its answer.
 
 ### Query processing stages and relational algebra
 
 **2080 Q7 · 2079 Q7 · 2082 Q1 (translation part)**
 
-**Question.** Explain query processing, distinguish it from optimization, and explain why SQL is translated into relational algebra.
+::: details Explain query processing, distinguish it from optimization, and explain why SQL is translated into relational algebra.
 
 **Query processing** covers the path from a submitted statement to its result. **Query optimization** is the stage that searches for an efficient equivalent plan.
 
@@ -438,21 +438,47 @@ Questions are grouped by topic. The labels identify their original paper and que
 
 For example, a SQL WHERE clause on a single table becomes a selection node. Its position is explicit and an optimizer can move it below an inner join when it references just one input. The logical representation supports such transformations while retaining the required SQL semantics, including duplicates and NULL handling.
 
+**Example translation.** The SQL query below asks for distinct names of employees in Computing. Selection tests the department, and projection keeps names.
+
+```sql
+SELECT DISTINCT Name
+FROM Employee
+WHERE Dept = 'Computing';
+```
+
+$$
+\pi_{\mathrm{Name}}\bigl(\sigma_{\mathrm{Dept}=\text{'Computing'}}(\mathrm{Employee})\bigr)
+$$
+
+The logical plan describes the operations and their dependencies. A physical plan can implement the selection by scanning all Employee pages or by using a suitable department index, depending on estimated cost. DISTINCT aligns this example with set projection.
+
+:::
+
 ### Query trees
 
 **Model Set Q7 · 2081 Q7**
 
-**Question.** What is a query tree, and why is it used?
+::: details What is a query tree, and why is it used?
 
 A **query tree** depicts how operators consume their inputs. Leaves are input relations or their physical access operators, internal nodes apply operations, and the root produces the final answer. The optimizer can identify filters to push down, compare join orders and annotate nodes with cardinality estimates. A physical tree records concrete scans and join algorithms for the executor.
 
 For example, to return names of employees in Computing, start at Employee, filter Dept = 'Computing', then project Name. The filter must see Dept even though the output contains only Name.
 
+```mermaid
+flowchart TD
+    P["Project Name and remove duplicates"] --> S["Select Dept = Computing"]
+    S --> E["Employee"]
+```
+
+Read the tree from the leaves toward the root. If Employee contains (Mira, Computing), (Arun, Finance) and (Nima, Computing), selection keeps the first and third rows. Projection returns Mira and Nima. The tree exposes why Dept must survive until the selection and lets the optimizer compare alternative implementations of that node.
+
+:::
+
 ### Heuristic optimization and its main rules
 
 **2082 Q1 (heuristics part) · 2081 Q2 · 2080 Q8 · Model Set Q3 (need for optimization)**
 
-**Question.** Why optimize queries? Explain the main heuristics with an example.
+::: details Why optimize queries? Explain the main heuristics with an example.
 
 Equivalent plans can require very different amounts of I/O, CPU, memory and intermediate storage. **Heuristic optimization** applies rules that usually reduce work while preserving the query result.
 
@@ -464,11 +490,34 @@ Suppose Employee E joins Department D on E.DeptID = D.DeptID, with E.Status = 'A
 
 The selection reduces row count and the projections reduce row width. The join keys must remain until they are used.
 
+**Worked logical rewrite.** Use DISTINCT so the SQL follows classical set projection.
+
+```sql
+SELECT DISTINCT E.Name AS EmployeeName, D.Name AS DepartmentName
+FROM Employee AS E
+JOIN Department AS D ON E.DeptID = D.DeptID
+WHERE E.Status = 'Active';
+```
+
+```mermaid
+flowchart TD
+    P["Project employee and department names"] --> J["Join E.DeptID = D.DeptID"]
+    J --> PE["Keep E.Name and E.DeptID"]
+    J --> PD["Keep D.Name and D.DeptID"]
+    PE --> S["Select Active employees"]
+    S --> E["Employee"]
+    PD --> D["Department"]
+```
+
+If Employee has 10,000 rows and 500 are active, the local filter leaves 500 Employee rows to join. This comparison explains the logical benefit of pushdown. The optimizer still has to choose how to access Employee and which join algorithm to run. The same selection rule cannot be applied blindly to outer joins, where unmatched rows and NULLs can change the result.
+
+:::
+
 ### Heuristic versus cost-based optimization and plan choices
 
 **Model Set Q3 · 2082 Q5 (optimization part) · 2079 Q8**
 
-**Question.** Compare heuristic and cost-based optimization, and illustrate physical plan choices.
+::: details Compare heuristic and cost-based optimization, and illustrate physical plan choices.
 
 | Approach | Basis | Limitation |
 |---|---|---|
@@ -476,3 +525,15 @@ The selection reduces row count and the projections reduce row width. The join k
 | Cost-based | Estimates of rows, I/O, CPU and other resource use from statistics and available operators | Stale statistics, skew or a restricted search can lead to poor estimates or choices. |
 
 For Employee joined to Department, one plan scans and filters Employee, then probes a Department key index for each surviving row. Another scans both inputs, builds a hash table on Department and probes it with matching Employee rows. An index nested-loop join can be attractive for a small outer input. If many employees qualify and separate index probes are expensive, a hash join can be preferable for the equijoin if memory is adequate. Optimizers often use rule-based rewrites and cost comparisons together.
+
+**Worked comparison under a page-I/O model.** Suppose both plans share the Employee scan and filter. An indexed probe for an employee's department costs three page reads on average. Scanning Department costs 120 pages, and a hash table on it fits in memory. Ignore CPU and cache reuse for this comparison.
+
+$$
+\mathrm{Index\ nested\ loop}=3n,
+\qquad
+\mathrm{In\!-\!memory\ hash\ join}=120
+$$
+
+With 20 qualifying employees, the index plan costs 60 additional page reads, compared with 120 for hashing. With 100 qualifying employees, the comparison is 300 versus 120, favoring hashing. They tie at 40 rows under the stated assumptions. The optimizer uses cardinality estimates to make this comparison before execution. Actual costs can differ with caching, skew, memory and shared index pages.
+
+:::

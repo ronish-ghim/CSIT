@@ -215,16 +215,22 @@ Question sources include the [TU 2079 model paper](https://cdcsit.edu.np/wp-cont
 
 ::: details Define a fuzzy rule and show how a fuzzy expert system reasons with it.
 
-A **fuzzy rule** links linguistic conditions to a conclusion, for example, “IF temperature is Hot AND occupancy is High, THEN fan speed is Fast.” A membership function maps a crisp input to a degree between 0 and 1. The degree measures how well the input fits a linguistic term.
+A **fuzzy rule** is an IF–THEN statement whose condition and, in a Mamdani system, output can be expressed as fuzzy sets. The **antecedent** is the IF part and the **consequent** is the THEN part.
 
-1. **Fuzzify.** Suppose the current temperature has membership 0.7 in Hot and current occupancy has membership 0.4 in High.
-2. **Evaluate the antecedent.** Use minimum for AND to compute the firing strength.
+> IF temperature is Hot AND occupancy is High, THEN fan speed is Fast.
+
+1. **Fuzzify the inputs.** Suppose the observed temperature belongs to Hot with degree 0.7, and occupancy belongs to High with degree 0.4.
+2. **Evaluate the condition.** Using minimum for AND, the firing strength is
 
    $$
-   w=\min(0.7,0.4)=0.4
+   w=\min(0.7,0.4)=0.4.
    $$
-3. **Apply and aggregate.** In a Mamdani system using minimum implication, clip Fast at 0.4. Combine the output from all active rules pointwise, commonly using maximum.
-4. **Produce the output.** A controller can use the centroid of the aggregate to obtain a crisp fan setting.
+
+3. **Apply the consequent.** With Mamdani minimum implication, cap the membership of Fast at 0.4 throughout the output range.
+4. **Aggregate.** For multiple active rules, combine the resulting sets, commonly using pointwise maximum.
+5. **Defuzzify if a crisp action is required.** The centroid of the combined set gives a numerical fan speed.
+
+The firing strength expresses the degree to which the rule applies. It gives the height of the clipped set under minimum implication. The numerical fan speed also depends on the output membership shapes and the other active rules.
 
 :::
 
@@ -234,20 +240,24 @@ A **fuzzy rule** links linguistic conditions to a conclusion, for example, “IF
 
 ::: details Explain the main types of fuzzy inference systems and compare their outputs.
 
-| Feature | Mamdani | Takagi–Sugeno |
+A **fuzzy inference system (FIS)** maps inputs to outputs through fuzzy rules. Mamdani and Takagi–Sugeno systems differ principally in how their consequents are represented and combined.
+
+| Basis | Mamdani | Takagi–Sugeno |
 |---|---|---|
-| Rule consequent | A fuzzy set such as Fast | A constant or a function of the crisp inputs |
-| Combining rules | Aggregate the activated output sets | Weight each consequent by its rule's firing strength |
-| Crisp output | Often centroid defuzzification | Normalized weighted average when total weight is positive |
-| Typical use | Interpretable linguistic control rules | Efficient numerical control, approximation and tuning |
+| Consequent | A fuzzy set, such as Moderate | A constant (zero order) or a function of crisp inputs (first order when affine) |
+| Rule effect | Clip or scale the consequent using the firing strength | Evaluate each rule's numerical output and weight it by the firing strength |
+| Final output | Aggregate fuzzy sets and defuzzify to obtain a crisp value when needed | Compute a normalized weighted average when the sum of weights is positive |
+| Application | Linguistic rules that operators can interpret | Efficient computation, numerical modeling and controller tuning |
 
-**Worked example.** Suppose two rules fire at 0.4 and 0.6. Their zero-order Sugeno outputs are 40% and 80% fan speed.
+**Worked Sugeno example.** Two rules fire at 0.4 and 0.6, with constant fan outputs of 40% and 80%.
 
 $$
-z=\frac{0.4(40)+0.6(80)}{0.4+0.6}=64\%
+z=\frac{0.4(40)+0.6(80)}{0.4+0.6}=64\%.
 $$
 
-In Mamdani inference, the consequents could instead be Moderate and Fast, each with a defined membership curve. Clip those curves at their rule strengths, combine them and calculate the centroid of the combined shape. The firing strengths alone are insufficient to calculate that centroid. In a **first-order Sugeno** system, each consequent is a linear function of the crisp inputs plus a constant, so evaluate the function before taking the weighted average.
+In a first-order Sugeno system, evaluate each affine output function at the actual inputs before taking the weighted average. With Mamdani, supply output membership curves, apply implication to each curve and combine them. Compute the centroid from that combined shape. Firing strengths alone do not determine the Mamdani centroid.
+
+A **Tsukamoto** system is another variant. Its consequent membership function is monotonic, allowing each rule's firing strength to determine a crisp consequent. The final output is a weighted average of those crisp values.
 
 :::
 
@@ -257,9 +267,15 @@ In Mamdani inference, the consequents could instead be Moderate and Fast, each w
 
 ::: details Why use a fuzzy expert system? Explain its inference characteristics, fuzzification and defuzzification.
 
-A fuzzy expert system represents gradual concepts such as Warm or Hot. This is useful when expert knowledge is expressed in language or abrupt thresholds produce undesirable jumps. At 28°C, a room can partially belong to both sets, so both corresponding rules can contribute to the result. Membership expresses degree of fit to a concept.
+A **fuzzy expert system** uses approximate reasoning when concepts such as Warm, Hot or High Load have gradual boundaries. It captures expertise expressed as linguistic rules and can produce gradual changes in output around conventional thresholds. At 28°C, both Warm and Hot rules may influence the fan speed.
 
-**Fuzzification** evaluates membership functions on crisp inputs. The inference system supports overlapping categories, computes rule strengths and combines rule outputs. **Defuzzification** converts a combined fuzzy output into a crisp number, for example by calculating its centroid. Sugeno inference instead combines numerical consequents by weighted averaging. Both can supply a usable actuator setting.
+**FIS characteristics.** Membership functions can overlap. More than one rule may fire for the same inputs. The choice of operators determines rule strengths and how outputs combine. The resulting recommendation can often be traced through the applicable rules.
+
+- **Fuzzification** evaluates membership functions for measured inputs. For example, a temperature may have membership 0.6 in Warm and 0.4 in Hot. These degrees describe fit to a term.
+- **Inference and aggregation** evaluate active rules and combine their effects. For example, one rule can support Moderate speed while another supports Fast.
+- **Defuzzification** converts a fuzzy output set into a crisp value, such as an exact fan-speed percentage. The Mamdani centroid computes the center of area of the aggregate. Sugeno directly combines numerical rule outputs to produce a crisp value.
+
+A useful system needs well-chosen membership functions and coverage of realistic cases. Missing or conflicting evidence requires appropriate handling, such as requesting another reading or using a defined fallback.
 
 :::
 
@@ -269,8 +285,21 @@ A fuzzy expert system represents gradual concepts such as Warm or Hot. This is u
 
 ::: details Describe the process of generating fuzzy rules.
 
-Choose the decision objective, input and output variables, and their meaningful ranges. Define linguistic terms with overlapping membership functions. Elicit rules from experts or derive candidate rules from labeled examples, then confirm the conditions and consequences against domain knowledge.
+A **fuzzy rule base** is the collection of IF–THEN rules that describes how linguistic conditions influence an output. Build it systematically so rules can be traced and tested.
 
-For a fan controller, a rule table may use temperature and occupancy as inputs. A warm crowded room can map to Fast, while a warm lightly occupied room maps to Moderate. Check that the rules cover plausible combinations, including boundaries. Review conflicting consequents, test transitions and out-of-range inputs, and tune rules or membership functions using cases held apart from those used to design them.
+1. **Specify the objective and variables.** For fan control, choose temperature and occupancy as inputs and fan speed as output. Define units and operating ranges.
+2. **Define linguistic terms and membership functions.** Use terms such as Warm and Hot for temperature, Low and High for occupancy, and Moderate and Fast for speed. Choose overlap based on domain knowledge or examples.
+3. **Elicit or derive candidate rules.** Interview experts, consult operating guidance or examine labeled cases. Record rules in a table so coverage and conflicts are visible.
+4. **Check rule coverage and consistency.** Review realistic combinations and transitions. Investigate contradictory consequents for the same condition and define how concurrent outputs combine.
+5. **Validate and tune.** Test ordinary cases, boundary readings, out-of-range inputs and cases where no rule fires. Use separate cases to check whether revisions generalize.
+
+| Temperature | Occupancy | Example consequent |
+|---|---|---|
+| Warm | Low | Moderate |
+| Warm | High | Fast |
+| Hot | Low | Fast |
+| Hot | High | Fast |
+
+These rules illustrate the Warm and Hot part of the design. If the physical input range includes cooler conditions, add and test rules covering those conditions as well.
 
 :::

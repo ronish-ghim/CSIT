@@ -150,14 +150,15 @@ Question sources include the [TU 2079 model paper](https://cdcsit.edu.np/wp-cont
 
 ::: details How does decision-oriented diagnosis guide development, and who participates in a DSS project?
 
-**Decision-oriented diagnosis** studies the decision and its current process before choosing technology. Establish who decides, what triggers the decision, what alternatives and constraints apply, which information is used, where decisions fail, and what outcome would count as an improvement.
+**Decision-oriented diagnosis** is the study of a specific managerial decision as a basis for DSS development. It compares the **descriptive workflow**, how the decision is currently made, with the **normative workflow**, how it should be made to meet the organization's objectives.
 
-1. Interview the decision owner and observe real cases.
-2. Map inputs, activities and handoffs. Separate symptoms such as repeated stockouts from causes such as late stock data.
-3. Collect sample cases, identify gaps and turn them into requirements and acceptance criteria.
-4. Confirm the proposed scope with stakeholders and use a prototype to test whether the diagnosis was correct.
+1. **Define the decision.** Identify its owner, trigger, frequency, objectives, authority, constraints and alternatives.
+2. **Observe the current workflow.** Interview participants, follow real cases and examine the data, reports, models, exceptions and handoffs they use.
+3. **Specify the desired workflow and find gaps.** Determine which data and checks should be available at each stage. Locate missing evidence, delayed approvals or weak models.
+4. **Turn gaps into requirements.** If warehouse transfers take two days because inventory snapshots are combined manually, require the DSS to retrieve timestamped data, flag stale balances and compare feasible routes.
+5. **Validate the diagnosis.** Test a prototype on ordinary and exceptional cases. Measure comparison time, traceability of evidence and whether decisions satisfy the receiving warehouse's needs.
 
-For a purchasing DSS, a store manager owns order decisions, a sponsor funds the project, buyers supply workflows and test cases, analysts translate needs into requirements, data stewards check source quality, developers implement the system, and operations staff maintain it. A pilot could compare current and proposed decision times and stockout rates under comparable demand.
+**Project participants.** The sponsor provides resources and resolves organizational obstacles. The decision owner sets objectives and accepts the result. Users describe the workflow and test representative cases. The analyst converts decision needs into requirements. Data stewards and model specialists validate inputs and methods. Developers implement the system, operations staff maintain it, and the project manager coordinates scope, schedule and risks. For example, the inventory owner verifies stock definitions while the warehouse planner checks whether the resulting recommendations are usable.
 
 :::
 
@@ -167,14 +168,20 @@ For a purchasing DSS, a store manager owns order decisions, a sponsor funds the 
 
 ::: details Which factors shape the DSS user interface? Explain the ROMC design approach.
 
-Start with users, decision tasks and working conditions. Consider domain knowledge, accessibility, frequency of use and interruption. Choose clear labels, suitable visual encodings, consistent navigation, visible assumptions, meaningful error feedback and a way to undo or reset scenario inputs. Test representative users on realistic tasks and observe completion, mistakes and interpretation.
+A DSS user interface should help users recognize the decision, compare options and understand the evidence behind a result. Design depends on user experience, task complexity, frequency of use, accessibility, response time and whether the work is interrupted or shared.
 
-| ROMC element | Meaning | Inventory DSS example |
+**Design guidelines.** Group information around the decision task. Keep labels, units and navigation consistent. Make the current scenario and its assumptions visible. Validate inputs, explain errors in terms users understand, and support undo or recovery. Use labels or symbols alongside color to communicate important states. Evaluate the interface on realistic tasks using completion rates, errors and time.
+
+**ROMC** specifies four user-facing capabilities. In a warehouse transfer DSS, they are applied as follows.
+
+| Element | Meaning | Example |
 |---|---|---|
-| Representations | Ways to display the decision context | Demand chart and stock table |
-| Operations | Actions users apply to information and models | Compare scenarios or change lead time |
-| Memory aids | Ways to retain context and previous work | Save a scenario with its assumptions |
-| Control mechanisms | Ways to direct interaction | Choose a warehouse, undo changes or return to baseline |
+| **Representations** | Display the problem, alternatives and outcomes. | Show warehouse balances and a cost comparison by route. |
+| **Operations** | Let users query data or manipulate models. | Change lead time and rerun the comparison. |
+| **Memory aids** | Preserve assumptions and relevant work. | Save scenarios with their inputs and date. |
+| **Control mechanisms** | Let users direct the dialogue and recover from errors. | Select a baseline, cancel a run or undo a change. |
+
+A planner can view a chart, rerun a scenario, save it and return to the baseline. Each action illustrates a different ROMC element.
 
 :::
 
@@ -184,9 +191,18 @@ Start with users, decision tasks and working conditions. Consider domain knowled
 
 ::: details Explain networking issues that arise when a DSS spans an enterprise.
 
-Multiple sites share data and services across a network. **Bandwidth and latency** affect how quickly data and results travel. A large report can saturate a branch connection, so aggregate at the server and send the smaller result. **Capacity and availability** affect peak-time access, so plan for concurrent workloads, redundant links or failover where warranted.
+An **enterprise-wide DSS** connects users, decision services and data sources across teams and locations. Network design affects the usefulness and reliability of its results.
 
-**Interoperability** requires compatible interfaces and shared definitions across sites. Where local caches or replicas improve response times, define their refresh rules and show data age. **Security and administration** require authenticated access, role-based authorization, encryption in transit where appropriate, and monitoring of connections, failures and service performance. For example, a branch manager should see their authorized region and be told if its sales data is a day old.
+| Issue | Effect | Design response |
+|---|---|---|
+| Bandwidth and latency | Large reports consume capacity, and repeated requests slow interactive analysis. | Aggregate near the data and send compact results. |
+| Peak load and scalability | Concurrent dashboards and simulations compete for resources. | Size for peak demand and queue long jobs. |
+| Availability and recovery | Link or service failure can interrupt analysis or repeat a request. | Provide appropriate redundancy, recovery and job status tracking. |
+| Interoperability | Sites may use different interfaces, identifiers and data formats. | Use documented interfaces and common definitions for fields and units. |
+| Data freshness | Caches and replicas can serve earlier snapshots. | Set refresh policies and show data timestamps to users. |
+| Security and monitoring | Wider access increases the importance of authorization and auditing. | Verify identities, enforce site or role permissions and monitor service failures. |
+
+For example, branch managers can receive regional totals from a central analytics service. Access controls limit each manager to the authorized region, and the result shows the snapshot date so an old feed does not silently influence a current decision.
 
 :::
 
@@ -196,14 +212,28 @@ Multiple sites share data and services across a network. **Bandwidth and latency
 
 ::: details Explain cost-effectiveness analysis and illustrate it with a DSS example.
 
-**Cost-effectiveness analysis** compares alternatives using a common nonmonetary outcome. Compare costs and outcomes over the same period with the same measurement rules. Suppose a dashboard costs Rs. 40,000 per year and saves 200 analyst-hours. A scenario tool costs Rs. 60,000 and saves 350 hours.
+**Cost-effectiveness analysis** compares the cost of alternatives against a common, nonmonetary outcome. Evaluate them over the same period and use consistent measurement rules. A DSS that saves analyst time can be assessed in rupees per analyst-hour saved.
+
+| Alternative | Annual cost | Analyst-hours saved per year |
+|---|---:|---:|
+| Dashboard | Rs. 40,000 | 200 |
+| Scenario tool | Rs. 60,000 | 350 |
 
 $$
-\text{Dashboard}=\frac{40{,}000}{200}=200,\qquad
+\text{Dashboard}=\frac{40{,}000}{200}=200
+\qquad
 \text{Scenario tool}=\frac{60{,}000}{350}\approx171.43
 $$
 
-The scenario tool has the lower average cost per hour saved. Moving from the dashboard to the scenario tool costs an additional Rs. 20,000 for 150 additional hours saved, or about Rs. 133.33 per extra hour. The choice depends on the budget and whether the added hours justify the additional cost.
+The scenario tool has the lower average cost per hour saved. To choose between the alternatives, also calculate the incremental cost per additional hour.
+
+$$
+\frac{60{,}000-40{,}000}{350-200}
+=\frac{20{,}000}{150}
+\approx133.33\ \text{rupees per extra hour}
+$$
+
+The extra 150 hours cost Rs. 20,000. Choose the scenario tool if the budget can fund it and those additional savings justify the extra expenditure. Include relevant training and maintenance costs when making the comparison.
 
 :::
 
@@ -213,9 +243,25 @@ The scenario tool has the lower average cost per hour saved. Moving from the das
 
 ::: details Explain how DSS subsystems work together and give guidelines for the user dialog.
 
-**Data management** supplies governed records and metadata. **Model management** stores and runs analytical models. **Knowledge management**, when present, supplies rules or advice. **Dialog management** handles the exchange between users and the other components. In a budgeting DSS, a user selects a period and changes a sales assumption. The system retrieves the baseline, runs a forecast and displays the financial result beside the original scenario.
+A **DSS architecture** specifies how data, decision logic and user interaction are organized. In a typical web deployment, a presentation tier handles dialogue, an application tier coordinates the decision logic, and a data tier supplies persistent records.
 
-Use familiar labels, indicate units and required fields, give timely feedback, and keep navigation consistent. Validate inputs before running expensive analyses, preserve previous input on errors, and explain how to correct them. Provide examples, defaults or undo where helpful. Test whether users can compare and interpret scenarios using the interface guidelines above.
+| Subsystem | Function |
+|---|---|
+| Dialogue management | Receives inputs and presents results, assumptions and explanations. |
+| Data management | Supplies operational, historical or external data with controlled access. |
+| Model management | Stores and runs analytical models and tracks their assumptions or versions. |
+| Knowledge management, where needed | Supplies rules, cases or advisory guidance. |
+
+**Interaction example.** A budget officer selects a period and changes expected sales. The application checks the inputs and authorization, retrieves the baseline data, runs the forecast model and shows the result beside the baseline. If a policy rule applies, the system can flag its effect.
+
+**Dialogue and UI guidelines.**
+
+- **Consistency and recognition.** Use familiar terms, predictable navigation, visible units and clear defaults.
+- **Feedback and closure.** Show whether a run is pending, complete or failed, and label the resulting scenario.
+- **Error prevention and recovery.** Validate inputs early, preserve entered values, explain the correction and allow undo where possible.
+- **User control and accessibility.** Let users compare or reset scenarios, reduce memory load and provide cues that do not depend on color alone.
+
+Evaluate the design by asking intended users to complete and interpret a comparison under realistic conditions.
 
 :::
 
@@ -225,8 +271,13 @@ Use familiar labels, indicate units and required fields, give timely feedback, a
 
 ::: details Describe a process for improving a DSS's security.
 
-Inventory sources, models, outputs, users and external connections. Assess who should see or change each asset and what would happen if it were exposed, altered or unavailable. Prioritize risks and apply controls such as role-based permissions, protected transport, approved model versions, audited changes and tested backups. Verify access with representative roles, monitor decisions and system events, and periodically review access and restore readiness.
+DSS security protects **confidentiality** of data, **integrity** of inputs and models, and **availability** of decision services. It is an ongoing process.
 
-For a branch dashboard, enforce regional restrictions at the data or service layer so exports follow the same rules as the on-screen report. Test with accounts from two regions and inspect the corresponding audit records.
+1. **Evaluate needs and risks.** Inventory data, models, outputs, people and external connections. Identify which assets are sensitive and who may read or change them.
+2. **Implement remedies.** Apply role-based access and least privilege, protect data in transit where appropriate, validate inputs and use reviewed versions for production models. Establish backup and recovery procedures.
+3. **Monitor and test.** Review access logs, model changes and service failures. Test permissions, including exports, and verify restorations.
+4. **Maintain awareness.** Train users, review access when roles change and update controls when sources, models or threats change.
+
+For a regional sales DSS, restrict each branch manager's region at the data or application layer. Test access with accounts from different regions, including downloads, and confirm that changes to permissions and models are logged.
 
 :::

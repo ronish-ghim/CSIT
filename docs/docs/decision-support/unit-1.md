@@ -226,17 +226,28 @@ Question sources include the [TU 2079 model paper](https://cdcsit.edu.np/wp-cont
 
 ::: details Explain the DSS framework, its main characteristics and how it supports decisions of varying structure.
 
-A **decision support system (DSS)** is an interactive information system that helps a person or group make a decision using relevant data, models, documents, knowledge or collaboration tools. A DSS is particularly useful when some steps can be analyzed systematically but the decision also requires judgment.
+A **decision support system (DSS)** is an interactive computer-based system that helps individuals or groups analyze a decision problem and compare courses of action. It combines relevant information with analytical models, knowledge or collaboration tools. The decision maker interprets the results and remains responsible for the action.
 
-| Decision structure | Meaning | Example |
+**Decision framework.** Gorry and Scott Morton classify managerial decisions along two independent dimensions. The first is how completely the decision can be specified as a procedure. The second is the level of management activity.
+
+| Decision structure | Basis of choice | Example |
 |---|---|---|
-| Structured | A known procedure specifies how to decide. | Reorder stock when the inventory position falls below a defined threshold. |
-| Semistructured | Some steps are rule-based and others require judgment. | Use a demand forecast to estimate reorder size, then adjust for a local event. |
-| Unstructured | There is no established procedure for making the whole decision. | Decide whether to enter a new market. |
+| Structured | An established procedure specifies the action. | Reorder when the inventory position reaches an approved threshold. |
+| Semi-structured | A procedure solves part of the problem. The remaining part requires judgment. | Calculate a reorder quantity from a forecast, then adjust for a local festival. |
+| Unstructured | The problem and its evaluation cannot be fully specified in advance. | Decide whether to enter a new market. |
 
-In the **Gorry–Scott Morton framework**, decision structure is one dimension and management activity is the other. Operational control deals with day-to-day execution, management control with monitoring and resource use, and strategic planning with long-term direction. Each level can involve decisions of varying structure. For example, scheduling extra shifts during an event can be a semistructured operational decision.
+**Operational control** concerns daily activities, **management control** concerns performance and resource allocation, and **strategic planning** concerns long-term direction. For example, daily stock ordering can be structured, whereas responding to an unfamiliar supplier disruption may be an unstructured operational decision.
 
-A DSS typically combines a **data subsystem**, a **model subsystem**, a **user interface** and, where applicable, a **knowledge subsystem**. The interface gives users access to evidence and assumptions, lets them run what-if analyses and supports comparison of alternatives. For a staffing decision, a manager spots a shortage during **intelligence**, builds schedules during **design**, selects an alternative during **choice** and monitors waiting times after **implementation**.
+**System components.**
+
+| Subsystem | Function |
+|---|---|
+| Data management | Retrieves, integrates and validates operational, historical and external data. |
+| Model management | Stores and runs models such as forecasts, simulations and optimization models. |
+| Knowledge management, where applicable | Applies rules or cases to provide domain-specific guidance. |
+| Dialogue management | Collects inputs and shows assumptions, alternatives, results and explanations. |
+
+**How it supports a decision.** In staffing, the DSS identifies a service shortfall during **intelligence**, generates schedules during **design**, compares their cost and coverage during **choice**, and tracks waiting times during **implementation and review**. Its main characteristics are interactive use, flexible analysis, support for judgment, and the ability to combine data and models. These features improve the speed and consistency of analysis while allowing managers to question assumptions and consider exceptions.
 
 :::
 
@@ -246,14 +257,17 @@ A DSS typically combines a **data subsystem**, a **model subsystem**, a **user i
 
 ::: details Distinguish a DSS from a transaction processing system (TPS).
 
-| Dimension | TPS | DSS |
-|---|---|---|
-| Purpose | Record and process routine transactions reliably | Analyze alternatives and support judgment |
-| Workload | Frequent inserts and updates with standardized operations | Queries, aggregations and scenario runs |
-| Data | Detailed, current records such as individual sales | Historical, integrated or summarized data plus external inputs where useful |
-| Example | Record a sale and decrement stock | Use sales history to compare order quantities under different demand assumptions |
+A **transaction processing system (TPS)** records and processes routine business transactions. A **decision support system (DSS)** uses data and analytical capabilities to help users evaluate a decision.
 
-A TPS can supply the source data for a DSS. A manager can use those records to test an ordering policy, then use the TPS to record approved purchases.
+| Basis | TPS | DSS |
+|---|---|---|
+| Purpose | Carry out and record a business operation | Analyze a problem and compare possible actions |
+| Typical work | Validate, insert or update transaction records | Query, summarize, forecast or run scenarios |
+| Data | Current, detailed operational records | Historical, integrated or summarized data, sometimes combined with external sources |
+| Typical output | Receipt, updated inventory balance or payment confirmation | Forecast, comparison of alternatives or recommendation |
+| Example | Record a sale and reduce stock by one unit | Compare reorder policies under different demand assumptions |
+
+Sales captured by a retailer's TPS can feed its DSS. The planner uses sales history and lead-time assumptions to select an order quantity. The approved purchase is then recorded as a new transaction.
 
 :::
 
@@ -263,16 +277,16 @@ A TPS can supply the source data for a DSS. A manager can use those records to t
 
 ::: details Explain the strategic impact grid and describe executive DSS.
 
-The **strategic impact grid** classifies information systems by how strongly the organization depends on them today and how much it expects them to contribute in the future.
+**(a) Strategic Impact Grid.** The grid classifies an organization by its present operational dependence on information systems and by the strategic impact expected from future systems. The two dimensions guide investment and management priorities.
 
-| Mode | Present impact | Future impact | Example |
+| Mode | Present dependence | Future impact | Example and priority |
 |---|---|---|---|
-| Support | Low | Low | An optional internal meeting-room report |
-| Factory | High | Low | Established order processing that must stay available |
-| Turnaround | Low | High | An early planning system expected to enable a new distribution model |
-| Strategic | High | High | A retail platform central to current orders and future growth |
+| Support | Low | Low | An optional reporting tool. Maintain basic service at reasonable cost. |
+| Factory | High | Low | A mature order-processing system. Prioritize continuity and recovery. |
+| Turnaround | Low | High | A proposed digital distribution platform. Develop the new capability and assess its benefits. |
+| Strategic | High | High | An online retailer depends on its platform today and on new capabilities for growth. Invest in reliability and innovation. |
 
-An **executive DSS** gives senior managers quick access to indicators, trends, exceptions and external information to support strategic decisions. For example, an executive sees that delivery performance fell from 95% to 88%, drills down by region and uses the results to decide where to investigate.
+**(b) Executive DSS.** An executive DSS supports senior managers with key performance indicators, exception alerts, trends, external information and drill-down. For example, a delivery dashboard shows that on-time performance fell from 95% to 88%. The executive drills down by region, checks causes and decides where to investigate. The dashboard helps identify priorities and gives management evidence for follow-up.
 
 :::
 
@@ -282,13 +296,17 @@ An **executive DSS** gives senior managers quick access to indicators, trends, e
 
 ::: details What makes a decision good, and how do the decision-making stages help produce one?
 
-A good decision has a clear objective, considers feasible alternatives, draws on relevant evidence and makes uncertainty and trade-offs explicit. It is timely, implementable and reviewable. Decision quality depends on the evidence and reasoning available at the time. Outcomes also depend on events the decision maker cannot control.
+A **good decision** selects a feasible action using clear objectives, reliable evidence and explicit criteria. It is timely, accounts for risk and constraints, and gives the organization a way to evaluate the result. Evaluate the decision using the information available when it was made. An unexpected event can still change the outcome.
 
-For example, a store manager aims to cut stockouts without exceeding shelf capacity.
+Consider a retailer deciding how to reduce stockouts without exceeding shelf capacity.
 
-1. **Intelligence.** Check sales and replenishment records to locate stockouts and identify demand peaks.
-2. **Design.** Compare larger orders with more frequent deliveries. Estimate shortage risk, space use and cost.
-3. **Choice.** Select the feasible option that best meets the objective and record the assumptions behind it.
-4. **Implementation and review.** Pilot the policy, monitor fill rate and storage usage, and revisit it if conditions change.
+| Phase | What the decision maker does | Example |
+|---|---|---|
+| **Intelligence** | Identify and diagnose the problem. State the objective and gather evidence. | Verify stockout patterns using sales, inventory and delivery records. |
+| **Design** | Develop feasible alternatives and estimate their consequences. | Compare larger orders with more frequent delivery. Estimate service level, cost and shelf-space use. |
+| **Choice** | Compare alternatives against objectives, test important assumptions and select an action. | Choose more frequent delivery if it meets the service target within the space and cost limits. |
+| **Implementation and review** | Assign responsibility, execute the choice and measure results. | Pilot the policy and monitor fill rate, cost and shelf usage against the baseline. |
+
+These phases can recur. If the supplier cannot deliver at the proposed frequency, return to design and revise the options. The decision record should state the selected action, the assumptions behind it and the measures used for review.
 
 :::

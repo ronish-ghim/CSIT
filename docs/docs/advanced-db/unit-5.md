@@ -364,13 +364,13 @@ As a supplementary NoSQL exercise, use MongoDB aggregation with a department mat
 
 ## Past-year and model-set questions
 
-Questions are grouped by topic. The labels identify their original paper and question number. Repeated prompts share one answer, and parts spanning different units appear under their respective topics.
+Questions are grouped by topic. The labels identify their original paper and question number. Repeated prompts share one answer, and parts spanning different units appear under their respective topics. Select a question to reveal its answer.
 
 ### Active databases and triggers
 
 **2082 Q3 (trigger part) · 2081 Q10 · 2080 Q11 · 2079 Q11 (trigger part)**
 
-**Question.** Explain active databases, trigger uses and how to apply a trigger.
+::: details Explain active databases, trigger uses and how to apply a trigger.
 
 An **active database** automatically reacts to specified events. A **trigger** registers an event, timing and action, and can include a condition. In the event–condition–action model, an INSERT, UPDATE or DELETE is an event, a test of row values is a condition, and an audit insert or corrective action is the response. Triggers can audit changes, enforce rules involving multiple fields or maintain derived data. They add write overhead and can create ordering or recursion issues. Prefer a declarative constraint when it directly expresses the rule.
 
@@ -393,13 +393,15 @@ WHEN (OLD.salary IS DISTINCT FROM NEW.salary)
 EXECUTE FUNCTION audit_salary();
 ```
 
-An update from 40,000 to 45,000 creates one audit entry for that row. An update that assigns the same value creates none. The audit insert participates in the same transaction.
+**Trace the event, condition and action.** Updating an Employee salary from 40,000 to 45,000 fires the row-level trigger after the update. OLD provides 40,000, NEW provides 45,000, and IS DISTINCT FROM evaluates to true, so the function logs both values for that employee. An update assigning the same value fails the condition and creates no audit row. If the transaction rolls back, the audit insert rolls back with it. A BEFORE trigger is useful when a rule needs to validate or modify an incoming row. An AFTER trigger is appropriate here because the action records the completed row modification within the transaction.
+
+:::
 
 ### Spatial databases and analysis
 
 **2082 Q3 (spatial part) · 2081 Q11 · 2079 Q11 (spatial part)**
 
-**Question.** Define spatial databases, distinguish them from conventional scalar data storage, and explain common analyses.
+::: details Define spatial databases, distinguish them from conventional scalar data storage, and explain common analyses.
 
 A **spatial database** represents locations and shapes such as points, lines and polygons. It adds spatial types, coordinate reference systems, geometric predicates and specialized indexes. Scalar columns can record coordinates, while spatial types and operations express questions about shapes directly and can use spatial indexes to narrow candidates.
 
@@ -413,11 +415,24 @@ A **spatial database** represents locations and shapes such as points, lines and
 
 For distance queries, choose a suitable coordinate reference system or a geodetic operation so the units and distance model match the task.
 
+**Worked spatial query.** Store schools as points and flood zones as polygons with a common coordinate reference system. In PostGIS, test whether each point intersects the flood polygon, including a point on its boundary.
+
+```sql
+SELECT DISTINCT s.school_id
+FROM School AS s
+JOIN FloodZone AS f
+  ON ST_Intersects(s.geom, f.geom);
+```
+
+A spatial index can narrow the candidate pairs using bounding boxes, after which the predicate checks the actual geometries. DISTINCT returns each school once when several zones overlap. If the business rule excludes boundary points, choose a containment predicate with the required boundary semantics.
+
+:::
+
 ### Deductive databases
 
 **2082 Q3 (deductive part) · 2079 Q12(b)**
 
-**Question.** What is a deductive database? Explain facts, rules and inference.
+::: details What is a deductive database? Explain facts, rules and inference.
 
 A **deductive database** stores facts and derives additional facts by applying logical rules. In Datalog, the rule head is inferred when its body is satisfied. Consider a route database.
 
@@ -428,33 +443,57 @@ reachable(X, Y) :- edge(X, Y).
 reachable(X, Z) :- reachable(X, Y), edge(Y, Z).
 ```
 
-The first rule derives reachable(a,b) and reachable(b,c). The recursive rule uses reachable(a,b) and edge(b,c) to derive reachable(a,c). For these positive rules, evaluation can repeat until no new facts follow. Recursive inference is useful for reachability, hierarchy traversal and dependency analysis.
+Recursive inference is useful for reachability, hierarchy traversal and dependency analysis.
+
+**Inference trace.** The stored edge facts form the extensional database. The reachable predicate is intensional because its facts are derived from rules.
+
+1. Apply the base rule to obtain reachable(a,b) and reachable(b,c).
+2. Apply the recursive rule with $X=a$, $Y=b$, $Z=c$ to obtain reachable(a,c).
+3. Apply the rules again. No new reachable pairs appear, so the result is at a fixed point.
+
+The rules express the same query even if additional edges are inserted. There is no need to store every reachable pair manually.
+
+:::
 
 ### Temporal databases and time dimensions
 
 **Model Set Q11**
 
-**Question.** Why use a temporal database? Explain its time dimensions.
+::: details Why use a temporal database? Explain its time dimensions.
 
 A **temporal database** records time associated with facts so users can recover history, ask what applied on a date or audit what the system knew at the time. **Valid time** is when a fact holds in the modeled world. **Transaction time** is when a version is recorded as current in the database. A **bitemporal** database tracks both.
 
 Suppose a salary raise applies from April 1 but payroll records it on April 10. The raise's valid time begins April 1, while its transaction time begins April 10. A query asking for the corrected salary applicable April 5 returns the raise. A query asking what the database reported on April 5 uses the earlier recorded version. Half-open intervals, such as $[t_{\mathrm{start}},t_{\mathrm{end}})$, allow successive versions to share an endpoint without overlap.
 
+| Question | What to examine | Result in the raise example |
+|---|---|---|
+| What salary is now believed to apply on April 5? | Valid time on April 5, as recorded currently | The raised salary |
+| What did the system report on April 5? | The versions visible at transaction time April 5 | The earlier salary |
+| When was the change actually recorded? | The start of transaction time for the raise record | April 10 |
+
+A valid-time database supports effective-date queries and a transaction-time database supports reconstruction of recorded history. Tracking both lets the database preserve the distinction when corrections are entered retroactively.
+
+:::
+
 ### Multimedia databases
 
 **Model Set Q10 · 2081 Q12(b)**
 
-**Question.** Explain multimedia databases and their applications.
+::: details Explain multimedia databases and their applications.
 
 A **multimedia database** manages media such as images, audio, video and animation along with metadata or derived descriptors. It can store content as large objects or maintain references to external storage. Metadata supports searches by fields such as date, title or author. Feature descriptors or embeddings can support similarity searches, while large audio and video objects can require streaming and substantial storage.
 
 Applications include retrieving medical images by patient and study, searching broadcast archives by metadata and transcripts, cataloging digital-library images, and serving recorded lectures. For example, an archive query can filter videos by date and search their transcripts for “relational algebra.”
 
+**Example design.** A lecture archive records the video ID, course, recording date, storage reference and transcript. Index the course and date fields for exact filters and the transcript for text search. A user can find database lectures containing “relational algebra” and play the matched recording. For image search, the system may rank similar images using extracted features. Media-rich workloads also require capacity planning, bandwidth for delivery and permissions for access to the content.
+
+:::
+
 ### Information retrieval
 
 **2080 Q12(b)**
 
-**Question.** Write a short note on information retrieval.
+::: details Write a short note on information retrieval.
 
 **Information retrieval (IR)** finds documents relevant to a user's information need and often ranks results. An **inverted index** maps terms to postings lists containing document identifiers and possibly term frequencies or positions. For “query optimization,” the system can intersect term postings for Boolean AND, check adjacent positions for an exact phrase, or rank candidate documents with a method such as BM25.
 
@@ -466,4 +505,13 @@ $$
 \mathrm{Recall}=\frac{|\mathrm{Relevant}\cap\mathrm{Retrieved}|}{|\mathrm{Relevant}|}
 $$
 
-If eight of ten retrieved documents are relevant and twenty relevant documents exist, precision is 80% and recall is 40%.
+**Worked evaluation.** If eight of the ten returned documents are relevant, there are two false positives. If the collection contains twenty relevant documents, twelve were missed.
+
+$$
+\mathrm{Precision}=\frac{8}{10}=80\%,\qquad
+\mathrm{Recall}=\frac{8}{20}=40\%
+$$
+
+The result list is mostly relevant, but it finds fewer than half of all relevant documents. Expanding a query can improve recall, while phrase matching or filters may improve precision. Evaluate both measures using the same relevance judgments.
+
+:::

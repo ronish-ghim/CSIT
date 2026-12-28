@@ -321,13 +321,13 @@ Further reading: Elmasri and Navathe, *Fundamentals of Database Systems*, chapte
 
 ## Past-year and model-set questions
 
-Questions are grouped by topic. The labels identify their original paper and question number. Repeated prompts share one answer, and parts spanning different units appear under their respective topics.
+Questions are grouped by topic. The labels identify their original paper and question number. Repeated prompts share one answer, and parts spanning different units appear under their respective topics. Select a question to reveal its answer.
 
 ### EER, specialization and generalization
 
 **Model Set Q1, Q4 · 2080 Q1, Q5 · 2079 Q5**
 
-**Question.** What does EER add to ER modeling? Compare specialization and generalization, and explain aggregation.
+::: details What does EER add to ER modeling? Compare specialization and generalization, and explain aggregation.
 
 The **enhanced entity–relationship model** extends entities, attributes and relationships with subtype hierarchies, inheritance, subtype membership constraints, categories and aggregation. A **category** is a subset of a union of entity types. For example, an Owner may be a Person or a Company.
 
@@ -338,11 +338,17 @@ The **enhanced entity–relationship model** extends entities, attributes and re
 
 **Aggregation** represents a relationship and its participants as a higher-level unit that can participate in another relationship. Suppose Employee works on Project and a Manager monitors a specific assignment. Aggregate Employee–WorksOn–Project and relate Manager to that combination. In relations, an Assignment table with key (EmployeeID, ProjectID) can be referenced by Monitoring.
 
+**What the extensions represent.** A subtype inherits its supertype's identifier and shared properties and can add its own attributes or relationships. Membership constraints specify whether subtypes may overlap and whether every supertype instance must be classified. An Owner category can draw members from Person and Company even when the two entity types have different attributes and keys.
+
+**Worked aggregation.** Suppose employee E7 works on projects P2 and P8. Manager M4 monitors only E7's assignment to P2. Model the monitored object as the assignment identified by $(E7,P2)$. A relationship from Manager to Employee alone would leave the project ambiguous. Store the monitoring association as $\mathrm{Monitoring}(M4,E7,P2)$ with a composite foreign key to Assignment.
+
+:::
+
 ### Supertype, subtype and membership constraints
 
 **2082 Q7–Q9 · 2081 Q4**
 
-**Question.** Explain supertypes and subtypes and distinguish the constraints on specialization and generalization.
+::: details Explain supertypes and subtypes and distinguish the constraints on specialization and generalization.
 
 A **supertype** defines shared attributes and relationships. A **subtype** is a subset whose members inherit those properties and retain the same identity. Engineer inherits EmployeeID and Name from Employee and may add EngineeringGrade.
 
@@ -353,11 +359,15 @@ A **supertype** defines shared attributes and relationships. A **subtype** is a 
 
 These dimensions are independent. An item may be required to be either a Book or a Journal, giving total and disjoint membership. A library member may be a student, staff member, both or neither, giving partial and overlapping membership. Common EER notation uses **d** and **o** for disjointness and overlap, and double and single lines for total and partial completeness.
 
+To apply the two constraints, first count the subtypes an instance can belong to, then check whether zero memberships is allowed. A **total, disjoint** hierarchy requires exactly one membership. A **total, overlapping** hierarchy requires at least one and allows several. For example, if every contributor must be an Author, a Reviewer or both, someone who does both is valid. A contributor in neither subtype is invalid. In a **partial, disjoint** hierarchy, zero or one membership is allowed.
+
+:::
+
 ### Library EER design and relational mapping
 
 **2082 Q11 · 2079 Q1**
 
-**Question.** Design a library EER model with both types of disjointness constraint and mandatory participation. Map it to relations.
+::: details Design a library EER model with disjoint and overlapping hierarchies and mandatory participation. Map it to relations.
 
 Generalize Book and Journal into LibraryItem, sharing ItemID and Title. Every item is exactly one of Book or Journal. Specialize Member into StudentMember and StaffMember, permitting both or neither. Each Loan must reference exactly one Member and one LibraryItem. Each member or item can occur in many loans.
 
@@ -385,18 +395,38 @@ flowchart TD
 
 Each subtype uses its supertype key as both primary and foreign key. The one-to-many loan relationships put foreign keys on Loan, the many side. Both must be non-null to enforce mandatory Loan participation. The Book and Journal foreign keys enforce parent existence. Add a transaction-level constraint or encode the rule in the schema so that each item occurs in exactly one subtype.
 
+**Test the mapping with sample rows.** Insert item 10 into LibraryItem and Book, member 21 into Member and both member subtype tables, and a Loan that refers to item 10 and member 21. The member's dual role is valid because that hierarchy overlaps. Putting item 10 in Journal as well would violate disjointness. Removing its only Book row would violate total specialization. A Loan with a missing member or item violates mandatory participation, which the non-null foreign keys enforce.
+
+:::
+
 ### Primary file organization and hashing
 
 **2081 Q5 · 2080 Q4**
 
-**Question.** Define primary file organization and explain why hashing helps.
+::: details Define primary file organization and explain why hashing helps.
 
 **Primary file organization** determines how records themselves occupy pages. A heap places rows without key order, a sorted file orders by a key, and a hashed file maps keys to buckets. A **hash function** computes a bucket from a key. With $h(k)=k\bmod 10$, both 27 and 37 go to bucket 7. To find key 27, read that bucket and compare actual keys to handle the collision. Overflow pages or bucket splitting can handle growth. Hashing reduces page reads for equality searches when keys are well distributed. Range queries benefit little because adjacent keys may occupy different buckets.
+
+**Worked bucket lookup.** Suppose bucket 7 holds keys 27 and 37. To insert 47, compute $h(47)=7$ and place the record in that bucket if space remains. Otherwise, a static hashed file can add an overflow page. A later lookup for 47 visits bucket 7 and follows its overflow chain if needed. Long overflow chains reduce the advantage of hashing. In extendible or linear hashing, bucket splits help adapt to growth.
+
+:::
 
 ### Indexing and multilevel indexes
 
 **Model Set Q12(a) · 2079 Q4**
 
-**Question.** What is an index, and how does a multilevel index work?
+::: details What is an index, and how does a multilevel index work?
 
 An **index** stores search-key entries that locate matching rows or pages. An ordered OrderDate index can seek to the beginning of a date range and scan the matching keys. Indexes require space and maintenance during writes. A **multilevel index** places an index over pages of the level below it. With 1,000 leaf pages and an ideal fan-out of 100, about ten parent pages and one root suffice. Search follows a root-to-parent-to-leaf path before any separate data-page fetch. A B+ tree maintains balanced levels and links leaves for range scans.
+
+**Example of upper-level entries.** A first-level index spans 1,000 leaf pages. With up to 100 child pointers per internal page, one level above the leaves needs 10 pages, and the next needs one root.
+
+$$
+\left\lceil\frac{1000}{100}\right\rceil=10,
+\qquad
+\left\lceil\frac{10}{100}\right\rceil=1
+$$
+
+At each level the separators narrow the search-key range. For a date range, seek to the first qualifying leaf and follow leaf links while keys are in range. This avoids revisiting the root for every matching row.
+
+:::

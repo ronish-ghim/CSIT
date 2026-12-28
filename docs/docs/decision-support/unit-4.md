@@ -159,11 +159,30 @@ Question sources include the [TU 2079 model paper](https://cdcsit.edu.np/wp-cont
 
 ::: details Explain the structure of an expert system and the roles of the people who interact with it.
 
-An **expert system** uses explicit domain knowledge to make inferences and offer advice in a defined field. The **knowledge base** stores general rules and facts. **Working memory** holds facts about the current case. The **inference engine** matches facts to rules, selects applicable rules and derives conclusions. The **user interface** collects inputs and presents advice. An **explanation facility** shows which evidence and rules support the conclusion, and knowledge acquisition tools help maintain rules.
+An **expert system** is a computer system that applies explicit domain knowledge and inference to diagnose, advise or solve problems in a restricted field.
 
-A **domain expert** supplies and validates expertise. A **knowledge engineer** elicits and encodes it. Developers integrate and maintain the software, and **end users** enter case evidence and interpret recommendations. A project sponsor or manager defines scope and resources where the project requires one.
+```mermaid
+flowchart TD
+    U["User interface"] <--> I["Inference engine"]
+    I <--> K["Knowledge base"]
+    I <--> W["Working memory"]
+    I --> E["Explanation facility"]
+    E --> U
+    A["Knowledge acquisition"] --> K
+```
 
-For printer diagnosis, working memory records that the printer has power and the network test fails. A rule infers a connectivity problem if those facts hold. The explanation identifies both observations so a technician can verify the advice.
+| Component | Function |
+|---|---|
+| Knowledge base | Stores reusable domain facts, rules, cases or relationships. |
+| Working memory | Stores observations and conclusions about the current case. |
+| Inference engine | Matches rules against evidence, selects applicable rules and derives conclusions. |
+| User interface | Accepts case details and presents advice or requests for evidence. |
+| Explanation facility | Shows which facts and rules support a result or why an observation was requested. |
+| Knowledge acquisition | Helps collect, encode, validate and update expertise. |
+
+**Example.** The system records that a printer has power and fails a network test. The inference engine matches a rule that checks both facts and recommends investigating connectivity. The explanation identifies the observations and rule, allowing the technician to review the basis of the advice.
+
+**People involved.** The domain expert supplies and validates expertise. The knowledge engineer elicits exceptions, chooses representations and tests rules. Developers integrate the software and maintain the platform. End users supply case facts and act on recommendations. A project manager coordinates scope and resources, and independent reviewers can validate the system on representative cases.
 
 :::
 
@@ -173,13 +192,18 @@ For printer diagnosis, working memory records that the printer has power and the
 
 ::: details Describe the development life cycle and major sources of error.
 
-1. **Scope and feasibility.** Define the domain, expert availability, case types and criteria for success.
-2. **Knowledge acquisition.** Gather rules, exceptions and representative cases through interviews, records and observation.
-3. **Representation and prototyping.** Encode rules or another suitable representation and run a small set of cases through it.
-4. **Verification and validation.** Verify that the implementation follows the specification and validate recommendations against held-out cases or expert judgments.
-5. **Deployment and maintenance.** Train users, log outcomes and review rules when equipment or policy changes.
+Expert system development converts domain expertise into a maintained knowledge base and checks that its recommendations are suitable for real cases.
 
-**Where errors arise.** Acquisition can miss exceptions or capture conflicting knowledge. Implementation can use inaccurate inputs, mistranslate thresholds or introduce rule cycles and priority conflicts. Testing can overlook important cases, and deployed knowledge may become outdated. For example, encoding a service rule as “temperature above 80” when it should be “80 or above” misses an exact boundary case. Tests at 79, 80 and 81 expose the distinction.
+| Stage | Main activity | Common error and prevention |
+|---|---|---|
+| Identification | Define the problem, users, scope and success criteria. | An overly broad domain makes advice unreliable. Specify supported and out-of-scope cases. |
+| Conceptualization | Elicit concepts, rules and exceptions. | Interviews may miss tacit knowledge. Compare multiple experts and real cases. |
+| Formalization | Select a representation and inference strategy. | Ambiguous terms or conflicting rules can yield inconsistent conclusions. Define terms and trace rules manually. |
+| Implementation | Encode rules and integrate inputs. | Reversed comparisons or incorrect fields can trigger the wrong rule. Test each condition and input mapping. |
+| Testing | Verify operation and validate advice. | Using only familiar cases hides weaknesses. Include independent, missing-data and boundary cases. |
+| Deployment and maintenance | Train users and review cases, outcomes and changes. | Rules can become stale. Assign owners, version changes and repeat regression checks. |
+
+**Verification** asks whether the system implements its rules and specification correctly. **Validation** asks whether it solves the intended problem effectively. For example, encoding “above 80” in place of “80 or above” causes an error at exactly 80. Test 79, 80 and 81 to establish the intended boundary. Also check rule priorities and cycles, and distinguish absent evidence from a known negative finding.
 
 :::
 
@@ -189,14 +213,15 @@ For printer diagnosis, working memory records that the printer has power and the
 
 ::: details What features characterize an expert system, and what are its benefits and limitations?
 
-Expert systems use knowledge from a defined domain, reason from facts about a case and commonly explain their conclusions. Some model uncertainty through certainty factors, probabilities or fuzzy logic. An explicit knowledge base can be inspected and updated independently of much of the inference machinery.
+An **expert system** gives advice within a bounded domain by reasoning over explicitly represented knowledge. Its principal features are a reusable knowledge base, a separate inference mechanism, case-specific working memory and, in many systems, explanations. Some systems represent uncertain evidence using methods such as certainty factors, probabilities or fuzzy memberships when appropriate to the problem.
 
-| Benefit | Limitation |
+| Advantage | Corresponding limitation |
 |---|---|
-| Consistent application of encoded expertise | Incomplete or obsolete rules produce consistently weak advice. |
-| Availability for routine cases | Unfamiliar cases can fall outside its competence. |
-| Explanations can support training and review | Acquiring and maintaining reliable knowledge costs time. |
+| Gives consistent advice for similar cases | Incomplete or outdated rules can produce consistently poor advice. |
+| Makes scarce expertise available for routine consultations | Cases beyond the represented domain may require a human expert. |
+| Preserves knowledge and can explain conclusions | Eliciting, encoding and maintaining tacit knowledge takes time. |
+| Can respond quickly and support training | Advice depends on correct inputs and validated rules. |
 
-For example, a maintenance system can identify common fault patterns consistently. When conflicting sensor readings match no validated case, returning uncertainty and referring the case to a technician is preferable to forcing a diagnosis.
+For example, a printer support system can identify common causes and show the observations behind each recommendation. If the evidence conflicts or no validated rule applies, the system can request more facts or refer the case to a technician.
 
 :::

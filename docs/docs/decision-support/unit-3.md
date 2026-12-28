@@ -198,16 +198,18 @@ Question sources include the [TU 2079 model paper](https://cdcsit.edu.np/wp-cont
 
 ::: details Compare the four DSS types, and distinguish decision-support data from operating data.
 
-| DSS type | Main resource | Example |
+A DSS can be classified by the resource that provides its main decision support. Several types may be combined in one application.
+
+| Type | Primary resource and operation | Example |
 |---|---|---|
-| Data-driven | Integrated data, querying and summaries | Compare monthly regional sales using a warehouse and drill-down. |
-| Model-driven | Mathematical or analytical models | Simulate demand or choose staffing subject to a labor budget. |
-| Knowledge-driven | Rules, cases or other domain knowledge | Recommend likely causes of a machine fault. |
-| Document-driven | Searchable documents and their metadata | Retrieve applicable supplier contracts and policy clauses. |
+| **Data-driven** | Uses structured data, ad hoc queries and multidimensional analysis to compare facts and reveal patterns. | Drill down from regional sales to stores with frequent stockouts. |
+| **Model-driven** | Uses a quantitative model to calculate, simulate or optimize outcomes under specified assumptions. | Calculate the lowest-cost staffing schedule subject to a service target. |
+| **Knowledge-driven** | Applies rules, cases or domain expertise to recommend an action or explain a conclusion. | Recommend a maintenance check from observed machine symptoms. |
+| **Document-driven** | Uses indexes and metadata to retrieve relevant material from documents and other records. | Find the approved purchasing policy and its effective date. |
 
-A supply planner can look up historical demand in a data-driven tool and vary lead time in a model-driven tool. The first retrieves and summarizes evidence. The second computes outcomes under chosen assumptions. One DSS can combine both capabilities.
+A **model-driven** system computes the consequences of candidate values or policies. A **knowledge-driven** system applies expertise to the facts of a case. In maintenance planning, an optimization model schedules technicians within labor limits, while a knowledge-based advisor uses machine symptoms to choose which inspection to recommend.
 
-**Operating data** supports daily transactions and changes frequently at a detailed level. **DSS data** often integrates several sources, retains history and includes summaries suited to analysis. An individual sales receipt is operating data. Monthly revenue by product and region, assembled from receipts, is DSS data.
+**DSS data versus operating data.** Operating data records current business activity in detail and changes with daily transactions. DSS data is organized for analysis and frequently includes historical snapshots, integrated sources and summaries. An individual sales receipt is operating data. Monthly sales by region and product, built from validated receipts across stores, is DSS data. A DSS may still use detailed current data when a decision needs it.
 
 :::
 
@@ -217,16 +219,18 @@ A supply planner can look up historical demand in a data-driven tool and vary le
 
 ::: details Why is a group decision support system useful, and how does it support teams in different time and place arrangements?
 
-A **GDSS** combines collaboration tools with a structured group decision process. Parallel idea entry generates alternatives, facilitated discussion clarifies them, and ranking or voting makes preferences visible. Where suitable, anonymous input can reduce status pressure. The system also records decisions and unresolved disagreements.
+A **group decision support system (GDSS)** is an interactive system that combines communication tools with procedures for a group to develop, evaluate and select alternatives. It supports brainstorming, discussion, ranking, voting and documentation.
 
-| Situation | Example support |
-|---|---|
-| Same time, same place | Meeting-room brainstorming and live voting |
-| Same time, different places | Video meeting with a shared decision board |
-| Different times, same place | Staff on different shifts add evidence to a shared workstation or workspace |
-| Different times, different places | Distributed reviewers post comments and rank proposals before a deadline |
+**Importance.** Parallel input allows members to contribute simultaneously. Anonymous input can reduce status pressure where appropriate. Shared criteria make disagreements visible and a decision record preserves the alternatives, votes and rationale. A facilitator sets the agenda and ensures that voting rules, quorum and tie handling are clear.
 
-For supplier selection, team members submit candidates, agree on criteria, score each bid independently and discuss large score differences before voting. A facilitator should state the voting rule and document minority concerns.
+| Time and place | Support situation | Example |
+|---|---|---|
+| Same time, same place | Synchronous, colocated | A meeting room with shared displays and individual voting devices |
+| Same time, different places | Synchronous, distributed | Live video meeting with a shared scoring board |
+| Different times, same place | Asynchronous, colocated | Successive shifts add evidence to a shared workstation |
+| Different times, different places | Asynchronous, distributed | Remote reviewers add comments and rank proposals before a deadline |
+
+**Example.** A procurement team first agrees on cost, quality and delivery criteria. Members submit and score bids independently. The system displays scores and differences, the facilitator leads discussion of disputed scores, and the group votes under the agreed rule. The record documents the result and its rationale. Measures such as independent scoring and a clear voting rule help manage dominant voices and misleading aggregation.
 
 :::
 
@@ -236,18 +240,22 @@ For supplier selection, team members submit candidates, agree on criteria, score
 
 ::: details Explain the components and request flow of a web-based DSS.
 
-A **web-based DSS** delivers analysis through a browser. A typical architecture divides presentation, decision logic and data management into tiers.
+A **web-based DSS** delivers interactive decision support through a web browser or web interface. A common deployment has separate presentation, application and data tiers.
 
 ```mermaid
 flowchart TD
-    U["Browser interface"] -->|scenario request| A["Application service"]
+    U["Browser interface"] --> A["Application service"]
     A --> M["Model or rule engine"]
     A --> D["Analytical data store"]
 ```
 
-The browser captures inputs and displays outputs. The application service authenticates the user, validates the request, retrieves authorized data and invokes a model or rule engine. The data tier supplies integrated data, and the service returns the result with its assumptions. For example, a planner enters peak demand and a staffing budget, then compares the coverage and cost of feasible schedules. Access controls matter when the DSS serves multiple branches or partner organizations.
+- **Presentation tier.** Captures scenario inputs and displays results, alternatives and explanations.
+- **Application tier.** Authenticates users, validates inputs, enforces decision rules and calls analytical models or a rule engine.
+- **Data tier.** Supplies authorized current and historical data and can retain scenarios, results and audit records.
 
-To build the system, identify the decision and its users, specify input sources and model assumptions, then prototype the browser workflow. Implement the application service, connect the model and data tiers, and test correct results, authorized access and response times before piloting.
+**Request flow.** A planner enters expected demand and a staffing budget. The application validates the inputs, retrieves authorized staffing data, and invokes a scheduling model. It returns feasible schedules with coverage, cost and assumptions. For a long run, it can return a status reference while processing continues.
+
+**Development steps.** Identify decision owners, objectives and constraints. Specify data sources, model capabilities and access roles. Prototype the browser workflow, then connect the application, model and data tiers. Verify model outputs and permissions, evaluate usability and response time, and pilot the system before broader rollout.
 
 :::
 
@@ -257,9 +265,24 @@ To build the system, identify the decision and its users, specify input sources 
 
 ::: details Give examples of data mining tools and techniques, and explain case-based reasoning.
 
-Tools include **Weka**, **Orange** and Python libraries such as **scikit-learn**. Classification predicts categories, regression estimates numeric outcomes, clustering groups similar records, association mining finds co-occurrences and anomaly detection flags unusual patterns.
+**Data mining** uses computational methods to discover useful patterns or build predictive models from data. Tools include Weka, Orange and Python libraries such as scikit-learn.
 
-**Case-based reasoning (CBR)** solves a new problem using similar past cases. **Retrieve** the closest cases using relevant features, **reuse** a prior solution with suitable adaptation, **revise** it after testing, and **retain** the validated outcome for later use. For example, a support system retrieves a prior ticket with the same printer symptoms. The technician adapts the documented fix to the current model, verifies a test print and stores the confirmed resolution. A close match is a starting point, so the result still needs validation.
+| Technique | Purpose | Example |
+|---|---|---|
+| Classification | Predict a category | Classify a support ticket by fault type. |
+| Regression | Estimate a numeric value | Predict repair time. |
+| Clustering | Group similar observations | Identify recurring patterns of equipment failures. |
+| Association mining | Discover items or events that often occur together | Find products frequently purchased together. |
+| Anomaly detection | Identify unusual records | Flag unexpected sensor readings for review. |
+
+**Case-based reasoning (CBR)** uses previously solved cases to guide a new decision. A case typically stores the problem description, solution and known outcome.
+
+1. **Retrieve** a similar past case using relevant features, such as device type and symptoms.
+2. **Reuse** the earlier solution, adapting it to the current device.
+3. **Revise** the solution after checking whether it works. In a printer case, run a test print after applying the fix.
+4. **Retain** the verified new case for future retrieval.
+
+The usefulness of CBR depends on the quality of the case library and the similarity criteria. Similar symptoms can have different causes, so the proposed solution must be verified.
 
 :::
 
@@ -269,14 +292,24 @@ Tools include **Weka**, **Orange** and Python libraries such as **scikit-learn**
 
 ::: details How can you evaluate whether a DSS project succeeded?
 
-Define outcome measures before deployment, record a baseline and compare it with a representative pilot. Check technical correctness, response time, usability, adoption, operating cost and decision outcomes. Use representative historical cases to check model accuracy, observe users completing real tasks, and review actual outcomes against comparable conditions.
+A **DSS project evaluation** determines whether the delivered system performs correctly, fits users' work and improves the decisions it was designed to support. Define the evaluation criteria and collect a baseline before rollout.
 
-**Worked pilot result.** Median planning time falls from 30 to 18 minutes.
+| Dimension | Evidence |
+|---|---|
+| Technical performance | Verify calculations against known cases, data freshness and response times. |
+| Usability and adoption | Observe task completion, errors and regular use by intended users. |
+| Decision quality | Compare service levels, forecast errors, infeasible choices or overrides with the baseline. |
+| Costs and benefits | Include development, training and maintenance costs. Compare them with measured benefits over the same period. |
+| Unintended effects | Review security, privacy, biased outcomes and process bottlenecks. |
+
+Pilot the DSS with representative users and cases. Where possible, compare with another group or account for differences such as seasonality.
+
+**Example.** Median planning time falls from 30 to 18 minutes.
 
 $$
 \text{Time reduction}=\frac{30-18}{30}\times100\%=40\%
 $$
 
-**Interpret the result.** Also check service levels and planning errors so faster work does not conceal worse decisions. Record training and maintenance costs and decide whether to revise, expand or stop the system.
+The system saves time. Check service levels and error rates to determine whether it also maintains or improves decision quality. Report assumptions and operating costs when recommending revision, expansion or discontinuation.
 
 :::
