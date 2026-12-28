@@ -32,12 +32,20 @@ flowchart TD
     A["Knowledge acquisition and review"] --> K
 ```
 
-- The **knowledge base** stores general domain concepts, facts, rules or cases.
-- **Working memory** stores observed and derived facts for a particular consultation.
+| Component | Role during a consultation |
+|---|---|
+| **Knowledge base** | Stores reusable domain concepts, facts, rules or cases. |
+| **Working memory** | Holds observed and derived facts for the current case. |
+| **Inference engine** | Matches evidence to rules, selects eligible rules and derives conclusions. |
+| **Explanation facility** | Shows how a conclusion was reached or why the system asks for an observation. |
+| **Knowledge acquisition subsystem** | Supports collection, encoding, review and revision of expert knowledge. |
+| **User interface** | Collects user input and presents advice. It can also accept evidence from connected systems. |
 
-The **inference engine** matches conditions, selects applicable rules and derives conclusions. The **explanation facility** answers how a conclusion was derived and why an observation is requested. The **knowledge acquisition subsystem** supports collecting, encoding, reviewing and revising expert knowledge. The **user interface** mediates the consultation and can receive evidence from connected systems.
+### Who does what?
 
-The **domain expert** supplies and validates domain knowledge. The **knowledge engineer** elicits concepts and exceptions, chooses representations and tests rule behavior. A developer integrates the system and manages the technical platform. **End users** supply case context and use the advice. Independent reviewers or test users can assess correctness and identify omissions.
+- **Domain expert and knowledge engineer.** The expert supplies and validates domain knowledge. The knowledge engineer elicits concepts and exceptions, chooses representations and tests rule behavior.
+- **Developer and end users.** The developer integrates and maintains the system. End users supply case context and interpret the advice.
+- **Independent reviewers.** Reviewers or test users assess correctness and identify omissions.
 
 Separate responsibility for the technical implementation from approval of the underlying knowledge. Users should know who to consult when a system cannot establish a conclusion.
 
@@ -50,6 +58,8 @@ Separate responsibility for the technical implementation from approval of the un
 | Semantic networks | Use nodes and labeled relationships | A device can be a type of printer and share inherited properties. |
 | Cases | Store prior problems and resolutions for similarity-based reuse | Adapting the closest maintenance case requires compatible conditions. |
 | Logic | Use formal facts and predicates | Offers explicit inference semantics with a suitable logic language. |
+
+### Reason from facts or from a goal
 
 **Forward chaining** is data-driven. It begins with available facts, identifies matching rules, picks one, changes working memory and repeats until no rule applies or a stopping condition is reached.
 
@@ -67,9 +77,15 @@ Initial facts are device_powered, queue_paused and connection_ok. The policy has
 | R2 | blocked_queue AND connection_ok | recommend_resume_queue |
 | R3 | device_powered AND network_unreachable | recommend_check_network |
 
-Forward chaining applies R1, adds blocked_queue, then applies R2 and returns recommend_resume_queue. R3 never fires because network_unreachable is absent. Backward chaining begins with recommend_resume_queue, reduces it to R2’s premises, proves connection_ok from memory and blocked_queue through R1, then establishes the original goal.
+**Forward chaining starts with the facts.**
 
-“Why ask whether the queue is paused?” R1 needs the observation to establish a premise of R2. “How was the recommendation reached?” Show the original facts and the R1–R2 chain. If connection_ok is unknown, ask the user or withhold the recommendation pending investigation.
+1. R1 matches because the device has power and the queue is paused. Add the blocked-queue fact to working memory.
+2. R2 now matches the blocked queue and the working connection. Recommend resuming the queue.
+3. R3 stays inactive because no fact establishes that the network is unreachable.
+
+**Backward chaining starts with a goal.** To prove the resume recommendation, select R2. Its connection premise is already in working memory. To establish the blocked-queue premise, use R1 and check for power and a paused queue. Once both premises of R2 are established, the goal follows.
+
+**What the explanation facility shows.** If the system asks whether the queue is paused, that observation supports R1, which supplies a premise for R2. To explain a completed recommendation, show the original facts and the R1–R2 chain. If the connection is unknown, request that evidence or withhold the recommendation pending investigation.
 
 The following small CLIPS example represents the same forward-chaining trace. Load it in CLIPS, run reset and run, and inspect the asserted facts.
 
@@ -133,15 +149,15 @@ Rule coverage, reachability, contradiction checks, benchmark cases and review of
 
 ## Past-year and model-set questions
 
-These paraphrased questions are grouped by topic. Labels identify the original question numbers.
+These paraphrased questions are grouped by topic. Labels identify the original question numbers. Select a question to reveal its answer.
 
-Sources: [TU 2079 model paper](https://cdcsit.edu.np/wp-content/uploads/2022/07/B.Sc_.-CSIT-8th-Sem-Model-Questions.pdf#page=8) and [2080 paper transcribed by Hamro CSIT](https://hamrocsit.com/semester/eight/decision-support-system-and-expert-system/question-bank/) and [2082 paper transcribed by CSIT Notes](https://csitnotes.com/eighth-semester/decision-support-system-and-expert-system/past-questions/2082).
+Question sources include the [TU 2079 model paper](https://cdcsit.edu.np/wp-content/uploads/2022/07/B.Sc_.-CSIT-8th-Sem-Model-Questions.pdf#page=8) and [2080 paper transcribed by Hamro CSIT](https://hamrocsit.com/semester/eight/decision-support-system-and-expert-system/question-bank/) and the [2082 paper transcribed by CSIT Notes](https://csitnotes.com/eighth-semester/decision-support-system-and-expert-system/past-questions/2082).
 
 ### Expert system architecture and people
 
 **2079 Model Q8 · 2080 Q11**
 
-**Question.** Explain the structure of an expert system and the roles of the people who interact with it.
+::: details Explain the structure of an expert system and the roles of the people who interact with it.
 
 An **expert system** uses explicit domain knowledge to make inferences and offer advice in a defined field. The **knowledge base** stores general rules and facts. **Working memory** holds facts about the current case. The **inference engine** matches facts to rules, selects applicable rules and derives conclusions. The **user interface** collects inputs and presents advice. An **explanation facility** shows which evidence and rules support the conclusion, and knowledge acquisition tools help maintain rules.
 
@@ -149,11 +165,13 @@ A **domain expert** supplies and validates expertise. A **knowledge engineer** e
 
 For printer diagnosis, working memory records that the printer has power and the network test fails. A rule infers a connectivity problem if those facts hold. The explanation identifies both observations so a technician can verify the advice.
 
+:::
+
 ### Expert system development life cycle and errors
 
 **2079 Model Q11 · 2080 Q8 · 2082 Q11**
 
-**Question.** Describe the development life cycle and major sources of error.
+::: details Describe the development life cycle and major sources of error.
 
 1. **Scope and feasibility.** Define the domain, expert availability, case types and criteria for success.
 2. **Knowledge acquisition.** Gather rules, exceptions and representative cases through interviews, records and observation.
@@ -161,13 +179,15 @@ For printer diagnosis, working memory records that the printer has power and the
 4. **Verification and validation.** Verify that the implementation follows the specification and validate recommendations against held-out cases or expert judgments.
 5. **Deployment and maintenance.** Train users, log outcomes and review rules when equipment or policy changes.
 
-Errors can come from incomplete or conflicting expert knowledge, inaccurate case inputs, mistranslated thresholds, missing exceptions, rule priority or cycles, weak test coverage and outdated knowledge. For example, encoding a service rule as “temperature above 80” when it should be “80 or above” misses an exact boundary case. Tests at 79, 80 and 81 expose the distinction.
+**Where errors arise.** Acquisition can miss exceptions or capture conflicting knowledge. Implementation can use inaccurate inputs, mistranslate thresholds or introduce rule cycles and priority conflicts. Testing can overlook important cases, and deployed knowledge may become outdated. For example, encoding a service rule as “temperature above 80” when it should be “80 or above” misses an exact boundary case. Tests at 79, 80 and 81 expose the distinction.
+
+:::
 
 ### Expert system features, advantages and limitations
 
 **2082 Q4, Q9**
 
-**Question.** What features characterize an expert system, and what are its benefits and limitations?
+::: details What features characterize an expert system, and what are its benefits and limitations?
 
 Expert systems use knowledge from a defined domain, reason from facts about a case and commonly explain their conclusions. Some model uncertainty through certainty factors, probabilities or fuzzy logic. An explicit knowledge base can be inspected and updated independently of much of the inference machinery.
 
@@ -178,3 +198,5 @@ Expert systems use knowledge from a defined domain, reason from facts about a ca
 | Explanations can support training and review | Acquiring and maintaining reliable knowledge costs time. |
 
 For example, a maintenance system can identify common fault patterns consistently. When conflicting sensor readings match no validated case, returning uncertainty and referring the case to a technician is preferable to forcing a diagnosis.
+
+:::

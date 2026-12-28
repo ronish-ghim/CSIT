@@ -4,26 +4,35 @@
 
 ## Supporting business decisions
 
-- A **decision** is a commitment to a course of action among alternatives.
-- **Decision making** includes identifying a problem or opportunity, establishing objectives, designing alternatives, judging consequences, selecting a course, and monitoring results.
-- A **Decision Support System (DSS)** is an interactive computer-based system that helps people formulate problems, analyze evidence, compare alternatives or apply expert knowledge.
+### Decisions, decision making and decision support
 
-Managers set objectives, judge assumptions and are accountable for actions. Particular routine actions may be automated within rules set by the organization.
+A **decision** is a commitment to a course of action chosen from alternatives. **Decision making** involves identifying a problem or opportunity, setting objectives, developing alternatives, evaluating consequences, choosing an action and monitoring the results.
 
-A **model** is a purposeful representation of a decision situation. A budget worksheet can show how earnings respond to cost changes by representing revenue as:
+A **decision support system (DSS)** is an interactive computer-based system that helps people frame a problem, analyze evidence, compare alternatives or apply expert knowledge. Managers set objectives, judge assumptions and remain accountable for their choices. Organizations can automate routine actions under approved rules.
+
+### Working with models and scenarios
+
+A **model** is a simplified representation of a decision situation. For example, a budget model estimates revenue from the selling price per unit and the number of units expected to sell.
 
 $$
-\text{price}\times\text{demand}
+\text{Revenue}=\text{Price per unit}\times\text{Expected units sold}
 $$
 
-- A **scenario** is a coherent set of assumptions, for example lower demand and longer supplier lead time.
-- **What-if analysis** evaluates a specified change.
+A **scenario** is a coherent set of assumptions. A retailer might examine lower demand and longer supplier lead times together. Once a baseline is defined, the same model can answer different questions.
 
-**Sensitivity analysis** varies inputs across a range to see which assumptions drive results. **Goal seeking** works backward from a required result to an input value. Decision support can improve visibility and calculation while still reflecting biased data, omitted alternatives or incorrect assumptions.
+| Analysis | Question it answers | Worked example |
+|---|---|---|
+| **What-if analysis** | What result follows from a specified change? | At Rs. 500 per unit, selling 800 units produces Rs. 400,000 in revenue. |
+| **Sensitivity analysis** | How does the result respond as an input varies? | At Rs. 500 per unit, demand from 800 to 1,000 units produces revenue from Rs. 400,000 to Rs. 500,000. |
+| **Goal seeking** | What input is needed to reach a target? | A revenue target of Rs. 450,000 at Rs. 500 per unit requires 900 sales. |
+
+A DSS makes assumptions and calculations easier to inspect. Biased data, missing alternatives or unrealistic assumptions can still lead to poor advice.
 
 ### Historical development
 
-Early model-based DSS in the late 1960s and 1970s emphasized interactive analysis for managerial problems. Spreadsheets and financial planning tools made models accessible to managers in the 1980s. Group systems added electronic meeting support. Later executive information systems, data warehouses and business intelligence supported broader use of organizational data. Web delivery enabled wider access and interorganizational decision support.
+- **Late 1960s and 1970s.** Early model-based DSS gave managers interactive tools for analyzing decisions.
+- **1980s.** Spreadsheets and financial planning tools made models more accessible. Group systems added electronic meeting support.
+- **Later developments.** Executive information systems, data warehouses and business intelligence widened access to organizational data. Web delivery extended decision support across locations and organizations.
 
 Knowledge-based, spatial and analytics systems developed alongside these approaches. The stages overlap and a current system may combine several generations of ideas.
 
@@ -53,13 +62,16 @@ A TPS answers what happened and maintains operational state. A DSS can combine t
 
 A general DSS generator such as a spreadsheet package or groupware toolkit supplies components for building applications; a **specific DSS** is the completed interactive application for a defined decision or set of decisions.
 
-### DSS framework and building process
+### DSS components and how they work together
 
-**Data management** acquires, validates, stores and retrieves decision data. **Model management** stores models, assumptions, versions and execution services. **Knowledge management** can add rules, cases, heuristics or guidance.
+| Component | Responsibility | Replenishment example |
+|---|---|---|
+| **Data management** | Acquire, validate, store and retrieve data and its definitions. | Retrieve sales, stock and delivery records. |
+| **Model management** | Store and run models and track their versions and assumptions. | Estimate stockout risk under alternative order quantities. |
+| **Knowledge management**, where needed | Supply rules, cases or guidance. | Flag an order below the supplier's minimum. |
+| **Dialogue management** | Let users enter inputs and inspect assumptions and results. | Change lead time and compare the result with the baseline. |
 
-**Dialogue management** provides the interaction between users and those facilities. Multiple functions can live in one tool or be separate services. Infrastructure supplies computing, networks, storage, integration and security. Sponsor support, perceived usefulness, work fit, user experience and training shape use.
-
-Use changes the decision process, which may improve or worsen outcomes depending on how the system is designed and applied.
+These components can run in one application or as separate services. Infrastructure provides computing, networking, storage, integration and security. Sponsor support, training and fit with users' work affect adoption. Track the quality and outcomes of decisions to evaluate the system's effect.
 
 ```mermaid
 flowchart TD
@@ -70,15 +82,20 @@ flowchart TD
     B --> F["Decision and feedback"]
 ```
 
-To build a DSS, identify the decision owner and the recurring question. Determine essential inputs, constraints and alternatives. Design comparative or advisory output, select a prototype platform, test it on historical or representative cases, and revise with users. Choose between custom delivery, configuring a package, or blending both by comparing decision fit, interoperability, skills, time and lifecycle cost.
+### Building a DSS
 
-A DSS may rely on human inputs such as risk tolerance and context unavailable in transaction data.
+1. **Define the decision.** Identify the owner, recurring question and objective.
+2. **Specify requirements.** Document inputs, constraints and alternatives. Gather context such as the manager's tolerance for risk.
+3. **Prototype the interaction.** Show how users will compare options or inspect advice. Evaluate custom development, package configuration or a combination using decision fit, interoperability, skills, time and lifecycle cost.
+4. **Test and revise.** Use historical or representative cases to check calculations and how users interpret the results.
 
 ## Gaining competitive advantage
 
 A **strategic information system** affects business strategy, capabilities or relationships. DSS may reduce cost by improving inventory allocation, differentiate service through earlier problem resolution, focus resources on a chosen segment, or integrate suppliers and customers into planning.
 
 The lecture’s heuristic asks whether a DSS is used, contributes a distinctive organizational capability and can sustain the advantage over meaningful time. Its references to proprietary resources and a multi-year horizon are criteria for discussion. Competitors can copy software while still finding process knowledge, trustworthy proprietary data, supplier relationships or continual improvement hard to reproduce.
+
+### Strategic Impact Grid
 
 The **Strategic Impact Grid** compares the operational impact of existing systems with the strategic impact expected from new systems.
 
@@ -87,19 +104,42 @@ The **Strategic Impact Grid** compares the operational impact of existing system
 | High | **Factory:** keep essential operations reliable, such as a legacy settlement platform | **Strategic:** reliability and ongoing innovation both matter, such as an online marketplace investing in personalized offers |
 | Low | **Support:** use IT for routine assistance with limited strategic dependence | **Turnaround:** invest in IT to change capabilities, such as a local wholesaler building digital ordering |
 
-Technology trends include network access, web services, mobile data capture, low-cost storage, visualization, simulation and parallel analytics. Translate each trend into an opportunity and a risk. Faster supplier data can improve replenishment, but stale feeds can create mistaken confidence.
+### Technology trends and strategic examples
 
-Lecture examples include Frito-Lay’s field data collection, L.L.Bean’s telemarketing allocation, Lockheed-Georgia’s executive reporting, and Walmart’s supplier access to sales data through Retail Link. In an exam, explain the mechanism of advantage as well as naming a case.
+Network access, web services and mobile data capture can shorten the time between events and decisions. Low-cost storage supports historical comparisons. Visualization, simulation and parallel analytics help users explore data and scenarios. Faster supplier data can improve replenishment, while a stale feed can lead users to act on outdated inventory figures.
+
+| Lecture example | Mechanism of advantage |
+|---|---|
+| **Frito-Lay** | Field data collection makes store-level conditions visible sooner. |
+| **L.L.Bean** | Telemarketing allocation uses expected demand to match staffing to call volumes. |
+| **Lockheed-Georgia** | Executive reporting brings performance information together for management review. |
+| **Walmart Retail Link** | Supplier access to sales data helps coordinate replenishment. |
+
+### Information systems planning, benefits and adoption
 
 **Information systems planning** connects an opportunity to business objectives, capabilities and governance. Establish a baseline, identify stakeholders, prioritize projects by likely impact and feasibility, and design a pilot before broad rollout. Track benefits such as shorter decision time, fewer stockouts, or better allocation.
 
-Assess risks from inaccurate inputs, security, overreliance, shifting incentives, privacy and the cost of sustaining the system. Resistance may reflect insufficient training, fear of status loss, lack of fit, or legitimate doubt about data or model quality. Provide explanations, support overrides, involve decision makers, and measure use and outcomes.
+A useful DSS can shorten analysis, make assumptions visible and improve coordination. Its value depends on the quality of its inputs, models and use.
+
+- **Data and model risks.** Inaccurate inputs, outdated assumptions and overreliance can undermine decisions. Show data age and assumptions, and support overrides.
+- **Organizational risks.** Security, privacy, changing incentives and ongoing costs affect whether the system remains viable.
+- **Resistance to use.** Users may need training, fear losing authority or have valid concerns about fit and model quality. Involve them in testing, explain results and measure both adoption and outcomes.
 
 ## Business decision process
 
-Managerial decisions range from **strategic planning** and capital allocation, through **management control** of resources, to **operational control** and daily performance. A **structured decision** follows a defined procedure. A **semi-structured decision** has computable parts and judgment-dependent parts. An **unstructured decision** has no complete predefined procedure. Level and structure are independent. An operational decision can become unstructured during a disruption.
+### Managerial levels and decision structure
 
-Users may interact directly, request analysis from a specialist, or consume reports. Design access around their tasks.
+**Strategic planning** sets long-term direction, **management control** monitors performance and allocates resources, and **operational control** concerns daily execution. The **Gorry–Scott Morton framework** considers managerial level and decision structure as independent dimensions.
+
+| Decision structure | Meaning | Example |
+|---|---|---|
+| **Structured** | A defined procedure specifies how to decide. | Reorder whenever stock drops below an approved threshold. |
+| **Semi-structured** | Some steps are computable and others require judgment. | Use a forecast to calculate staffing, then adjust for an event. |
+| **Unstructured** | No complete procedure determines the decision. | Decide how to respond to an unfamiliar supply disruption. |
+
+A disruption can make an operational decision unstructured. Users can interact directly, ask an analyst to run the model or receive reports. Design access around what each user needs to do.
+
+### Simon's decision-making phases
 
 | Phase | Activity | DSS contribution |
 |---|---|---|
@@ -110,37 +150,55 @@ Users may interact directly, request analysis from a specialist, or consume repo
 
 Simon’s framework is commonly taught through intelligence, design and choice, with implementation and monitoring included in applied treatments. Phases can recur. New information during choice can send the analyst back to redesign.
 
+### Decision context and limits on judgment
+
 - **Bounded rationality** describes decision making under constraints on information, attention and time.
 - **Satisficing** means selecting an alternative that meets an agreed threshold when exhaustive optimization is impractical.
 
-Under **certainty** each alternative has known outcomes, under **risk** meaningful probabilities are available, and under **uncertainty** probabilities are unavailable or unreliable. Organizational goals, incentives and resources form the internal context. Suppliers, policy, competitors and demand form the external context.
+| Decision context | What is known |
+|---|---|
+| **Certainty** | The outcome of each alternative is known. |
+| **Risk** | Meaningful probabilities can be assigned to possible outcomes. |
+| **Uncertainty** | Those probabilities are unavailable or unreliable. |
+
+Consider internal goals, incentives and resources alongside suppliers, policy, competitors and demand.
 
 ### Worked example: a retailer redesigns replenishment
 
-Two investments have the following monthly net payoffs in thousands of rupees. A small buffer stock yields 60 in normal demand and 45 in a surge. An expanded stock position yields 35 in normal demand and 120 in a surge. Estimate the surge probability at 0.30.
+A retailer is choosing between a small inventory buffer and expanded stock. The table gives monthly net payoffs in **thousands of rupees**. If the probability of a demand surge is $0.30$, normal demand has probability $0.70$.
 
-| Plan | Calculation | Expected payoff |
-|---|---|---:|
-| Small buffer | 0.70 × 60 + 0.30 × 45 | 55.5 |
-| Expanded stock | 0.70 × 35 + 0.30 × 120 | 60.5 |
+| Plan | Normal demand | Surge | Expected payoff at $p=0.30$ |
+|---|---:|---:|---:|
+| Small buffer | 60 | 45 | $0.70(60)+0.30(45)=55.5$ |
+| Expanded stock | 35 | 120 | $0.70(35)+0.30(120)=60.5$ |
 
-Let $p$ be the surge probability. The expected payoffs are:
+**1. Compare expected payoffs.** Weight each possible payoff by its probability and add the results. Expanded stock leads at the current estimate.
+
+**2. Find the switching point.** Let $p$ be the surge probability and $1-p$ the normal-demand probability.
 
 $$
 \begin{aligned}
-\text{Small buffer} &= 60-15p \\
-\text{Expanded stock} &= 35+85p
+\text{Small buffer} &= 60(1-p)+45p = 60-15p\\
+\text{Expanded stock} &= 35(1-p)+120p = 35+85p
 \end{aligned}
 $$
 
-The alternatives tie at $p=0.25$. Above that value the expanded plan has the greater expected payoff. A risk-averse manager can still prefer a smaller maximum downside. An operational stock ceiling can exclude one plan regardless of expected value.
+$$
+60-15p = 35+85p \quad\Longrightarrow\quad p=0.25
+$$
 
-The DSS should surface the threshold and constraints rather than just return a rank.
+Above $0.25$, expanded stock has the higher expected payoff. Below $0.25$, the small buffer leads. At $0.25$, they tie.
 
-- - **Intelligence.** Confirm that repeated shortages are real and relevant.
-- **Design.** Combine sales, lead time and inventory records and generate feasible options.
-- **Choice.** Review expected payoffs and sensitivity with the manager.
-- **Implementation.** Pilot the policy, review weekly exceptions, and compare service rate and holding cost with the baseline.
+**3. Check downside and feasibility.** The small buffer has the better worst-case payoff in this model, 45 compared with 35, so a risk-averse manager may prefer it. A storage limit could also rule out expanded stock. A DSS should show these trade-offs alongside the expected payoffs.
+
+**Connect the example to Simon's phases.**
+
+- **Intelligence.** Confirm the shortages and determine their effects.
+- **Design.** Combine sales, lead-time and inventory records to develop feasible plans.
+- **Choice.** Compare expected payoff, downside and sensitivity with the manager.
+- **Implementation and review.** Pilot the chosen policy and track service rate and holding cost against the baseline.
+
+### Good decisions and process redesign
 
 A good decision uses a sound process with evidence available at the time. A favorable outcome can occur by chance and a sound choice can have an unfavorable outcome.
 
@@ -158,15 +216,15 @@ A good decision uses a sound process with evidence available at the time. A favo
 
 ## Past-year and model-set questions
 
-These paraphrased questions are grouped by topic. Labels identify the original question numbers.
+These paraphrased questions are grouped by topic. Labels identify the original question numbers. Select a question to reveal its answer.
 
-Sources: [TU 2079 model paper](https://cdcsit.edu.np/wp-content/uploads/2022/07/B.Sc_.-CSIT-8th-Sem-Model-Questions.pdf#page=8) and [2080 paper transcribed by Hamro CSIT](https://hamrocsit.com/semester/eight/decision-support-system-and-expert-system/question-bank/) and [2082 paper transcribed by CSIT Notes](https://csitnotes.com/eighth-semester/decision-support-system-and-expert-system/past-questions/2082).
+Question sources include the [TU 2079 model paper](https://cdcsit.edu.np/wp-content/uploads/2022/07/B.Sc_.-CSIT-8th-Sem-Model-Questions.pdf#page=8) and [2080 paper transcribed by Hamro CSIT](https://hamrocsit.com/semester/eight/decision-support-system-and-expert-system/question-bank/) and the [2082 paper transcribed by CSIT Notes](https://csitnotes.com/eighth-semester/decision-support-system-and-expert-system/past-questions/2082).
 
 ### DSS framework, purpose and decision structure
 
 **2079 Model Q1 · 2080 Q4–Q5**
 
-**Question.** Explain the DSS framework, its main characteristics and how it supports decisions of varying structure.
+::: details Explain the DSS framework, its main characteristics and how it supports decisions of varying structure.
 
 A **decision support system (DSS)** is an interactive information system that helps a person or group make a decision using relevant data, models, documents, knowledge or collaboration tools. A DSS is particularly useful when some steps can be analyzed systematically but the decision also requires judgment.
 
@@ -180,11 +238,13 @@ In the **Gorry–Scott Morton framework**, decision structure is one dimension a
 
 A DSS typically combines a **data subsystem**, a **model subsystem**, a **user interface** and, where applicable, a **knowledge subsystem**. The interface gives users access to evidence and assumptions, lets them run what-if analyses and supports comparison of alternatives. For a staffing decision, a manager spots a shortage during **intelligence**, builds schedules during **design**, selects an alternative during **choice** and monitors waiting times after **implementation**.
 
+:::
+
 ### DSS versus transaction processing
 
 **2079 Model Q4 · 2082 Q6**
 
-**Question.** Distinguish a DSS from a transaction processing system (TPS).
+::: details Distinguish a DSS from a transaction processing system (TPS).
 
 | Dimension | TPS | DSS |
 |---|---|---|
@@ -195,11 +255,13 @@ A DSS typically combines a **data subsystem**, a **model subsystem**, a **user i
 
 A TPS can supply the source data for a DSS. A manager can use those records to test an ordering policy, then use the TPS to record approved purchases.
 
+:::
+
 ### Strategic impact grid and executive DSS
 
 **2079 Model Q5, Q12(b)**
 
-**Question.** Explain the strategic impact grid and describe executive DSS.
+::: details Explain the strategic impact grid and describe executive DSS.
 
 The **strategic impact grid** classifies information systems by how strongly the organization depends on them today and how much it expects them to contribute in the future.
 
@@ -212,11 +274,13 @@ The **strategic impact grid** classifies information systems by how strongly the
 
 An **executive DSS** gives senior managers quick access to indicators, trends, exceptions and external information to support strategic decisions. For example, an executive sees that delivery performance fell from 95% to 88%, drills down by region and uses the results to decide where to investigate.
 
+:::
+
 ### Good decisions and the decision-making process
 
 **2082 Q1**
 
-**Question.** What makes a decision good, and how do the decision-making stages help produce one?
+::: details What makes a decision good, and how do the decision-making stages help produce one?
 
 A good decision has a clear objective, considers feasible alternatives, draws on relevant evidence and makes uncertainty and trade-offs explicit. It is timely, implementable and reviewable. Decision quality depends on the evidence and reasoning available at the time. Outcomes also depend on events the decision maker cannot control.
 
@@ -226,3 +290,5 @@ For example, a store manager aims to cut stockouts without exceeding shelf capac
 2. **Design.** Compare larger orders with more frequent deliveries. Estimate shortage risk, space use and cost.
 3. **Choice.** Select the feasible option that best meets the objective and record the assumptions behind it.
 4. **Implementation and review.** Pilot the policy, monitor fill rate and storage usage, and revisit it if conditions change.
+
+:::

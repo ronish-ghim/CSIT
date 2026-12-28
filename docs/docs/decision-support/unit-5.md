@@ -24,6 +24,8 @@ A crisp set has membership 0 or 1.
 
 A **linguistic variable** is a variable described by terms such as low, medium and high, each modeled by a fuzzy set on its domain. A membership degree is relative to a declared set and context. The memberships of a reading in several sets need not sum to 1.
 
+### Membership function shapes
+
 A **triangular** membership function increases linearly from its left endpoint a to its peak b, then decreases linearly to its right endpoint c. For $a<b<c$, membership is zero outside the interval and rises and falls linearly inside it:
 
 $$
@@ -39,6 +41,8 @@ $$
 - A **Gaussian** uses a smooth bell with center and width.
 - Shoulder functions can cover extreme portions of the input domain.
 - The **support** is the set of values with positive membership, the **core** is where membership is 1, and the **α-cut** for α > 0 collects values whose membership is at least α.
+
+### Operations on fuzzy sets
 
 | Operation | Common fuzzy definition | If μA(x) = 0.7 and μB(x) = 0.4 |
 |---|---|---:|
@@ -58,7 +62,7 @@ Its 0.5-cut is [22.5,30], using the points where each slope meets membership 0.5
 
 ## Fuzzy rules and approximate reasoning
 
-A **fuzzy rule** has an antecedent and consequent, for example “IF temperature is warm AND humidity is high, THEN fan speed is moderate.” The antecedent evaluates membership for the observed input, and its combined degree is the rule’s **firing strength**. In an ordinary modus ponens argument, an established antecedent supports its implied conclusion.
+A **fuzzy rule** has an **antecedent**, the IF condition, and a **consequent**, the THEN conclusion, for example “IF temperature is warm AND humidity is high, THEN fan speed is moderate.” The antecedent evaluates membership for the observed input, and its combined degree is the rule’s **firing strength**. In an ordinary modus ponens argument, an established antecedent supports its implied conclusion.
 
 In **generalized fuzzy modus ponens**, an observation A′ approximating a rule’s fuzzy antecedent A can produce a modified consequent B′. The specific output depends on the membership, connectives and implication rule.
 
@@ -91,13 +95,22 @@ flowchart TD
 | Takagi–Sugeno or TSK | A constant or function of the inputs | Compute a firing-strength weighted average of rule outputs in the common normalized form |
 | Tsukamoto, supplementary | A consequent set with a monotonic membership function | Solve a crisp consequent per rule at its firing strength, then combine by weighted average |
 
-**Centroid** returns the center of area of the aggregated fuzzy set. For samples on a uniformly spaced grid it can be approximated by
+### Converting fuzzy outputs to numbers
+
+**Defuzzification** converts an aggregated fuzzy output set into a crisp number. The **centroid** method returns its center of area. For samples on a uniformly spaced grid it can be approximated by
 
 $$
 \frac{\sum_i z_i\mu(z_i)}{\sum_i\mu(z_i)}.
 $$
 
-For a continuous set it is the corresponding ratio of integrals. **Bisector** finds a point splitting the aggregate area into equal parts. **Mean of maxima** averages locations attaining the maximum membership.
+For a continuous aggregate with membership function $\mu_{\mathrm{agg}}$, integrate over the output domain.
+
+$$
+z^*=\frac{\int z\,\mu_{\mathrm{agg}}(z)\,dz}
+          {\int \mu_{\mathrm{agg}}(z)\,dz}
+$$
+
+**Bisector** finds a point splitting the aggregate area into equal parts. **Mean of maxima** averages locations attaining the maximum membership.
 
 These can produce different results for an asymmetric aggregate.
 
@@ -116,9 +129,15 @@ At 29 °C their memberships are 0.6 and 0.4 respectively. Assume no other rule f
 | R1 | Warm AND High humidity | min(0.6,0.7) = 0.6 | Moderate (5,25,45) |
 | R2 | Hot AND High humidity | min(0.4,0.7) = 0.4 | Fast (55,75,95) |
 
-Clip Moderate at 0.6 and Fast at 0.4, then aggregate by maximum. These example output supports are disjoint, so the area of the aggregate is the sum of the two clipped areas. For a symmetric unit-height triangle with half-width 20, clipping at height h gives area $20(2h-h^2)$ by subtracting the top similar triangle.
+**1. Clip and combine the rule outputs.** Clip Moderate at 0.6 and Fast at 0.4, then take the pointwise maximum. Their supports are disjoint, so their areas can be added.
 
-The clipped areas are 16.8 and 12.8, and their centroids stay at 25 and 75 by symmetry. The exact aggregate centroid for this design is
+**2. Find each clipped area.** Each original triangle has height 1 and half-width 20, so its area is 20. Clipping it at height $h$ removes a similar triangle whose width and height are each scaled by $1-h$.
+
+$$
+A(h)=20-20(1-h)^2=20(2h-h^2)
+$$
+
+**3. Compute the combined centroid.** Substitute $h=0.6$ and $h=0.4$ to obtain areas 16.8 and 12.8. The shapes remain symmetric about 25 and 75, respectively. Weight each center by its clipped area.
 
 $$
 z^* = \frac{16.8(25)+12.8(75)}{16.8+12.8}
@@ -129,13 +148,13 @@ In an overlapping case, partition the output axis at changes in the pointwise ma
 
 ### Worked example: zero-order and first-order Sugeno
 
-Keep the same input sets and firing strengths. Assign zero-order consequents 25 and 75. The weighted output is
+**Zero-order Sugeno.** Keep the same firing strengths, 0.6 and 0.4, and use constant outputs of 25% and 75%. Multiply each output by its firing strength and divide by the sum of the strengths.
 
 $$
 \frac{0.6(25)+0.4(75)}{0.6+0.4}=45\%.
 $$
 
-The zero-order consequences are constants. For a first-order system, the consequent can be a linear function such as $z_1=2T-30$ and $z_2=2T+10$, with T in degrees Celsius and speed expressed in percent.
+**First-order Sugeno.** Evaluate each consequent function at the crisp input before taking the weighted average. Use $z_1=2T-30$ and $z_2=2T+10$, with T in degrees Celsius and speed expressed in percent.
 
 At T = 29 the local outputs are 28 and 68, giving
 
@@ -186,28 +205,34 @@ Assess response time, overshoot, settling, steady-state error, disturbances and 
 
 ## Past-year and model-set questions
 
-These paraphrased questions are grouped by topic. Labels identify the original question numbers.
+These paraphrased questions are grouped by topic. Labels identify the original question numbers. Select a question to reveal its answer.
 
-Sources: [TU 2079 model paper](https://cdcsit.edu.np/wp-content/uploads/2022/07/B.Sc_.-CSIT-8th-Sem-Model-Questions.pdf#page=8) and [2080 paper transcribed by Hamro CSIT](https://hamrocsit.com/semester/eight/decision-support-system-and-expert-system/question-bank/) and [2082 paper transcribed by CSIT Notes](https://csitnotes.com/eighth-semester/decision-support-system-and-expert-system/past-questions/2082).
+Question sources include the [TU 2079 model paper](https://cdcsit.edu.np/wp-content/uploads/2022/07/B.Sc_.-CSIT-8th-Sem-Model-Questions.pdf#page=8) and [2080 paper transcribed by Hamro CSIT](https://hamrocsit.com/semester/eight/decision-support-system-and-expert-system/question-bank/) and the [2082 paper transcribed by CSIT Notes](https://csitnotes.com/eighth-semester/decision-support-system-and-expert-system/past-questions/2082).
 
 ### Fuzzy rules and approximate reasoning
 
 **2079 Model Q9 · 2080 Q9**
 
-**Question.** Define a fuzzy rule and show how a fuzzy expert system reasons with it.
+::: details Define a fuzzy rule and show how a fuzzy expert system reasons with it.
 
 A **fuzzy rule** links linguistic conditions to a conclusion, for example, “IF temperature is Hot AND occupancy is High, THEN fan speed is Fast.” A membership function maps a crisp input to a degree between 0 and 1. The degree measures how well the input fits a linguistic term.
 
 1. **Fuzzify.** Suppose the current temperature has membership 0.7 in Hot and current occupancy has membership 0.4 in High.
-2. **Evaluate the antecedent.** With minimum for AND, the rule fires at $\min(0.7,0.4)=0.4$.
+2. **Evaluate the antecedent.** Use minimum for AND to compute the firing strength.
+
+   $$
+   w=\min(0.7,0.4)=0.4
+   $$
 3. **Apply and aggregate.** In a Mamdani system using minimum implication, clip Fast at 0.4. Combine the output from all active rules pointwise, commonly using maximum.
 4. **Produce the output.** A controller can use the centroid of the aggregate to obtain a crisp fan setting.
+
+:::
 
 ### Mamdani and Takagi–Sugeno fuzzy inference
 
 **2079 Model Q10 · 2080 Q10**
 
-**Question.** Explain the main types of fuzzy inference systems and compare their outputs.
+::: details Explain the main types of fuzzy inference systems and compare their outputs.
 
 | Feature | Mamdani | Takagi–Sugeno |
 |---|---|---|
@@ -224,22 +249,28 @@ $$
 
 In Mamdani inference, the consequents could instead be Moderate and Fast, each with a defined membership curve. Clip those curves at their rule strengths, combine them and calculate the centroid of the combined shape. The firing strengths alone are insufficient to calculate that centroid. In a **first-order Sugeno** system, each consequent is a linear function of the crisp inputs plus a constant, so evaluate the function before taking the weighted average.
 
+:::
+
 ### Why use fuzzy expert systems and how inference handles graded inputs
 
 **2082 Q5, Q10**
 
-**Question.** Why use a fuzzy expert system? Explain its inference characteristics, fuzzification and defuzzification.
+::: details Why use a fuzzy expert system? Explain its inference characteristics, fuzzification and defuzzification.
 
 A fuzzy expert system represents gradual concepts such as Warm or Hot. This is useful when expert knowledge is expressed in language or abrupt thresholds produce undesirable jumps. At 28°C, a room can partially belong to both sets, so both corresponding rules can contribute to the result. Membership expresses degree of fit to a concept.
 
 **Fuzzification** evaluates membership functions on crisp inputs. The inference system supports overlapping categories, computes rule strengths and combines rule outputs. **Defuzzification** converts a combined fuzzy output into a crisp number, for example by calculating its centroid. Sugeno inference instead combines numerical consequents by weighted averaging. Both can supply a usable actuator setting.
 
+:::
+
 ### Generating and validating a fuzzy rule base
 
 **2082 Q12**
 
-**Question.** Describe the process of generating fuzzy rules.
+::: details Describe the process of generating fuzzy rules.
 
 Choose the decision objective, input and output variables, and their meaningful ranges. Define linguistic terms with overlapping membership functions. Elicit rules from experts or derive candidate rules from labeled examples, then confirm the conditions and consequences against domain knowledge.
 
 For a fan controller, a rule table may use temperature and occupancy as inputs. A warm crowded room can map to Fast, while a warm lightly occupied room maps to Moderate. Check that the rules cover plausible combinations, including boundaries. Review conflicting consequents, test transitions and out-of-range inputs, and tune rules or membership functions using cases held apart from those used to design them.
+
+:::

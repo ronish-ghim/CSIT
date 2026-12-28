@@ -4,13 +4,12 @@
 
 ## Decision-oriented diagnosis
 
-A **decision-oriented diagnosis** studies a specific managerial decision and its current process before specifying software. In the lecture’s Stabell-based approach, collect evidence about the decision, describe how it is actually made, and establish a norm for how it should be made. Observe real cases, interview decision makers and intermediaries, and sample reports, models and exceptions.
+A **decision-oriented diagnosis** studies a specific decision and its current process before specifying software. The lecture's Stabell-based approach compares the **descriptive workflow**, how people currently decide, with the **normative workflow**, how the decision should be made.
 
-Identify the trigger, frequency, owner, participants, information used, alternatives, constraints, approval authority and consequences of delay. Compare the descriptive workflow against the normative workflow. A gap can be informational, organizational, model-related or caused by the timing of access.
-
-A **requirement** states an observable system capability or constraint. “Show stock on hand, forecast demand and supplier lead time for each candidate reorder” specifies decision data. “Produce monthly scenarios in under five seconds for representative files” sets a measurable performance goal. Avoid treating existing paperwork as the design specification.
-
-If a manager currently copies data into a spreadsheet because no integration exists, spreadsheet copying is evidence of a problem, not necessarily a required interaction.
+1. **Gather evidence.** Observe real cases, interview decision makers and intermediaries, and sample reports, models and exceptions.
+2. **Describe the current decision.** Identify what triggers it, how often it occurs, who owns and approves it, what information and alternatives are available, and what delays cost.
+3. **Identify gaps.** Compare the workflows to locate missing information, late access, organizational bottlenecks or model limitations. For example, staff copying data between spreadsheets may reveal missing integration.
+4. **Define requirements.** State an observable capability or constraint. For example, show current stock, demand forecasts and supplier lead time for each candidate reorder. A performance requirement could specify that representative monthly scenarios finish within five seconds.
 
 ### Worked diagnosis
 
@@ -30,13 +29,25 @@ A **feasibility study** compares plausible ways to meet the decision need and do
 | Schedule and organizational | Can the team deliver within constraints and obtain cooperation? | Dependencies, resourcing, rollout windows, sponsorship |
 | Governance | Are access, privacy, audit, retention and accountability addressed? | Data ownership, permission checks and review records |
 
-If development costs Rs 300,000 and the system produces Rs 180,000 annual gross benefit with Rs 60,000 annual operating cost, simple annual net benefit is Rs 120,000. Undiscounted payback is 2.5 years under constant cash flows. A projected three-year simple ROI is
+### Worked feasibility calculation
+
+Assume an upfront development cost of Rs. 300,000, annual gross benefits of Rs. 180,000 and annual operating costs of Rs. 60,000. **Payback** measures how long net benefits take to recover the initial cost.
 
 $$
-\frac{540{,}000-480{,}000}{480{,}000}=12.5\%.
+\text{Annual net benefit}=180{,}000-60{,}000=120{,}000
+\qquad
+\text{Simple payback}=\frac{300{,}000}{120{,}000}=2.5\ \text{years}
 $$
 
-If labor benefits are only estimates, vary adoption and savings in sensitivity analysis. Payback omits the time value of money and post-payback value. Keep benefits from being counted twice.
+**Simple return on investment (ROI)** divides the net gain over a stated period by the total cost over that period. Over three years, gross benefits are Rs. 540,000 and total costs are Rs. 480,000, including development and three years of operation.
+
+$$
+\text{Three-year ROI}=\frac{540{,}000-480{,}000}{480{,}000}=12.5\%
+$$
+
+These calculations assume constant annual flows and ignore the time value of money. Payback also omits benefits after the recovery point. Test how changes in adoption and labor savings affect the result, and count each benefit once.
+
+### Compare development approaches
 
 | Approach | Use when | Main concern |
 |---|---|---|
@@ -45,6 +56,8 @@ If labor benefits are only estimates, vary adoption and savings in sensitivity a
 | End-user development | A small, low-risk decision can be supported with local tools | Spreadsheet versions, controls, and dependence on individual authors |
 | Package or outsourced implementation | Capability is standard or expertise is unavailable internally | Data portability, contract obligations, integration and ownership |
 | Hybrid | Common capabilities fit a package and distinctive models require customization | Interface and responsibility between internally and externally managed parts |
+
+### Assign project responsibilities
 
 - **Sponsor and decision owners.** A project sponsor provides authority and resources. Decision owners define objectives and acceptance criteria.
 - **Users and analyst.** Users validate workflows. The analyst translates the decision problem into requirements.
@@ -75,9 +88,14 @@ Prevent invalid actions with constraints and provide clear, reversible recovery 
 
 ### Worked usability evaluation
 
-Ask six planners to find the lowest-cost feasible route and identify the assumption that changes the choice. With the old interface, four finish unaided and median time is eight minutes. With the prototype, five finish and median time is six minutes. Completion rises from 66.7% to 83.3%, and median time falls 25%.
+Ask six planners to find the lowest-cost feasible route and identify which assumption changes the choice.
 
-Observed failures include confusing monthly volume with daily volume and overlooking stale data. Add explicit units and freshness beside the inputs, then retest. Counterbalance test order and use comparable tasks to limit practice effects. A small pilot supports refinement and needs additional evidence for a general conclusion.
+| Measure | Old interface | Prototype | Change |
+|---|---:|---:|---|
+| Completed unaided | 4 of 6 (66.7%) | 5 of 6 (83.3%) | One more planner |
+| Median completion time | 8 minutes | 6 minutes | 25% decrease |
+
+Planners confused daily and monthly volumes and missed stale data. Add units and freshness indicators beside the inputs, then retest. Vary which version participants use first and give them comparable tasks to limit practice effects. Use this small pilot to refine the design and collect more evidence before generalizing.
 
 Measure task success, error recovery, time, accessibility, user satisfaction and clarity of recommendations. Evaluate **verification** (the interface and model implement the specification), **validation** (the system is appropriate for the actual decision), and **impact** (whether outcomes improve). A supplementary Technology Acceptance Model lens examines perceived usefulness and ease of use.
 
@@ -98,9 +116,13 @@ flowchart TD
     D --> F["Operational and historical sources"]
 ```
 
+### Networking and capacity
+
 Networking design considers latency, bandwidth, response time, interoperability and failures. **Vertical scaling** adds capacity to one machine. **Horizontal scaling** distributes workloads over more instances and may require coordination. For long-running simulations, submit a job, record its data snapshot and model version, and return a status link.
 
 Caching, queues and disconnected work may help when useful, while stale inputs and duplicate jobs need handling. Aggregate sensitive records at their source when feasible rather than sending unnecessary detail over partner networks.
+
+### Security and accountability
 
 The lecture’s four-stage security process evaluates needs, implements remedies, monitors operation and maintains awareness. Protect confidentiality through permission boundaries, integrity through validated inputs and audited model changes, and availability through monitoring, backup and recovery. Use least privilege, secure transport, versioning and tested restore.
 
@@ -118,15 +140,15 @@ For example, a planner may submit scenarios, an analyst may edit assumptions in 
 
 ## Past-year and model-set questions
 
-These paraphrased questions are grouped by topic. Labels identify the original question numbers.
+These paraphrased questions are grouped by topic. Labels identify the original question numbers. Select a question to reveal its answer.
 
-Sources: [TU 2079 model paper](https://cdcsit.edu.np/wp-content/uploads/2022/07/B.Sc_.-CSIT-8th-Sem-Model-Questions.pdf#page=8) and [2080 paper transcribed by Hamro CSIT](https://hamrocsit.com/semester/eight/decision-support-system-and-expert-system/question-bank/) and [2082 paper transcribed by CSIT Notes](https://csitnotes.com/eighth-semester/decision-support-system-and-expert-system/past-questions/2082).
+Question sources include the [TU 2079 model paper](https://cdcsit.edu.np/wp-content/uploads/2022/07/B.Sc_.-CSIT-8th-Sem-Model-Questions.pdf#page=8) and [2080 paper transcribed by Hamro CSIT](https://hamrocsit.com/semester/eight/decision-support-system-and-expert-system/question-bank/) and the [2082 paper transcribed by CSIT Notes](https://csitnotes.com/eighth-semester/decision-support-system-and-expert-system/past-questions/2082).
 
 ### Decision-oriented diagnosis and project participants
 
 **2079 Model Q2, Q6**
 
-**Question.** How does decision-oriented diagnosis guide development, and who participates in a DSS project?
+::: details How does decision-oriented diagnosis guide development, and who participates in a DSS project?
 
 **Decision-oriented diagnosis** studies the decision and its current process before choosing technology. Establish who decides, what triggers the decision, what alternatives and constraints apply, which information is used, where decisions fail, and what outcome would count as an improvement.
 
@@ -137,11 +159,13 @@ Sources: [TU 2079 model paper](https://cdcsit.edu.np/wp-content/uploads/2022/07/
 
 For a purchasing DSS, a store manager owns order decisions, a sponsor funds the project, buyers supply workflows and test cases, analysts translate needs into requirements, data stewards check source quality, developers implement the system, and operations staff maintain it. A pilot could compare current and proposed decision times and stockout rates under comparable demand.
 
+:::
+
 ### DSS interface design and ROMC
 
 **2080 Q6, Q12(a)**
 
-**Question.** Which factors shape the DSS user interface? Explain the ROMC design approach.
+::: details Which factors shape the DSS user interface? Explain the ROMC design approach.
 
 Start with users, decision tasks and working conditions. Consider domain knowledge, accessibility, frequency of use and interruption. Choose clear labels, suitable visual encodings, consistent navigation, visible assumptions, meaningful error feedback and a way to undo or reset scenario inputs. Test representative users on realistic tasks and observe completion, mistakes and interpretation.
 
@@ -152,47 +176,57 @@ Start with users, decision tasks and working conditions. Consider domain knowled
 | Memory aids | Ways to retain context and previous work | Save a scenario with its assumptions |
 | Control mechanisms | Ways to direct interaction | Choose a warehouse, undo changes or return to baseline |
 
+:::
+
 ### Enterprise-wide DSS networking
 
 **2080 Q2**
 
-**Question.** Explain networking issues that arise when a DSS spans an enterprise.
+::: details Explain networking issues that arise when a DSS spans an enterprise.
 
 Multiple sites share data and services across a network. **Bandwidth and latency** affect how quickly data and results travel. A large report can saturate a branch connection, so aggregate at the server and send the smaller result. **Capacity and availability** affect peak-time access, so plan for concurrent workloads, redundant links or failover where warranted.
 
 **Interoperability** requires compatible interfaces and shared definitions across sites. Where local caches or replicas improve response times, define their refresh rules and show data age. **Security and administration** require authenticated access, role-based authorization, encryption in transit where appropriate, and monitoring of connections, failures and service performance. For example, a branch manager should see their authorized region and be told if its sales data is a day old.
 
+:::
+
 ### Cost-effectiveness analysis
 
 **2079 Model Q12(a)**
 
-**Question.** Explain cost-effectiveness analysis and illustrate it with a DSS example.
+::: details Explain cost-effectiveness analysis and illustrate it with a DSS example.
 
 **Cost-effectiveness analysis** compares alternatives using a common nonmonetary outcome. Compare costs and outcomes over the same period with the same measurement rules. Suppose a dashboard costs Rs. 40,000 per year and saves 200 analyst-hours. A scenario tool costs Rs. 60,000 and saves 350 hours.
 
 $$
-\frac{40{,}000}{200}=200,\qquad
-\frac{60{,}000}{350}\approx171.43
+\text{Dashboard}=\frac{40{,}000}{200}=200,\qquad
+\text{Scenario tool}=\frac{60{,}000}{350}\approx171.43
 $$
 
 The scenario tool has the lower average cost per hour saved. Moving from the dashboard to the scenario tool costs an additional Rs. 20,000 for 150 additional hours saved, or about Rs. 133.33 per extra hour. The choice depends on the budget and whether the added hours justify the additional cost.
+
+:::
 
 ### DSS architecture and a usable dialog
 
 **2082 Q2**
 
-**Question.** Explain how DSS subsystems work together and give guidelines for the user dialog.
+::: details Explain how DSS subsystems work together and give guidelines for the user dialog.
 
 **Data management** supplies governed records and metadata. **Model management** stores and runs analytical models. **Knowledge management**, when present, supplies rules or advice. **Dialog management** handles the exchange between users and the other components. In a budgeting DSS, a user selects a period and changes a sales assumption. The system retrieves the baseline, runs a forecast and displays the financial result beside the original scenario.
 
 Use familiar labels, indicate units and required fields, give timely feedback, and keep navigation consistent. Validate inputs before running expensive analyses, preserve previous input on errors, and explain how to correct them. Provide examples, defaults or undo where helpful. Test whether users can compare and interpret scenarios using the interface guidelines above.
 
+:::
+
 ### Improving DSS security
 
 **2082 Q7**
 
-**Question.** Describe a process for improving a DSS's security.
+::: details Describe a process for improving a DSS's security.
 
 Inventory sources, models, outputs, users and external connections. Assess who should see or change each asset and what would happen if it were exposed, altered or unavailable. Prioritize risks and apply controls such as role-based permissions, protected transport, approved model versions, audited changes and tested backups. Verify access with representative roles, monitor decisions and system events, and periodically review access and restore readiness.
 
 For a branch dashboard, enforce regional restrictions at the data or service layer so exports follow the same rules as the on-screen report. Test with accounts from two regions and inspect the corresponding audit records.
+
+:::
