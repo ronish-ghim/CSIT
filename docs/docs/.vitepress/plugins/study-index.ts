@@ -20,9 +20,9 @@ const VIRTUAL_ID = 'virtual:study-index'
 const RESOLVED_ID = '\0' + VIRTUAL_ID
 
 export const COURSES: Record<string, { label: string, code: string, accent: string }> = {
-  'advanced-db': { label: 'Advanced Database', code: 'CSC-409', accent: 'indigo' },
-  'cloud-computing': { label: 'Cloud Computing', code: 'CSC-410', accent: 'teal' },
-  'decision-support': { label: 'Decision Support System', code: 'CSC-411', accent: 'plum' }
+  'advanced-db': { label: 'Advanced Database', code: 'CSC475', accent: 'indigo' },
+  'cloud-computing': { label: 'Cloud Computing', code: 'CSC481', accent: 'teal' },
+  'decision-support': { label: 'Decision Support System', code: 'CSC483', accent: 'plum' }
 }
 
 export function courseFromPath(rel: string): { key: string, label: string } {
@@ -75,8 +75,49 @@ function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2).replace(/\.00$/, '')} MB`
 }
 
+type UnitPriorities = Record<string, Record<number, string>>
+
+/** Read suggested unit priorities from the homepage's course tables. */
+export function extractUnitPriorities(srcDir: string): UnitPriorities {
+  const priorities: UnitPriorities = {}
+  const file = path.join(srcDir, 'index.md')
+  if (!fs.existsSync(file)) return priorities
+
+  const courseKeys = Object.keys(COURSES)
+  let inPrioritySection = false
+  let courseKey: string | undefined
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    if (/^##\s/.test(line)) {
+      inPrioritySection = /^##\s+Exam priority by course\s*$/i.test(line)
+      courseKey = undefined
+      continue
+    }
+    if (!inPrioritySection) continue
+    const heading = line.match(/^###\s+(.+?)\s*$/)
+    if (heading) {
+      courseKey = courseKeys.find(key => COURSES[key].label === heading[1])
+      continue
+    }
+    const row = line.match(/^\|\s*\*\*(Very High|High|Medium)\*\*\s*\|([^|]+)\|/)
+    if (!courseKey || !row) continue
+    for (const match of row[2].matchAll(/\(Units?\s+(\d+)(?:\s*[-–]\s*(\d+))?\)/gi)) {
+      const from = Number(match[1])
+      const to = match[2] ? Number(match[2]) : from
+      const units = priorities[courseKey] ??= {}
+      for (let unit = from; unit <= to; unit++) units[unit] = row[1]
+    }
+  }
+  return priorities
+}
+
+export function getUnitPriority(priorities: UnitPriorities, relativePath: string): string {
+  const match = relativePath.replace(/\\/g, '/').match(/^([^/]+)\/unit-(\d+)\.md$/)
+  return match ? priorities[match[1]]?.[Number(match[2])] || '' : ''
+}
+
 export function buildStudyIndex(srcDir: string): StudyEntry[] {
   const entries: StudyEntry[] = []
+  const unitPriorities = extractUnitPriorities(srcDir)
 
   const mdFiles = walk(srcDir, name => name.endsWith('.md') && name !== 'index.md')
     .filter(f => !f.split(path.sep).includes('.vitepress'))
@@ -95,19 +136,18 @@ export function buildStudyIndex(srcDir: string): StudyEntry[] {
     const h1 = body.match(/^#\s+(.+)$/m)?.[1]?.trim()
     const title = h1 || raw.match(/^title:\s*(.+)$/m)?.[1]?.trim() || rel.replace(/\.md$/, '')
 
-    let type: StudyEntry['type'] = 'Unit'
+    let type: StudyEntry['type'] = /^.+\/unit-\d+\.md$/.test(rel) ? 'Unit' : 'Guide'
     if (rel.includes('/faq/')) type = 'Exam Prep'
     else if (rel.includes('/resources/')) type = 'PDF Downloads'
     else if (rel.includes('syllabus')) type = 'Syllabus'
     else if (rel.includes('lab')) type = 'Lab'
-    else if (rel.includes('heuristic-optimization')) type = 'Guide'
 
     entries.push({
       title,
       course: course || label,
       courseKey: key,
       type,
-      priority: priority || '',
+      priority: priority || getUnitPriority(unitPriorities, rel),
       source: source || '',
       fileType: 'MD',
       route: '/' + rel.replace(/\.md$/, ''),
@@ -157,7 +197,8 @@ export function studyIndexPlugin(srcDir: string): Plugin {
     },
     load(id) {
       if (id === RESOLVED_ID) {
-        return `export const studyIndex = ${JSON.stringify(buildStudyIndex(srcDir))}`
+        return `export const studyIndex = ${JSON.stringify(buildStudyIndex(srcDir))}
+export const courseMetadata = ${JSON.stringify(COURSES)}`
       }
     }
   }

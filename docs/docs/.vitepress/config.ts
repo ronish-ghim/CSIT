@@ -2,9 +2,10 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import { katexPlugin } from './plugins/katex'
-import { COURSES, courseFromPath, extractPageMeta, studyIndexPlugin } from './plugins/study-index'
+import { courseFromPath, extractPageMeta, extractUnitPriorities, getUnitPriority, studyIndexPlugin } from './plugins/study-index'
 
 const srcDir = fileURLToPath(new URL('..', import.meta.url))
+const unitPriorities = extractUnitPriorities(srcDir)
 
 // https://vitepress.vuejs.org/config/app-configs
 export default withMermaid(defineConfig({
@@ -31,12 +32,13 @@ export default withMermaid(defineConfig({
   transformPageData(pageData) {
     const { key, label } = courseFromPath(pageData.relativePath)
     const meta = extractPageMeta(srcDir, pageData.relativePath)
+    const priority = pageData.frontmatter.priority || meta.priority || getUnitPriority(unitPriorities, pageData.relativePath)
     return {
       frontmatter: {
         ...pageData.frontmatter,
         courseKey: key,
-        courseName: meta.course || (COURSES[key]?.label ?? label),
-        ...(meta.priority ? { priority: meta.priority } : {}),
+        courseName: meta.course || label,
+        ...(priority ? { priority } : {}),
         ...(meta.source ? { source: meta.source } : {})
       }
     }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { studyIndex } from 'virtual:study-index'
+import { courseMetadata, studyIndex } from 'virtual:study-index'
 import Icon from './Icon.vue'
 import { isMac, openSearch, pageHref } from '../useSearch'
 
@@ -19,30 +19,23 @@ const stats = computed(() => [
 const courseCards = [
   {
     key: 'advanced-db',
-    code: 'CSC-409',
-    title: 'Advanced Database',
     icon: 'database',
     summary: 'EER modeling, object-relational databases, query optimization, distributed databases, and advanced models.',
-    highlights: 'Query Optimization · Distributed DB'
   },
   {
     key: 'cloud-computing',
-    code: 'CSC-410',
-    title: 'Cloud Computing',
     icon: 'cloud',
     summary: 'Cloud architecture, virtualization, programming models, security, and AWS/Azure/GCP platforms.',
-    highlights: 'Virtualization · Cloud Security'
   },
   {
     key: 'decision-support',
-    code: 'CSC-411',
-    title: 'Decision Support System',
     icon: 'cpu',
     summary: 'Business decision making, DSS architecture, expert systems, and fuzzy logic controllers.',
-    highlights: 'FLC · Mamdani vs Sugeno'
   }
 ].map(card => ({
   ...card,
+  code: courseMetadata[card.key].code,
+  title: courseMetadata[card.key].label,
   unitList: units.value
     .filter(u => u.courseKey === card.key)
     .sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true })),
@@ -127,11 +120,18 @@ const featured = computed(() => [
           </div>
           <div class="CourseCard__units">
             <a
-              v-for="unit in card.unitList.slice(0, 4)"
+              v-for="(unit, i) in card.unitList.slice(0, 4)"
               :key="unit.route"
               :href="pageHref(unit.route)"
+              :aria-label="unit.title"
               :title="unit.title"
-            >{{ unit.title.replace(/^Unit \d+:\s*/, 'Unit ' + (unit.title.match(/^Unit (\d+)/)?.[1] || '')) }}</a>
+            >{{ unit.title.match(/^Unit (\d+)/)?.[1] || i + 1 }}</a>
+            <a
+              v-if="card.unitList.length > 4"
+              :href="pageHref('/materials')"
+              :aria-label="`All ${card.unitList.length} units`"
+              :title="`All ${card.unitList.length} units`"
+            >+{{ card.unitList.length - 4 }}</a>
           </div>
           <a class="CourseCard__cta" :href="pageHref(card.unitList[0]?.route || '/materials')">
             Start learning <Icon name="arrow-right" :size="15" />
@@ -144,7 +144,7 @@ const featured = computed(() => [
       <div class="Section__head">
         <div>
           <p class="Section__kicker">Exam focus</p>
-          <h2 id="featured-heading">Highest-priority topics</h2>
+          <h2 id="featured-heading">Featured study topics</h2>
         </div>
         <a class="Section__link" :href="pageHref('/decision-support/faq/exam-questions')">Exam FAQ <Icon name="arrow-right" :size="15" /></a>
       </div>
@@ -152,10 +152,10 @@ const featured = computed(() => [
         <a v-for="item in featured" :key="item.route" class="FeaturedCard" :href="pageHref(item.route)">
           <div class="FeaturedCard__badges">
             <span class="MiniTag" :class="`accent-${item.courseKey}`">{{ item.course }}</span>
-            <span v-if="item.priority" class="MiniTag priority p-very-high"><Icon name="flame" :size="11" /> {{ item.priority }}</span>
+            <span v-if="item.priority" class="MiniTag priority" :class="'p-' + item.priority.toLowerCase().replace(' ', '-')"><Icon name="flame" :size="11" /> {{ item.priority }}</span>
           </div>
           <h3>{{ item.title }}</h3>
-          <p>{{ item.headings.slice(0, 3).join(' · ') }}</p>
+          <p>{{ item.headings.filter(heading => heading !== item.title).slice(0, 3).join(' · ') }}</p>
           <span class="FeaturedCard__go">Open notes <Icon name="arrow-right" :size="14" /></span>
         </a>
       </div>

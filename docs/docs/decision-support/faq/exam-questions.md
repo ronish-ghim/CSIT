@@ -12,13 +12,13 @@
 
 ---
 
-# 1. Fuzzy Logic Controller (FLC)
+## 1. Fuzzy Logic Controller (FLC)
 
 **Unit 5 – High Priority** | **Potential 10-mark question**
 
 ---
 
-## 1.1 Introduction and Definition
+### 1.1 Introduction and Definition
 
 A **Fuzzy Logic Controller (FLC)** is an intelligent control system that uses fuzzy logic to control a process or system based on approximate reasoning rather than precise mathematical models.
 
@@ -26,7 +26,7 @@ It uses **linguistic variables**, **fuzzy sets**, **membership functions**, and 
 
 An FLC can take precise sensor readings and evaluate them against overlapping, graded categories such as warm and hot.
 
-### Example: Automatic Air Conditioner
+#### Example: Automatic Air Conditioner
 | Temperature | Cooling Level |
 |-------------|---------------|
 | LOW         | LOW           |
@@ -35,7 +35,7 @@ An FLC can take precise sensor readings and evaluate them against overlapping, g
 
 ---
 
-## 1.2 Major Components of Fuzzy Logic Controller
+### 1.2 Major Components of Fuzzy Logic Controller
 
 A Fuzzy Logic Controller consists of **four major components**:
 
@@ -46,7 +46,7 @@ A Fuzzy Logic Controller consists of **four major components**:
 
 ---
 
-## 1.3 Architecture of FLC
+### 1.3 Architecture of FLC
 
 ```mermaid
 flowchart LR
@@ -59,32 +59,32 @@ flowchart LR
 
 ---
 
-## 1.4 Explanation of Components
+### 1.4 Explanation of Components
 
-### 1. Fuzzification Interface
+#### 1. Fuzzification Interface
 - Converts numerical (crisp) input values into fuzzy values
 - Uses membership functions to determine the degree of membership in different fuzzy sets
 - **Example:** A temperature of 30°C may belong to the MEDIUM set with membership 0.3 and the HIGH set with membership 0.7
 
-### 2. Knowledge Base
+#### 2. Knowledge Base
 The knowledge base contains two parts:
 - **Database:** Stores membership functions, linguistic variables, and fuzzy-set definitions
 - **Rule Base:** Stores a collection of IF–THEN rules used to control the system
 - **Example:** IF temperature is HIGH, THEN fan speed is FAST
 
-### 3. Inference Engine
+#### 3. Inference Engine
 - Applies fuzzy rules to the fuzzified inputs
 - Performs fuzzy reasoning and evaluates the activated rules
 - Combines the results of different rules to generate a fuzzy output
 
-### 4. Defuzzification Interface
+#### 4. Defuzzification Interface
 - Converts the fuzzy output into a crisp numerical value
 - Produces a final control signal that can be used by the physical system
 - **Common method:** Centroid (Center of Gravity) method
 
 ---
 
-## 1.5 Steps in Designing Fuzzy Logic Controller
+### 1.5 Steps in Designing Fuzzy Logic Controller
 
 | Step | Description |
 |------|-------------|
@@ -96,7 +96,7 @@ The knowledge base contains two parts:
 | **6** | **Choose a Defuzzification Method** |
 | **7** | **Test and Tune the Controller** |
 
-### Detailed Explanation
+#### Detailed Explanation
 
 **Step 1: Identify Input and Output Variables**
 - Identify the variables that affect the system and the output that needs to be controlled
@@ -132,7 +132,7 @@ The knowledge base contains two parts:
 
 ---
 
-## 1.6 Advantages of Fuzzy Logic Control
+### 1.6 Advantages of Fuzzy Logic Control
 
 1. **Models vagueness:** Represents graded concepts and qualitative rules
 2. **Easy to Understand:** Uses simple linguistic rules such as LOW, MEDIUM, and HIGH
@@ -144,7 +144,7 @@ The knowledge base contains two parts:
 
 ---
 
-## 1.7 Disadvantages of Fuzzy Logic Control
+### 1.7 Disadvantages of Fuzzy Logic Control
 
 1. **Rule Design Complexity:** Developing an appropriate set of fuzzy rules can be difficult
 2. **Membership Function Selection:** Selecting suitable membership functions requires experience and experimentation
@@ -156,7 +156,7 @@ The knowledge base contains two parts:
 
 ---
 
-## 1.8 Applications of Fuzzy Logic Controller
+### 1.8 Applications of Fuzzy Logic Controller
 
 - Automatic washing machines
 - Air conditioning systems
@@ -168,13 +168,13 @@ The knowledge base contains two parts:
 
 ---
 
-## 1.9 Conclusion
+### 1.9 Conclusion
 
 A Fuzzy Logic Controller is an intelligent control system that uses fuzzy logic and approximate reasoning to control complex systems. Its four major components are **fuzzification**, **knowledge base**, **inference engine**, and **defuzzification**. An FLC can express qualitative control rules without requiring a complete mathematical model of the process.
 
 ---
 
-## 1.10 Quick Exam Revision
+### 1.10 Quick Exam Revision
 
 | Area | Keywords to Remember |
 |------|---------------------|
@@ -184,7 +184,7 @@ A Fuzzy Logic Controller is an intelligent control system that uses fuzzy logic 
 | **Advantages** | Linguistic rules, gradual transitions, and flexibility |
 | **Disadvantages** | Rule complexity, tuning difficulty, stability issues |
 
-### Exam Focus
+#### Exam Focus
 For a 10-mark answer, prioritize:
 - **FLC architecture diagram**
 - **Four components**
@@ -195,13 +195,13 @@ For a 10-mark answer, prioritize:
 
 ---
 
-# 2. Two Methods of Fuzzy Inference System (FIS)
+## 2. Two Methods of Fuzzy Inference System (FIS)
 
 **Unit 5 – Very High Priority** | **Important exam question**
 
 ---
 
-## 2.1 Introduction
+### 2.1 Introduction
 
 A **Fuzzy Inference System (FIS)** is a system that uses fuzzy logic and a set of IF–THEN rules to map input values to appropriate outputs.
 
@@ -214,9 +214,9 @@ There are two commonly used methods of Fuzzy Inference Systems:
 
 ---
 
-## 2.2 Mamdani Fuzzy Inference System
+### 2.2 Mamdani Fuzzy Inference System
 
-### Definition
+#### Definition
 
 The **Mamdani Fuzzy Inference System** is a fuzzy inference method in which both the antecedent (IF part) and consequent (THEN part) of fuzzy rules are represented using **fuzzy sets**.
 
@@ -226,7 +226,7 @@ Introduced by Ebrahim Mamdani in 1975.
 
 ---
 
-### Architecture of Mamdani FIS
+#### Architecture of Mamdani FIS
 
 ```mermaid
 flowchart LR
@@ -240,7 +240,7 @@ flowchart LR
 
 ---
 
-### Working Mechanism
+#### Working Mechanism
 
 The Mamdani FIS works through the following steps:
 
@@ -252,7 +252,7 @@ The Mamdani FIS works through the following steps:
 
 ---
 
-### Example: Automatic Fan-Speed Control System
+#### Example: Automatic Fan-Speed Control System
 
 **Fuzzy Rules:**
 - IF temperature is LOW, THEN fan speed is SLOW
@@ -263,7 +263,7 @@ If the room temperature is 30°C, the system evaluates the temperature membershi
 
 ---
 
-### Advantages
+#### Advantages
 
 1. Easy to understand and implement
 2. Uses human-like linguistic rules
@@ -273,7 +273,7 @@ If the room temperature is 30°C, the system evaluates the temperature membershi
 
 ---
 
-### Disadvantages
+#### Disadvantages
 
 1. Requires a defuzzification process
 2. Computationally more expensive than some alternative methods
@@ -283,9 +283,9 @@ If the room temperature is 30°C, the system evaluates the temperature membershi
 
 ---
 
-## 2.3 Takagi-Sugeno (TS) Fuzzy Model
+### 2.3 Takagi-Sugeno (TS) Fuzzy Model
 
-### Definition
+#### Definition
 
 The **Takagi-Sugeno Fuzzy Model**, also known as the **Sugeno Fuzzy Inference System**, is a fuzzy inference method in which the **THEN part (consequent) of each fuzzy rule is represented by a mathematical function or constant** rather than a fuzzy set.
 
@@ -295,7 +295,7 @@ Introduced by Takagi and Sugeno in 1985.
 
 ---
 
-### Architecture of Takagi-Sugeno FIS
+#### Architecture of Takagi-Sugeno FIS
 
 ```mermaid
 flowchart LR
@@ -308,7 +308,7 @@ flowchart LR
 
 ---
 
-### Working Mechanism
+#### Working Mechanism
 
 The Takagi-Sugeno FIS works through the following steps:
 
@@ -320,7 +320,7 @@ The Takagi-Sugeno FIS works through the following steps:
 
 ---
 
-### Example: Automatic Fan-Speed Control System
+#### Example: Automatic Fan-Speed Control System
 
 **Sugeno Fuzzy Rules:**
 - IF temperature is LOW, THEN fan speed = 20
@@ -351,7 +351,7 @@ $$
 
 ---
 
-### Advantages
+#### Advantages
 
 1. **Computationally efficient**
 2. **Does not require a separate defuzzification process**
@@ -362,7 +362,7 @@ $$
 
 ---
 
-### Disadvantages
+#### Disadvantages
 
 1. Mathematical consequents may be difficult for non-technical users to understand
 2. Requires appropriate mathematical functions or constants
@@ -371,7 +371,7 @@ $$
 
 ---
 
-## 2.4 Difference Between Mamdani and Takagi-Sugeno FIS
+### 2.4 Difference Between Mamdani and Takagi-Sugeno FIS
 
 *This comparison is particularly important for examination purposes.*
 
@@ -387,16 +387,16 @@ $$
 
 ---
 
-## 2.5 Quick Revision
+### 2.5 Quick Revision
 
-### Mamdani FIS
+#### Mamdani FIS
 > **Remember:** Fuzzy output → Defuzzification
 - Consequent is a fuzzy set
 - Uses aggregation
 - Requires defuzzification
 - More suitable for linguistic expert knowledge
 
-### Takagi-Sugeno FIS
+#### Takagi-Sugeno FIS
 > **Remember:** Mathematical output → Weighted average
 - Consequent is a constant or function
 - Uses weighted average
@@ -405,7 +405,7 @@ $$
 
 ---
 
-## 2.6 Conclusion
+### 2.6 Conclusion
 
 Mamdani and Takagi-Sugeno are two important methods of Fuzzy Inference Systems.
 
@@ -416,7 +416,7 @@ Both methods are useful for handling uncertainty and supporting intelligent deci
 
 ---
 
-### Exam Tip
+#### Exam Tip
 For a 10-mark question, prepare:
 - Both architectures (with diagrams)
 - Working mechanisms (step-by-step)
@@ -429,13 +429,13 @@ For a 10-mark question, prepare:
 
 ---
 
-# 3. Strategic Impact Grid
+## 3. Strategic Impact Grid
 
 **Exam-ready answer**
 
 ---
 
-## 3.1 Introduction
+### 3.1 Introduction
 
 The **Strategic Impact Grid** is a framework used in Information Systems Management to analyze the strategic importance of an organization's existing and future information systems (IS) and information technology (IT).
 
@@ -443,7 +443,7 @@ It classifies IT applications according to their impact on **current business op
 
 ---
 
-## 3.2 Grid
+### 3.2 Grid
 
 | Impact of existing systems | Low impact of planned systems | High impact of planned systems |
 |---|---|---|
@@ -452,7 +452,7 @@ It classifies IT applications according to their impact on **current business op
 
 Read across for the expected strategic impact of new systems and down for current operational dependence. Classify the organization and period described in the question.
 
-## 3.3 Four Categories
+### 3.3 Four Categories
 
 | Quadrant | Category | Description | Example |
 |----------|----------|-------------|---------|
@@ -463,7 +463,7 @@ Read across for the expected strategic impact of new systems and down for curren
 
 ---
 
-## 3.4 Importance
+### 3.4 Importance
 
 1. **Identifies the strategic importance of IT**
 2. **Supports IT investment and resource allocation**
@@ -474,7 +474,7 @@ Read across for the expected strategic impact of new systems and down for curren
 
 ---
 
-## 3.5 Conclusion
+### 3.5 Conclusion
 
 The Strategic Impact Grid helps organizations evaluate the current and future strategic importance of IT. By classifying IT applications into **Support**, **Factory**, **Turnaround**, and **Strategic** categories, it helps managers develop suitable IT strategies and achieve organizational objectives.
 
@@ -482,7 +482,7 @@ The Strategic Impact Grid helps organizations evaluate the current and future st
 
 ---
 
-## Study Tips Summary
+### Study Tips Summary
 
 | Topic | Priority | Key Focus Areas |
 |-------|----------|-----------------|

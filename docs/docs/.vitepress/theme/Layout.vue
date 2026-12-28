@@ -46,17 +46,27 @@ const isHome = () => frontmatter.value.layout === 'home'
         <div class="StudyDisclaimer__content">
           <h2 id="study-disclaimer-heading">Study material disclaimer</h2>
           <p>
-            I put this site together to help me prepare for my exams. Some resources are lecture notes
-            and slides from my professors or other sources. I do not own those original materials.
-            They belong to their respective rights holders. Some of the study notes were expanded
-            or refined with AI assistance.
+            These study notes are prepared solely for educational and reference purposes. Every
+            effort has been made to ensure the accuracy and reliability of the information provided.
+            However, these notes may contain errors, omissions, or outdated information.
           </p>
           <p>
-            This is an unofficial study aid. The notes may contain errors or omissions. Please check
-            important details against the official syllabus, lecture materials, or your instructor's
-            guidance. Use these notes at your own discretion. I make no guarantee of accuracy or
-            completeness and take no responsibility for outcomes from relying on them.
+            I prepared this unofficial study site for my own exam preparation. Some resources are
+            lecture notes and slides from my professors or other sources and belong to their
+            respective rights holders. Some of the study notes were expanded or refined with AI assistance.
           </p>
+          <p>
+            Students are encouraged to use these materials as supplementary learning resources and
+            refer to textbooks, official sources, and other recommended materials for a more
+            comprehensive understanding.
+          </p>
+          <p>
+            The author does not claim that these notes are a substitute for official textbooks,
+            academic guidance, or institutional materials. Please respect the rights of the original
+            authors and obtain permission from the relevant rights holder where required before
+            reproducing, redistributing, or commercially using the materials.
+          </p>
+          <p><strong>Thank you for respecting the effort and hard work behind these materials.</strong></p>
         </div>
       </footer>
     </template>

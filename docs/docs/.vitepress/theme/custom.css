@@ -12,7 +12,7 @@
   --ui-border-soft: #ecf0ef;
   --ui-ink: #172733;
   --ui-muted: #536672;
-  --ui-faint: #7c8d98;
+  --ui-faint: #5f7280;
   --ui-brand: #1d5b79;
   --ui-brand-hover: #164863;
   --ui-brand-soft: #e6f1f5;
@@ -20,7 +20,7 @@
 
   --ui-indigo: #3b5b9c;
   --ui-indigo-soft: #eaf0fa;
-  --ui-teal: #147d7c;
+  --ui-teal: #116b6a;
   --ui-teal-soft: #e3f4f2;
   --ui-plum: #7a4c78;
   --ui-plum-soft: #f5ebf4;
@@ -650,7 +650,7 @@ a.SourceChip:hover {
   background: transparent;
   color: var(--ui-ink);
   font-family: inherit;
-  font-size: 15px;
+  font-size: 16px; /* ≥16px prevents iOS focus zoom */
 }
 
 .SearchDialog__input-row input::placeholder {
@@ -1122,13 +1122,16 @@ a.SourceChip:hover {
 }
 
 .CourseCard__units a {
+  min-width: 28px;
   padding: 5px 9px;
   border: 1px solid var(--ui-border-soft);
   border-radius: 7px;
   background: var(--ui-surface-2);
   color: var(--ui-muted);
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
   text-decoration: none;
   transition: border-color 0.18s var(--ui-ease), color 0.18s var(--ui-ease), background-color 0.18s var(--ui-ease);
 }
@@ -1322,7 +1325,7 @@ a.SourceChip:hover {
   background: transparent;
   color: var(--ui-ink);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 16px; /* ≥16px prevents iOS focus zoom */
 }
 
 .Materials__search input::placeholder {
@@ -1343,15 +1346,35 @@ a.SourceChip:hover {
 }
 
 .Materials__sort {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 12px;
+  padding: 0 34px 0 12px;
   border: 1px solid var(--ui-border);
   border-radius: 10px;
   background: var(--ui-surface);
   font-size: 12.5px;
   color: var(--ui-muted);
+  transition: border-color 0.2s var(--ui-ease);
+}
+
+.Materials__sort:focus-within {
+  border-color: var(--ui-brand);
+  box-shadow: 0 0 0 3px var(--ui-brand-ring);
+}
+
+.Materials__sort::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--ui-faint);
+  border-bottom: 1.5px solid var(--ui-faint);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
 }
 
 .Materials__sort select {
@@ -1364,6 +1387,8 @@ a.SourceChip:hover {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .Materials__filters {
@@ -1621,35 +1646,24 @@ a.SourceChip:hover {
   color: var(--ui-ink);
 }
 
+/* Tables scroll horizontally inside themselves instead of overflowing the
+   page (VitePress alpha.28 emits bare <table> without a .vp-table wrapper).
+   The browser wraps thead/tbody in an anonymous table box, so column
+   alignment across header and body is preserved. */
 .vp-doc table {
-  display: table;
-  width: 100%;
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-collapse: separate;
   border-spacing: 0;
   margin: 20px 0;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-sm);
-  overflow: hidden;
   font-size: 14px;
   line-height: 1.55;
   box-shadow: var(--ui-shadow-sm);
-}
-
-.vp-doc .vp-table {
-  overflow-x: auto;
-  margin: 20px 0;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-sm);
-  background: var(--ui-surface);
-  box-shadow: var(--ui-shadow-sm);
-}
-
-.vp-doc .vp-table table {
-  display: table;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
 }
 
 .vp-doc th,
@@ -1820,14 +1834,16 @@ a.SourceChip:hover {
 .VPHome > div[style*='position'] hr { margin: 24px 0; border: 0; border-top: 1px solid var(--ui-border-soft); }
 
 .VPHome > div[style*='position'] table {
-  display: table;
-  width: 100%;
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-collapse: separate;
   border-spacing: 0;
   margin: 20px 0;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-sm);
-  overflow: hidden;
   font-size: 14px;
   box-shadow: var(--ui-shadow-sm);
 }
@@ -1855,6 +1871,51 @@ a.SourceChip:hover {
   font-size: var(--vp-code-font-size);
   color: var(--ui-brand);
   background: var(--ui-surface-2);
+}
+
+/* ---------- layout: page (materials) — no .vp-doc class in alpha.28 ---------- */
+
+.VPPage > div[style*='position'] {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: var(--ui-muted);
+}
+
+@media (min-width: 768px) {
+  .VPPage > div[style*='position'] { padding: 0 32px; }
+}
+
+.VPPage > div[style*='position'] h1 {
+  margin: 36px 0 10px;
+  font-size: clamp(26px, 3vw, 32px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  color: var(--ui-ink);
+}
+
+.VPPage > div[style*='position'] > p {
+  margin: 0 0 22px;
+  max-width: 68ch;
+}
+
+.VPPage > div[style*='position'] a {
+  color: var(--ui-brand);
+}
+
+/* ---------- Touch targets ---------- */
+
+@media (pointer: coarse) {
+  .NavSearch { width: 40px; height: 40px; }
+  .Btn--icon { width: 40px; min-height: 40px; }
+  .FilterChip { min-height: 40px; }
+  .FilterChip--sm { min-height: 40px; }
+  .SearchDialog__close { width: 40px; height: 40px; }
+  .Materials__clear-input { width: 36px; height: 36px; }
+  .SearchDialog__result { padding: 12px 10px; }
 }
 
 /* ---------- Math blocks ---------- */

@@ -51,9 +51,11 @@ const filtered = computed(() => {
       return [...list].sort((a, b) => a.type.localeCompare(b.type) || a.title.localeCompare(b.title, undefined, { numeric: true }))
     default:
       return [...list].sort((a, b) => {
-        const aUnit = a.title.match(/^Unit (\d+)/)?.[1]
-        const bUnit = b.title.match(/^Unit (\d+)/)?.[1]
-        if (aUnit && bUnit && a.courseKey === b.courseKey) return Number(aUnit) - Number(bUnit)
+        if (a.type === 'Unit' && b.type === 'Unit') {
+          return a.course.localeCompare(b.course)
+            || a.title.localeCompare(b.title, undefined, { numeric: true })
+        }
+        if (a.type === 'Unit' || b.type === 'Unit') return a.type === 'Unit' ? -1 : 1
         return order(a) - order(b) || a.title.localeCompare(b.title, undefined, { numeric: true })
       })
   }
@@ -132,11 +134,14 @@ function hrefFor(route: string) {
         </div>
         <h3>{{ item.title }}</h3>
         <p v-if="item.fileType === 'MD' && item.headings.length" class="MaterialCard__topics">
-          {{ item.headings.slice(0, 3).join(' · ') }}
+          {{ item.headings.filter(heading => heading !== item.title).slice(0, 3).join(' · ') }}
         </p>
         <p v-else-if="item.size" class="MaterialCard__topics">{{ item.size }} · {{ item.source }}</p>
         <div class="MaterialCard__actions">
-          <a class="Btn Btn--card" :href="hrefFor(item.route)" :target="item.fileType === 'MD' ? undefined : '_blank'" :rel="item.fileType === 'MD' ? undefined : 'noopener noreferrer'">
+          <a
+            class="Btn Btn--card"
+            :aria-label="(item.fileType === 'MD' ? 'Read notes: ' : 'View file: ') + item.title"
+            :href="hrefFor(item.route)" :target="item.fileType === 'MD' ? undefined : '_blank'" :rel="item.fileType === 'MD' ? undefined : 'noopener noreferrer'">
             <Icon :name="item.fileType === 'MD' ? 'book' : 'file'" :size="15" />
             {{ item.fileType === 'MD' ? 'Read notes' : 'View file' }}
           </a>

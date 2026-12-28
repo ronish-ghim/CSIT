@@ -6,7 +6,7 @@ Unit 1 introduced tables and indexes. This unit follows a SQL query from its ini
 
 ## From SQL to execution
 
-**Query processing** transforms a declarative statement into database operations and executes them. **Query optimization** searches equivalent strategies to find one with a low estimated cost. An **access path** describes how a plan reaches the data, such as a table scan or an index lookup. The **catalog** stores metadata such as table and column definitions. The execution engine can only choose among plans considered by the optimizer, and its estimates depend on statistics and modeling assumptions.
+**Query processing** transforms a declarative statement into database operations and executes them. **Query optimization** searches equivalent strategies to find one with a low estimated cost. An **access path** describes how a plan reaches the data, such as a table scan or an index lookup. The **catalog** stores metadata such as table and column definitions. The **optimizer** selects a plan from the alternatives it considers, using estimates based on statistics and modeling assumptions. The **execution engine** runs the selected plan.
 
 1. **Scan and parse.** Tokenize keywords, identifiers and literals, and check grammar.
 2. **Bind and validate.** Resolve aliases, columns, data types and expressions against the catalog. The binder catches ambiguous column names and invalid references.
@@ -16,7 +16,7 @@ Unit 1 introduced tables and indexes. This unit follows a SQL query from its ini
 
 A **query tree** has relations at its leaves and operations at its internal nodes. A logical tree specifies relational operations. A physical plan adds access paths and algorithms, such as an index scan feeding an index nested loop.
 
-A **query block** is a SELECT-FROM-WHERE unit, optionally with grouping and HAVING. A nested SELECT is another block. For example, finding employees with a salary greater than the company average includes an outer employee filter and an inner aggregate that produces the average. The optimizer can translate both to extended relational algebra and decide how to combine or execute them. Grouping and aggregation are examples of operators in extended relational algebra.
+A **query block** is one SELECT and its associated clauses. For example, SELECT name FROM employee is a block without WHERE. A block may also contain filtering, grouping, or HAVING. A nested SELECT is another block. For example, finding employees with a salary greater than the company average includes an outer employee filter and an inner aggregate that produces the average. The optimizer can translate both to extended relational algebra and decide how to combine or execute them. Grouping and aggregation are examples of operators in extended relational algebra.
 
 The lecture separates the scanner, parser and validator from the optimizer and execution machinery. For example, SELECT e.name FROM WHERE fails the grammar check, while SELECT e.unknown FROM Employee e can be grammatical but fails name resolution. Once a plan has been chosen, the engine prepares its operators and executes them, either by interpreting the operator plan or generating executable code for some or all of it.
 
@@ -54,11 +54,13 @@ JOIN project p ON p.proj_id = w.proj_id
 WHERE e.dept = 'CS' AND p.name = 'AI';
 ```
 
-The initial tree shows where the two join predicates and two filters start before the rewrite.
+### Initial tree: combine, filter, and project
+
+This canonical tree translates the example into a Cartesian product, a selection, and a final projection. The selection contains both join conditions and both local filters. A **local filter** references only one relation. The tree describes the result even though a DBMS need not actually build the full Cartesian product.
 
 ```mermaid
 flowchart TD
-    A["Project distinct employee names"] --> B["Select using both join predicates and filters"]
+    A["Keep e.name and remove duplicates"] --> B["Filter using both join conditions and both local filters"]
     B --> C["Cartesian product"]
     C --> D["Employee × WorksOn"]
     C --> E["Project"]
@@ -66,29 +68,36 @@ flowchart TD
     D --> G["WorksOn"]
 ```
 
-1. Start with a projection over a selection on Employee × WorksOn × Project. Put both join conditions and both filters in the selection.
-2. Split the conjunction. Move e.dept = CS to Employee and p.name = AI to Project.
-3. Replace product plus applicable two-input predicates with joins. Keep WorksOn.emp_id and WorksOn.proj_id for the joins. Keep Employee.name for the final projection.
-4. If a single AI project survives and has few assignments, join filtered Project to WorksOn first. Join the resulting assignments to filtered Employee and project names. Assess selectivity, fan-out and indexes before committing to this order.
+### Rewrite the tree
+
+1. **Push selections down.** Apply e.dept = 'CS' at Employee and p.name = 'AI' at Project. Each filter can run without reading the other relations.
+2. **Replace product plus filter with joins.** Use w.proj_id = p.proj_id and w.emp_id = e.emp_id as join conditions. Join the selected projects to their assignments, then join those assignments to the filtered employees.
+3. **Push projections down.** Keep only the columns needed by a later filter, join, or output. A filter's column can be dropped once the filter has run. Early SQL projections here preserve multiplicity. The final DISTINCT still removes repeated names from the answer.
+
+| Input | Read or filter using | Keep after the local filter | Why keep it |
+|---|---|---|---|
+| Employee | emp_id, name, dept | emp_id, name | The final join needs emp_id. The output needs name. |
+| WorksOn | emp_id, proj_id | emp_id, proj_id | The two joins use these keys. After the project join, carry only emp_id forward. |
+| Project | proj_id, name | proj_id | The project join needs proj_id. The project name has already served its filter. |
+
+Employee.name and Project.name are separate columns. The last step returns the employee name.
 
 ```mermaid
 flowchart TD
-    A["Project distinct employee names"] --> B["Join on employee ID"]
-    B --> C["Filter department = CS"]
-    C --> D["Employee"]
-    B --> E["Join on project ID"]
-    E --> F["WorksOn"]
-    E --> G["Filter name = AI"]
-    G --> H["Project"]
+    A["Keep e.name and remove duplicates"] --> B["Join on e.emp_id = w.emp_id"]
+    B --> E1["Keep e.emp_id and e.name"]
+    E1 --> E2["Filter e.dept = CS"]
+    E2 --> E3["Employee"]
+    B --> W1["Keep w.emp_id"]
+    W1 --> W2["Join on w.proj_id = p.proj_id"]
+    W2 --> W3["Keep w.emp_id and w.proj_id"]
+    W3 --> W4["WorksOn"]
+    W2 --> P1["Keep p.proj_id"]
+    P1 --> P2["Filter p.name = AI"]
+    P2 --> P3["Project"]
 ```
 
-Read the rewritten tree from its leaves upward:
-
-1. Filtering Project by name keeps project 10. Its join to WorksOn keeps assignments (1, 10) and (2, 10).
-2. Filtering Employee by department keeps Mira and Isha. Joining on employee ID then keeps Mira.
-3. Project the name and apply DISTINCT as requested.
-
-The initial and rewritten trees return the same answer. Statistics on the full tables determine how much work the rewrite saves.
+**Trace the sample.** Project 10 survives the name filter and matches assignments (1, 10) and (2, 10). Both employee IDs reach the last join. Only ID 1 matches the filtered Employee rows, so the final result is Mira. If Mira had two qualifying assignments, both could survive the early projections and joins before the final DISTINCT produced her name once.
 
 | Rewrite | Validity condition |
 |---|---|
@@ -99,9 +108,24 @@ The initial and rewritten trees return the same answer. Statistics on the full t
 | Replace filter over product by theta join | Predicate relates the two inputs |
 | Reorder inner joins | Preserve all predicates and dependencies |
 
-Suppose Projects has 500 rows, each with 10 assignment rows, and one AI project is selected. Its join with WorksOn produces 10 rows under the assumed uniform assignment counts. Joining the full WorksOn to Project first produces 5,000. An outer join can change meaning if a filter is pushed to the nullable side incorrectly.
+The inner-join rewrite above uses the same predicates throughout. A LEFT JOIN has an extra rule: it keeps every left row, filling missing right columns with NULL. That makes the placement of a right-side predicate important.
 
-HAVING can be moved to WHERE only when the transformed predicate has the same semantics, such as a suitable condition over grouping keys. A date predicate written as a half-open range can use a conventional index more readily than applying a function to each date unless an appropriate expression index exists. Verify using a plan.
+### Why outer joins need care
+
+Use Employee rows Mira (1) and Isha (3) and the same WorksOn sample above. To keep both employees but show assignments only to project 10, put the project condition in ON.
+
+```sql
+SELECT e.name, w.proj_id
+FROM employee e
+LEFT JOIN works_on w
+    ON w.emp_id = e.emp_id AND w.proj_id = 10
+WHERE e.emp_id IN (1, 3)
+ORDER BY e.emp_id;
+```
+
+The results are (Mira, 10) and (Isha, NULL). Isha has an assignment to project 20, but the ON condition excludes that assignment. The LEFT JOIN still preserves her employee row.
+
+If you instead join on employee ID alone and add AND w.proj_id = 10 to WHERE, Isha's row is filtered out. WHERE runs on the joined results and keeps only rows where its condition is true. A NULL comparison would also fail to pass that filter.
 
 ### SQL choices that can reduce work
 
@@ -126,7 +150,7 @@ For the lecture's Aquarius example, apply the same rewrites to the project name 
 ## Cost estimation and plan choice
 
 - **Selectivity** is the fraction of input tuples expected to pass a predicate.
-- **Cardinality** is the estimated row count after an operation.
+- **Cardinality** is the number of rows in a relation or an operator result. **Estimated cardinality** is the optimizer’s prediction. **Actual cardinality** is the number of rows produced when the operation runs.
 
 Use $N(R)$ for the number of rows in R, $B(R)$ for the number of pages, and $V(R,A)$ for the number of distinct non-null values of A in R. Multiply input cardinality by filter selectivity to estimate the output row count. Reducing row width can shrink intermediate data even when a table scan still reads the same pages. A cost model can account for page transfers, seeks, CPU, spills and network transfer.
 
@@ -146,7 +170,7 @@ $$
 s_{A>c}\approx\frac{\max(A)-c}{\max(A)-\min(A)}
 $$
 
-Handle a constant column, an out-of-range c, nulls and integer boundary effects separately. For combined filters, multiply selectivities only under an independence assumption. City and province, for example, can be strongly correlated.
+For 10,000 employees with salaries modeled as uniformly distributed between Rs 20,000 and Rs 80,000, a threshold of Rs 74,000 gives a selectivity of 0.10 and an estimated 1,000 matching rows. Handle a constant column, an out-of-range c, nulls and integer boundary effects separately. For combined filters, multiply selectivities only under an independence assumption. City and province, for example, can be strongly correlated.
 
 ### Equijoin cardinality
 
@@ -157,7 +181,13 @@ N(R\bowtie_{A=B}S)\approx
 \frac{N(R)\times N(S)}{\max\!\bigl(V(R,A),V(S,B)\bigr)}
 $$
 
-A non-null foreign key referencing a unique key gives one match per referencing row when the referenced rows are present.
+For the worked query's scaled dataset, assume every project has ten assignments: 5,000 WorksOn rows cover all 500 Project IDs. Filtering Project to one AI project leaves one row and one distinct project ID. Under these assumptions the join estimate is:
+
+$$
+\frac{5{,}000\times1}{\max(500,1)}=10\ \text{rows}
+$$
+
+Before filtering Project, the same join returns 5,000 rows. Each non-null WorksOn foreign key references one existing Project key.
 
 Histograms model value ranges, frequent-value statistics model skew, and multi-column statistics help with correlations. If Employee has 10,000 rows, 20 departments and uniformly distributed values, dept = CS estimates 500 rows. If 10% of employees exceed the salary threshold and salary is treated as independent of department, the combined estimate is 50 rows.
 
@@ -210,6 +240,53 @@ For unsorted inputs, a two-pass external sort first reads 50-page batches, sorts
 
 Output costs, skew, caching and CPU can change the decision.
 
+### Compare two physical plans for the same query
+
+The three-row sample shows the answer. Use this separate, larger dataset to estimate execution costs. The logical query and its filters are the same.
+
+| Relation | Rows | Data pages | Working assumption |
+|---|---:|---:|---|
+| Project | 500 | 10 | A sequential scan finds one project with name AI. |
+| WorksOn | 5,000 | 50 | There are 10 assignments for each project. An index on proj_id retrieves the 10 AI assignments for an estimated three page transfers, including index and row access. |
+| Employee | 10,000 | 100 | emp_id has a primary-key index. Each probe and row fetch together cost an estimated three page transfers. Apply the CS filter to the fetched row. |
+
+All these costs are assumptions for a page-transfer exercise, not measured PostgreSQL costs. Assume the hash tables fit in memory, ignore caching and CPU differences, and assume the final DISTINCT fits in memory with no extra temporary I/O. Both plans use the same join conditions and return the same distinct names.
+
+| Operation | Plan A — sequential scans and hash joins | Plan B — index nested loops |
+|---|---|---|
+| Find AI projects | Scan Project and filter to one project. | Scan Project and filter to one project. |
+| Find assignments | Scan WorksOn and hash-match against the filtered project. Produce 10 assignments. | For that project, use the WorksOn.proj_id index and fetch its 10 assignments. |
+| Find CS employees | Scan Employee, filter CS, and hash-join on emp_id. | Probe Employee.emp_id once per assignment. Keep fetched employees in CS. |
+| Return names | Project e.name and apply DISTINCT. | Project e.name and apply DISTINCT. |
+
+$$
+\begin{aligned}
+\text{Plan A} &= 10+50+100=160\ \text{page transfers} \\
+\text{Plan B} &= 10+3+10\times3=43\ \text{page transfers}
+\end{aligned}
+$$
+
+**Choice:** Prefer Plan B under these assumptions. Selective project filtering gives it only 10 employee probes. If the name filter selects more projects, or if AI has many more assignments than estimated, the probes and row fetches grow. The scans in Plan A may then do less work. The DBMS can also consider other plans, including different scan methods and join orders.
+
+#### Read the plan produced by PostgreSQL
+
+Run EXPLAIN on the same SELECT with the earlier expected tables and columns. Use ANALYZE when you want to execute the query and compare estimates with observed results.
+
+```sql
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT DISTINCT e.name
+FROM employee e
+JOIN works_on w ON w.emp_id = e.emp_id
+JOIN project p ON p.proj_id = w.proj_id
+WHERE e.dept = 'CS' AND p.name = 'AI';
+```
+
+- **Scan and join nodes:** Read upward from the inputs. Check how Project is filtered, how WorksOn is matched, and whether Employee is scanned or probed. A Sort with Unique or a hash-based aggregate can implement the final DISTINCT.
+- **Estimated versus actual rows:** For example, if the assignment lookup estimates 10 rows and reports 30 actual rows with one loop, it produced three times the estimate. A following nested loop may need many more employee probes than expected. With multiple loops, actual rows at a node are reported per loop on average.
+- **Buffers and cost:** Buffer hits are pages served from the shared cache; reads are buffers read into it. PostgreSQL's estimated cost units are not the page-transfer totals in the classroom calculation. The observed plan and its measurements depend on local data, indexes, statistics, and configuration.
+
+[PostgreSQL guide to reading EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html).
+
 ### Join enumeration and execution
 
 - **Dynamic programming** reuses plans for smaller relation sets when constructing plans for larger ones.
@@ -233,11 +310,12 @@ FROM employee GROUP BY dept;
 
 REFRESH MATERIALIZED VIEW dept_salary_summary;
 
-EXPLAIN (ANALYZE, BUFFERS)
-SELECT * FROM employee WHERE dept = 'CS';
+SELECT dept, avg_salary, employee_count
+FROM dept_salary_summary
+WHERE dept = 'CS';
 ```
 
-In PostgreSQL, EXPLAIN ANALYZE executes its statement. Read estimated and actual rows, loops, scan type and buffers. A sequential scan can beat an index when a predicate returns much of the relation. A large estimate error can lead to excessive nested-loop probes or an undersized memory plan.
+This query reads the stored summary. It is a separate example from the employee-project plan comparison.
 
 ## Exam practice
 

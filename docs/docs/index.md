@@ -2,13 +2,7 @@
 layout: home
 ---
 
-## 📚 B.Sc. CSIT 8th Semester - Course Materials
-
-This site contains comprehensive study materials for **three core courses** in the 8th semester, organized by unit with exam-focused content.
-
----
-
-### 🗂️ Course Overview
+## Course overview
 
 | Course | Units | Priority Topics | Resources |
 |--------|-------|-----------------|-----------|
@@ -16,34 +10,35 @@ This site contains comprehensive study materials for **three core courses** in t
 | **Cloud Computing** | 6 | Virtualization, Security, AWS/Azure/GCP, Programming Models | PDF + Labs |
 | **Decision Support System** | 5 | FLC, Mamdani/Sugeno FIS, Expert Systems, Strategic Grid | PDF + FAQ |
 
----
+## Exam priority by course
 
-### 🎯 Exam Priority by Course
+These are suggested revision priorities. Check the official syllabus to plan coverage of every unit.
 
-#### **Advanced Database** (High Priority)
+### Advanced Database
+
 | Priority | Topics |
 |----------|--------|
 | **Very High** | Query Processing & Optimization (Unit 3), Distributed DB (Unit 4) |
 | **High** | EER Model (Unit 1), Object/OR Databases (Unit 2) |
 | **Medium** | Advanced Models (Unit 5), Heuristic Optimization |
 
-#### **Cloud Computing** (High Priority)
+### Cloud Computing
+
 | Priority | Topics |
 |----------|--------|
 | **Very High** | Virtualization (Unit 3), Cloud Security (Unit 5) |
 | **High** | Architecture (Unit 2), Programming Models (Unit 4), Platforms (Unit 6) |
 | **Medium** | Introduction (Unit 1) |
 
-#### **Decision Support System** (Very High Priority)
+### Decision Support System
+
 | Priority | Topics |
 |----------|--------|
 | **Very High** | FLC Architecture, Mamdani vs Sugeno FIS (Unit 5) |
 | **High** | DSS Components, Expert Systems (Units 1-4) |
 | **Medium** | Strategic Impact Grid, Development Life Cycle |
 
----
-
-### 🚀 Quick Navigation
+## Quick navigation
 
 | Action | Link |
 |--------|------|
@@ -54,9 +49,7 @@ This site contains comprehensive study materials for **three core courses** in t
 | **Lab Resources** | [ADBMS Lab](/advanced-db/lab) / [Cloud Lab](/cloud-computing/lab) |
 | **Download Syllabus** | [PDF Syllabus](/syllabus) |
 
----
-
-### 📖 How to Use This Site
+## How to use this site
 
 1. **Browse by Course** - Use the top navigation or sidebar
 2. **Search** - Press `Ctrl+K` (or click search icon) to find any topic
@@ -64,11 +57,9 @@ This site contains comprehensive study materials for **three core courses** in t
 4. **PDFs** - Original course materials linked in each unit's "Resources" section
 5. **Edit** - Found an error? Click "Edit this page on GitHub" at the bottom of any page
 
----
+## Study recommendations
 
-### 📅 Study Recommendations
-
-- **Start early** with Unit 5 of DSS (Fuzzy Systems) - highest exam weightage
+- **Start early** with Unit 5 of DSS (Fuzzy Systems) so you have time to practice the calculations.
 - **Practice diagrams** - Draw FLC, Mamdani, Sugeno architectures from memory
 - **Cloud labs** - Hands-on AWS/Azure exercises in Cloud Computing labs
 - **Query optimization** - Focus on heuristic vs cost-based approaches in ADBMS
