@@ -2,6 +2,12 @@
 
 **CSC483 · 10 hours** · [Syllabus](/decision-support/syllabus) · [Lecture slides](/resources/decision-support/Unit_3_Building_DSS.pdf)
 
+## Quick revision
+
+- Choose a DSS type by asking what the user mainly needs. **Data** shows patterns, **documents** provide written evidence, **models** test options, **knowledge** gives advice, and **communication** helps a group decide.
+- **OLAP** lets you look at the same data from different angles and levels of detail.
+- **Break-even** is where total revenue equals total cost.
+
 ## Choose an architecture for the decision
 
 Choose the main capability by identifying what users need to decide. A team ranking suppliers needs shared scoring, while a planner testing next month's staffing needs an analytical model.
@@ -18,7 +24,7 @@ These functions can share one deployment. The primary capability guides design, 
 
 ## Communication-driven and group DSS
 
-A **communications-driven DSS** uses collaborative and networking technologies to help participants exchange evidence and coordinate action. A **Group Decision Support System (GDSS)** structures a collective decision using activities such as agenda setting, parallel idea generation, ranking, voting and recording. **Groupware** supports collaborative work more generally, while an **electronic meeting system** specifically supports activities within a structured meeting.
+A **communications-driven DSS** helps people share information and work toward a decision. A **Group Decision Support System (GDSS)** guides the group through steps such as suggesting ideas, ranking options, voting and recording the result. For example, a supplier committee can score vendors individually and then discuss the combined scores. **Groupware** supports collaboration in general. An **electronic meeting system** supports tasks in a structured meeting.
 
 Web workspaces, shared documents, conferencing, multimedia support and voting tools can be combined. A virtual organization can use these tools to coordinate participants across locations and institutional boundaries.
 
@@ -57,16 +63,26 @@ When cost and quality both receive weight 0.40, A scores 7.4 and B scores 7.8. T
 
 ### From transactions to analytical data
 
-A **data-driven DSS** emphasizes access to structured information and exploratory analysis. Operational databases hold current transactions and support frequent writes. A **data warehouse** consolidates historical data for analysis across sources. Common characteristics are subject orientation, integration, time variance and relatively stable analytical storage. **ETL** extracts, transforms and loads data. ELT loads first and transforms within the destination.
+A **data-driven DSS** helps people explore structured data. A shop's operational database records sales as they happen. A **data warehouse** brings together historical data from several sources so people can compare sales over time. It groups data by subject, combines sources, keeps history and changes mainly through planned loads. **ETL** means extract, transform and load. **ELT** loads the data before transforming it.
 
-Both require data-quality checks, source reconciliation, lineage and refresh schedules. A **data mart** narrows the warehouse to a domain such as sales.
+Both processes need checks that the loaded figures match their sources and a schedule for refreshing them. **Lineage** records where each figure came from. A **data mart** focuses on one area, such as sales.
 
 - A **fact table** records measurements at a declared grain, the meaning of one row.
 - **Dimension tables** describe axes such as time, store and product.
 
 ### Explore warehouse data with OLAP
 
-**OLAP** supports multidimensional analysis. Slice selects one dimension value, dice selects a subset across dimensions, roll-up aggregates to a higher level, drill-down exposes finer detail, and pivot changes presentation orientation. Executive information systems summarize key indicators. A geographic information system adds spatial layers and operations, for example matching service demand to delivery zones.
+**Online Analytical Processing (OLAP)** lets users explore data by dimensions such as product, location and time. Think of a sales report with these three ways to group the figures.
+
+| Operation | Easy example |
+|---|---|
+| Slice | Show sales for Kathmandu only. |
+| Dice | Show laptop and phone sales in two cities during the first quarter. |
+| Roll-up | Add store sales together to get a city total. |
+| Drill-down | Open a city total to see individual stores. |
+| Pivot | Swap products and cities between rows and columns. |
+
+An **executive information system** summarizes key measures. A **geographic information system** can display them on a map, such as demand by delivery zone.
 
 ```sql
 -- sales_fact has one row per posted sales line.
@@ -113,7 +129,7 @@ A **model-driven DSS** uses a mathematical, financial, statistical, simulation o
 | **Constraint** | A limit feasible choices must satisfy | Total labor budget |
 | **Objective** | The outcome to optimize | Minimize unserved demand |
 
-A **static model** describes a state or period without tracking its evolution. A **dynamic model** tracks changing state over time. A **deterministic model** has no modeled random variation. A **stochastic model** accounts for random variation. Select inputs and methods according to whether outcomes are known, have meaningful probabilities or are uncertain.
+**Static** looks at one point or period, such as this month's total staffing cost. **Dynamic** follows changes over time, such as a queue growing and shrinking during the day. **Deterministic** uses fixed inputs for a run. **Stochastic** includes random inputs, such as uncertain customer arrivals.
 
 | Model family | Purpose and example |
 |---|---|
@@ -125,7 +141,7 @@ A **static model** describes a state or period without tracking its evolution. A
 | Decision analysis | Compare alternatives using decision trees, influence diagrams, AHP or utility models |
 | Simulation | Experiment with behavior over time, such as congestion or inventory shortages |
 
-**AHP** decomposes a decision into a goal, criteria and alternatives, and uses pairwise comparisons to derive priorities and check consistency. A simple weighted scoring model such as the GDSS example is related to multi-criteria analysis, but it does not perform AHP’s pairwise comparison steps. A **decision tree** lays out decisions, chance events and consequences.
+**Analytic Hierarchy Process (AHP)** breaks a decision into a goal, criteria and options. It builds priorities by comparing two items at a time and checks whether the comparisons are consistent. The supplier example above starts with weights already given. A **decision tree** shows choices, possible events and their outcomes as branches.
 
 An **influence diagram** depicts relationships among decisions, uncertain variables and objectives. **Multi-attribute utility** combines preferences over multiple attributes using a stated utility model and appropriate assumptions. **Simulation** estimates outcomes under supplied policies and does not itself prove that a policy is optimal.
 
@@ -152,7 +168,7 @@ With unit contribution zero or negative and positive fixed cost, there is no fin
 
 Build the model by defining scope and variables, selecting a suitable representation, implementing and verifying calculations, comparing outputs with known cases, testing sensitivity, and publishing a named version. Validate assumptions about linear pricing, capacity and demand. Log inputs and expose infeasible or uncertain plans.
 
-A model base stores versions and metadata, while its management system controls discovery, execution, updates and permissions.
+A **model base** is the collection of saved models and their versions. A **model management system** helps users find and run those models, and controls who can update them.
 
 ## Web-based and interorganizational DSS
 

@@ -2,13 +2,19 @@
 
 **CSC483 · 7 hours** · [Syllabus](/decision-support/syllabus) · [Lecture slides](/resources/decision-support/Unit_5_Fuzzy_Expert_Systems.pdf)
 
+## Quick revision
+
+- **Fuzzy membership** measures how well a value fits a label. For example, 29°C can be warm to degree 0.6 and hot to degree 0.4.
+- **Fuzzify → Apply rules → Combine outputs → Get a number** is the usual controller flow.
+- **Mamdani** rules produce fuzzy sets. **Sugeno** rules produce numbers that are combined using a weighted average.
+
 ## Why fuzzy reasoning is needed
 
-A **fuzzy expert system** uses fuzzy sets and inference rules to reason about graded categories described in language. A precise temperature can satisfy “warm” to degree 0.6 and “hot” to degree 0.4. A conventional crisp threshold that switches from warm to hot at a single value can produce abrupt changes even when measurements differ only slightly.
+A **fuzzy expert system** works with labels that have gradual boundaries, such as warm and hot. With a crisp cutoff at 30°C, a fan might jump from slow to fast when the temperature moves from 29.9°C to 30°C. Fuzzy rules can let both labels apply to some degree and adjust the speed gradually.
 
 Overlapping fuzzy sets and rules can express graded transitions and qualitative expert judgments explicitly.
 
-**Vagueness** concerns a concept whose boundaries are gradual. **Randomness** concerns which event will occur. A 0.7 membership in “hot” describes how well the measured temperature fits that label. A 0.7 probability describes how likely a defined event is under a model. Measurement error, missing observations and conflicting claims require appropriate handling.
+**Vagueness** is about where a label's boundary lies. A membership of 0.7 in “hot” says how well a measured temperature fits that label. **Randomness** is about which event will happen. A probability of 0.7 that tomorrow will reach 30°C is a prediction about a future event.
 
 Fuzzy reasoning does not automatically recover missing values or compute probabilities. Classical Boolean logic remains useful for crisp safety or policy boundaries.
 
@@ -22,7 +28,7 @@ $$
 
 A crisp set has membership 0 or 1.
 
-A **linguistic variable** is a variable described by terms such as low, medium and high, each modeled by a fuzzy set on its domain. A membership degree is relative to a declared set and context. The memberships of a reading in several sets need not sum to 1.
+A **linguistic variable** has labels such as low, medium and high. For temperature, each label has its own membership function. One reading can belong to several labels at once, and the degrees can add up to more or less than 1.
 
 ### Membership function shapes
 
@@ -62,9 +68,9 @@ Its 0.5-cut is [22.5,30], using the points where each slope meets membership 0.5
 
 ## Fuzzy rules and approximate reasoning
 
-A **fuzzy rule** has an **antecedent**, the IF condition, and a **consequent**, the THEN conclusion, for example “IF temperature is warm AND humidity is high, THEN fan speed is moderate.” The antecedent evaluates membership for the observed input, and its combined degree is the rule’s **firing strength**. In an ordinary modus ponens argument, an established antecedent supports its implied conclusion.
+A **fuzzy rule** uses **IF** and **THEN**. In “IF temperature is warm AND humidity is high, THEN fan speed is moderate,” the IF part is the **antecedent** and the THEN part is the **consequent**. The **firing strength** tells you how strongly the IF part matches the readings.
 
-In **generalized fuzzy modus ponens**, an observation A′ approximating a rule’s fuzzy antecedent A can produce a modified consequent B′. The specific output depends on the membership, connectives and implication rule.
+Ordinary **modus ponens** uses a true condition to draw its conclusion. **Generalized fuzzy modus ponens** lets a partly matching condition contribute to a fuzzy conclusion. For example, a reading that partly fits “warm” can partly activate the “moderate speed” output.
 
 For a warm degree of 0.6 and humid degree of 0.7, minimum AND gives a firing strength of 0.6. Product AND gives 0.42. An OR rule using maximum would fire to 0.7. In a Mamdani system, a common **implication** operation clips the consequent membership at the firing strength. **Aggregation** combines rule outputs, often by pointwise maximum.
 
@@ -72,7 +78,7 @@ When rules have intersecting output sets, combine them first before computing a 
 
 ## Fuzzy inference systems
 
-A **Fuzzy Inference System (FIS)** maps inputs to outputs by evaluating fuzzy rules under defined operators. In standard controller use, the **fuzzifier** maps crisp inputs to membership degrees.
+A **Fuzzy Inference System (FIS)** uses fuzzy rules to turn inputs into an output. For a fan, the **fuzzifier** starts with a number such as 29°C and finds how much it belongs to “warm” and “hot.” The rule engine uses those degrees to decide how much each rule contributes.
 
 - The **knowledge base** stores membership definitions and rules.
 - The **inference engine** evaluates antecedents and applies consequents.
@@ -97,7 +103,7 @@ flowchart TD
 
 ### Converting fuzzy outputs to numbers
 
-**Defuzzification** converts an aggregated fuzzy output set into a crisp number. The **centroid** method returns its center of area. For samples on a uniformly spaced grid it can be approximated by
+In Mamdani inference, the combined output is a shape spread across possible speeds. **Defuzzification** picks one number the fan can use. The **centroid** is the balance point of that shape. On an evenly spaced grid, multiply each speed by its membership, add the products, then divide by the sum of the memberships.
 
 $$
 \frac{\sum_i z_i\mu(z_i)}{\sum_i\mu(z_i)}.
@@ -131,7 +137,7 @@ At 29 °C their memberships are 0.6 and 0.4 respectively. Assume no other rule f
 
 **1. Clip and combine the rule outputs.** Clip Moderate at 0.6 and Fast at 0.4, then take the pointwise maximum. Their supports are disjoint, so their areas can be added.
 
-**2. Find each clipped area.** Each original triangle has height 1 and half-width 20, so its area is 20. Clipping it at height $h$ removes a similar triangle whose width and height are each scaled by $1-h$.
+**2. Find each clipped area.** Each full triangle has base 40 and height 1, so its area is 20. Clipping at height $h$ cuts off a smaller triangle at the top. Its base and height are both scaled by $1-h$, so its area is $20(1-h)^2$. Subtract this from 20 to get the area that remains.
 
 $$
 A(h)=20-20(1-h)^2=20(2h-h^2)
@@ -168,7 +174,7 @@ For either method, a zero denominator means no effective output was established.
 
 ## Fuzzy logic controllers and development
 
-A **Fuzzy Logic Controller (FLC)** uses a fuzzy inference system as part of a control loop. Sensors measure the current system state. Inputs can be readings, error from a target, and rate of change of error. The controller computes an actuator command, the process responds, and the sensors feed back new measurements.
+A **Fuzzy Logic Controller (FLC)** uses fuzzy rules in a feedback loop. A sensor reads the temperature, the controller chooses a fan speed, and the sensor measures the temperature again. Inputs can also include the difference from a target and how quickly that difference is changing.
 
 For a fan, temperature and humidity can determine fan speed; the subsequent readings provide feedback. Common applications include appliance control, traffic timing, industrial processes and robotics.
 

@@ -2,13 +2,19 @@
 
 **CSC483 · 10 hours** · [Syllabus](/decision-support/syllabus) · [Lecture slides](/resources/decision-support/Unit_1_Business_Decision_Making.pdf)
 
+## Quick revision
+
+- **DSS** helps a person compare options and choose an action.
+- **Simon's phases** are intelligence, design, choice, and then implementation and review. Think **Find → Plan → Choose → Check**.
+- **What-if** changes an input once. **Sensitivity analysis** varies it across a range. **Goal seeking** starts with a target and finds the input needed.
+
 ## Supporting business decisions
 
 ### Decisions, decision making and decision support
 
-A **decision** is a commitment to a course of action chosen from alternatives. **Decision making** involves identifying a problem or opportunity, setting objectives, developing alternatives, evaluating consequences, choosing an action and monitoring the results.
+A **decision** is a choice between alternatives. **Decision making** is the process of finding the problem, setting a goal, comparing options, choosing one and checking the result.
 
-A **decision support system (DSS)** is an interactive computer-based system that helps people frame a problem, analyze evidence, compare alternatives or apply expert knowledge. Managers set objectives, judge assumptions and remain accountable for their choices. Organizations can automate routine actions under approved rules.
+A **decision support system (DSS)** is an interactive computer system that helps people make decisions. It can show evidence, compare options or give advice. For example, a shop manager can compare how much it would cost to order 50 or 100 items before placing the order. The manager sets the goal and makes the final choice. The organization can also automate routine actions under approved rules.
 
 ### Working with models and scenarios
 
@@ -18,7 +24,7 @@ $$
 \text{Revenue}=\text{Price per unit}\times\text{Expected units sold}
 $$
 
-A **scenario** is a coherent set of assumptions. A retailer might examine lower demand and longer supplier lead times together. Once a baseline is defined, the same model can answer different questions.
+A **scenario** is a set of assumptions used together. For example, a shop might plan for lower demand and slower deliveries at the same time. Start with a **baseline** (the usual conditions) so you can compare it with each scenario.
 
 | Analysis | Question it answers | Worked example |
 |---|---|---|
@@ -46,7 +52,7 @@ Knowledge-based, spatial and analytics systems developed alongside these approac
 | **DSS** | Support interactive analysis, group deliberation or recommendations for a particular decision | Compare inventory plans under alternative forecasts |
 | **ERP** | Integrate data and processes such as finance, inventory and purchasing | Post a goods receipt and update accounts and stock |
 
-A TPS answers what happened and maintains operational state. A DSS can combine that state with history, external observations, models and judgment to answer what might happen or what to do. ERP platforms commonly contain transactional modules and can also include embedded analytics and planning. The function of a component determines how to classify it.
+A TPS records a sale. An MIS reports weekly sales. An EIS/ESS gives executives a quick view of performance. A DSS uses sales data to compare choices, such as how much to reorder. An ERP connects processes such as sales, stock and accounting and may include several of these tools.
 
 ### Categories of applications and products
 
@@ -60,7 +66,7 @@ A TPS answers what happened and maintains operational state. A DSS can combine t
 
 **Web-based** describes a delivery mode that can support any of the five dominant capabilities. A spreadsheet DSS may serve an individual. A custom application may support a department or company.
 
-A general DSS generator such as a spreadsheet package or groupware toolkit supplies components for building applications; a **specific DSS** is the completed interactive application for a defined decision or set of decisions.
+A **DSS generator** is a tool used to build decision applications, such as a spreadsheet package. A **specific DSS** is the application you build for a particular decision, such as a spreadsheet that recommends reorder quantities.
 
 ### DSS components and how they work together
 
@@ -93,7 +99,7 @@ flowchart TD
 
 A **strategic information system** affects business strategy, capabilities or relationships. DSS may reduce cost by improving inventory allocation, differentiate service through earlier problem resolution, focus resources on a chosen segment, or integrate suppliers and customers into planning.
 
-The lecture’s heuristic asks whether a DSS is used, contributes a distinctive organizational capability and can sustain the advantage over meaningful time. Its references to proprietary resources and a multi-year horizon are criteria for discussion. Competitors can copy software while still finding process knowledge, trustworthy proprietary data, supplier relationships or continual improvement hard to reproduce.
+Ask three questions. Do people use the DSS? Does it give the business a capability competitors lack? Can the advantage last? For example, competitors may buy the same software, but it can take years to build comparable sales records and supplier relationships.
 
 ### Strategic Impact Grid
 
@@ -129,7 +135,7 @@ A useful DSS can shorten analysis, make assumptions visible and improve coordina
 
 ### Managerial levels and decision structure
 
-**Strategic planning** sets long-term direction, **management control** monitors performance and allocates resources, and **operational control** concerns daily execution. The **Gorry–Scott Morton framework** considers managerial level and decision structure as independent dimensions.
+Managers decide at three levels. **Strategic planning** sets long-term direction. **Management control** tracks performance and allocates resources. **Operational control** handles daily work. The **Gorry–Scott Morton framework** pairs each level with a decision structure, shown below. A routine stock order can be structured, and a sudden shortage can make a daily decision unstructured.
 
 | Decision structure | Meaning | Example |
 |---|---|---|
@@ -148,7 +154,7 @@ A disruption can make an operational decision unstructured. Users can interact d
 | **Choice** | Compare alternatives and commit to an action | Rank options, explain trade-offs and sensitivity |
 | **Implementation and review** | Execute, monitor and revise | Track actions and compare outcomes with objectives |
 
-Simon’s framework is commonly taught through intelligence, design and choice, with implementation and monitoring included in applied treatments. Phases can recur. New information during choice can send the analyst back to redesign.
+Simon's original phases are **intelligence, design and choice**. In practice, teams also carry out the choice and review it. You can return to an earlier phase. If a supplier changes its price while you are choosing, you may need to compare your options again.
 
 ### Decision context and limits on judgment
 
@@ -200,7 +206,7 @@ Above $0.25$, expanded stock has the higher expected payoff. Below $0.25$, the s
 
 ### Good decisions and process redesign
 
-A good decision uses a sound process with evidence available at the time. A favorable outcome can occur by chance and a sound choice can have an unfavorable outcome.
+Judge a decision by how it was made using what was known at the time. A shop may order extra stock after checking a strong demand forecast and still lose money if a surprise road closure cuts sales. The outcome helps the shop learn for the next decision.
 
 **Decision-process redesign** changes how information, authority and review flow. The lecture’s IBM Credit example illustrates examining handoffs before automating them. A DSS for low-risk cases can replace repeated manual transfers with a shared case record and a single accountable owner, while routing exceptions to specialists. Compare elapsed time, rework and error rates before and after the change.
 

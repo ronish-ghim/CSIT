@@ -2,11 +2,23 @@
 
 **CSC483 · 8 hours** · [Syllabus](/decision-support/syllabus) · [Lecture slides](/resources/decision-support/Unit_4_Expert_Systems.pdf)
 
+## Quick revision
+
+- An **expert system** gives specialist advice for a narrow problem.
+- The **knowledge base** stores the rules. **Working memory** holds the facts for this case. The **inference engine** applies the rules.
+- **Forward chaining** asks “What follows from these facts?” **Backward chaining** asks “What facts would prove this goal?”
+
 ## Definition, features and applications
 
-An **expert system** is a knowledge-based computer system designed to offer conclusions or advice in a bounded domain using explicitly represented domain expertise and a reasoning mechanism. It can assist with diagnosis, classification, interpretation, planning, configuration, monitoring and recommendations. The lecture frames its **three Cs** as characteristics, capabilities and components.
+An **expert system** is a computer program that uses specialist knowledge to solve problems in a specific area. A printer expert system, for example, can ask about a paused queue and recommend what to check next. Expert systems can diagnose faults, suggest plans, classify cases or configure products.
 
-Desirable characteristics include dependable domain performance, understandable explanations and timely responses. Capabilities include advising, diagnosis, justification and proposing alternatives. Components provide the architecture that supports those capabilities.
+Remember the **three Cs**.
+
+| C | Question | Printer example |
+|---|---|---|
+| Characteristics | What qualities should it have? | Give dependable, timely advice and explain it clearly. |
+| Capabilities | What can it do? | Diagnose the fault, recommend an action and suggest alternatives. |
+| Components | What parts make it work? | A knowledge base, an inference engine and the other parts shown below. |
 
 | Historical system | Domain and contribution |
 |---|---|
@@ -16,9 +28,9 @@ Desirable characteristics include dependable domain performance, understandable 
 | EMYCIN | Reusable framework derived from MYCIN that separated much of the reasoning machinery from medical content |
 | XCON | Used production rules to configure DEC computer systems from customer orders |
 
-An ordinary program can also use rules, explanations or modular data. The distinction lies in the range of tasks and the emphasis on separating auditable domain knowledge from generic inference. Expert systems can respond consistently, preserve scarce expertise, support training and scale routine consultations.
+An expert system keeps its subject knowledge in a **knowledge base** so specialists can inspect and update it. A reusable **inference engine** applies that knowledge. This can preserve a specialist's experience, give consistent advice, and help train new staff.
 
-Their cost includes acquiring and validating tacit knowledge, maintaining rules, handling exceptions and updating explanations. A narrow knowledge base does not supply broad common sense. Under out-of-scope or incomplete evidence, an expert system should identify limitations or request escalation. Classical rule bases change when maintained by people unless an explicit learning mechanism is provided.
+Building an expert system takes time because experts may find it hard to explain how they recognize exceptions. Rules also need updates when the domain changes. If a printer fault falls outside its rules, the system can ask for more facts or send the case to a technician.
 
 ## Architecture and people
 
@@ -61,11 +73,11 @@ Separate responsibility for the technical implementation from approval of the un
 
 ### Reason from facts or from a goal
 
-**Forward chaining** is data-driven. It begins with available facts, identifies matching rules, picks one, changes working memory and repeats until no rule applies or a stopping condition is reached.
+**Forward chaining** starts with facts and works toward a conclusion. For example, the printer has power and its queue is paused. A rule uses those two facts to infer that the queue is blocked. The new fact can then trigger another rule.
 
-The **agenda** contains eligible rule activations. A conflict-resolution policy such as priority, specificity or recency determines the next activation. Prevent needless repetitions and decide how premises that change should affect derived facts.
+The **agenda** lists the rules ready to run. When several match, the engine uses a **conflict-resolution policy** to pick one, for example by giving urgent rules higher priority. The engine repeats the match-and-run process until it reaches a stopping condition or runs out of rules to apply.
 
-**Backward chaining** is goal-driven. It selects a proposed conclusion and tries to establish premises by looking for matching facts or proving subgoals. Avoid cycles and decide how unanswered questions are handled. Failure to prove a proposition from incomplete evidence does not establish its negation unless the system explicitly adopts a closed-world assumption.
+**Backward chaining** starts with a possible conclusion and works back to the facts needed to prove it. For example, to decide whether to resume a printer queue, first ask which rule recommends that action. Then check whether each of its conditions is true. A missing fact leaves the conclusion unproven.
 
 ### Worked inference: classroom printing service
 
@@ -133,7 +145,7 @@ When reliable probability estimates exist, probabilistic methods can represent e
 | Testing | Verify execution and validate recommendations and explanations with experts | Biased test data or missing exception cases. Reserve independent and out-of-scope cases. |
 | Deployment and maintenance | Monitor use, retire stale rules, version knowledge and repeat tests | Drift or unauthorized updates. Require reviewed changes, audit and rollback. |
 
-A domain expert may supply incorrect or incomplete knowledge. A knowledge engineer can misread the explanation. A correct rule can be encoded incorrectly or connected to a wrong field. Combining individually reasonable rules may cause a conflict or cycle. **Verification** checks logical and implementation consistency, while **validation** checks how well the system performs for its real purpose.
+Errors can enter at any step. An expert may forget an exception, a knowledge engineer may misunderstand it, or a developer may reverse a rule's condition. Two reasonable rules can even conflict when used together. **Verification** checks that the rules and program work as specified. **Validation** checks that the advice is correct and useful for real cases.
 
 Rule coverage, reachability, contradiction checks, benchmark cases and review of explanations all provide different evidence. A confident answer based on bad evidence is a failure even if the rule engine performed as programmed.
 

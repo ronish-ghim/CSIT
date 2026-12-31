@@ -2,9 +2,16 @@
 
 **CSC483 · 10 hours** · [Syllabus](/decision-support/syllabus) · [Lecture slides](/resources/decision-support/Unit_2_Designing_Developing_and_Evaluating_DSS.pdf)
 
+## Quick revision
+
+- **Diagnosis** asks how people decide now and where they get stuck.
+- **Feasibility** asks whether the solution can work and is worth building.
+- **ROMC** means **Representations, Operations, Memory aids, Control aids**. Think **see it, change it, save it, control it**.
+- **Evaluation** asks whether the system works, fits the task, and improves results.
+
 ## Decision-oriented diagnosis
 
-A **decision-oriented diagnosis** studies a specific decision and its current process before specifying software. The lecture's Stabell-based approach compares the **descriptive workflow**, how people currently decide, with the **normative workflow**, how the decision should be made.
+A **decision-oriented diagnosis** starts by studying the decision people need to make. In Stabell's approach, compare the **descriptive workflow** (how people decide today) with the **normative workflow** (how they should decide). The gap tells you what the DSS should help with.
 
 1. **Gather evidence.** Observe real cases, interview decision makers and intermediaries, and sample reports, models and exceptions.
 2. **Describe the current decision.** Identify what triggers it, how often it occurs, who owns and approves it, what information and alternatives are available, and what delays cost.
@@ -13,13 +20,13 @@ A **decision-oriented diagnosis** studies a specific decision and its current pr
 
 ### Worked diagnosis
 
-A distributor approves transfers among four warehouses. Staff spend two days combining spreadsheets, and alternatives omit demand at the receiving warehouse. Interview the planner, dispatcher, inventory owner and finance approver. Observe three transfers and identify source-data versions, manual handoffs and disagreement over unit costs.
+A distributor moves stock between four warehouses. Staff take two days to combine spreadsheets, and their comparisons leave out demand at the receiving warehouse. Watch a few transfers and ask the planner, dispatcher, inventory owner and finance approver where the delays and disagreements start.
 
-A feasible prototype can compare two routes from a trusted inventory snapshot and flag stale data. Desired outcomes include evidence traceability, faster comparison, and a named manager who approves the transfer. Performance should be measured over both ordinary and exception cases.
+Build a small prototype that compares two routes using the same stock figures and warns when those figures are out of date. Check whether planners can compare routes faster and see where the figures came from. A named manager still approves each transfer. Test both routine transfers and exceptions.
 
 ## Feasibility, sourcing and development approach
 
-A **feasibility study** compares plausible ways to meet the decision need and documents whether the solution is worth building. Include an executive summary, problem and scope, baseline, alternatives including retaining the current process where relevant, technical feasibility, expected benefits and costs, schedule, risks, implementation approach and recommendation.
+A **feasibility study** asks whether a DSS can be built and is worth the cost. Compare options such as keeping the current process, building a tool or buying one. A report summarizes the problem, current performance, options, costs, benefits, risks, schedule and recommended choice.
 
 | Dimension | Question | Evidence |
 |---|---|---|
@@ -45,7 +52,7 @@ $$
 \text{Three-year ROI}=\frac{540{,}000-480{,}000}{480{,}000}=12.5\%
 $$
 
-These calculations assume constant annual flows and ignore the time value of money. Payback also omits benefits after the recovery point. Test how changes in adoption and labor savings affect the result, and count each benefit once.
+Read the two results separately. **2.5 years** tells you when the investment pays for itself. **12.5%** tells you how much the project earns above its total cost over three years. This example assumes the same net benefit each year and treats future rupees as having the same value as today's rupees.
 
 ### Compare development approaches
 
@@ -73,7 +80,7 @@ A project manager coordinates schedule, scope, risks and communication. Record m
 
 Command-line interfaces suit repeatable expert operations. Menus make available operations discoverable. Graphical interfaces expose comparisons and direct manipulation. Question-and-answer interfaces guide users through exception cases or structured choices. One system can combine them.
 
-Sprague and Carlson’s **ROMC** approach analyzes user-facing capabilities independently of the technology used to implement them.
+Sprague and Carlson's **ROMC** helps you plan what a user needs to see and do. Imagine a planner comparing two delivery routes. The planner needs a way to see the routes, change inputs, save a comparison and undo a mistake.
 
 | ROMC element | Purpose | Transfer-planning example |
 |---|---|---|
@@ -97,13 +104,13 @@ Ask six planners to find the lowest-cost feasible route and identify which assum
 
 Planners confused daily and monthly volumes and missed stale data. Add units and freshness indicators beside the inputs, then retest. Vary which version participants use first and give them comparable tasks to limit practice effects. Use this small pilot to refine the design and collect more evidence before generalizing.
 
-Measure task success, error recovery, time, accessibility, user satisfaction and clarity of recommendations. Evaluate **verification** (the interface and model implement the specification), **validation** (the system is appropriate for the actual decision), and **impact** (whether outcomes improve). A supplementary Technology Acceptance Model lens examines perceived usefulness and ease of use.
+Check whether users finish the task, how long they take, how they recover from errors, and whether they understand the result. **Verification** asks whether it works as specified. **Validation** asks whether it fits the real decision. **Impact** asks whether results improve. The **Technology Acceptance Model** highlights two reasons people adopt a tool: they find it useful and easy to use.
 
 The DeLone–McLean framework distinguishes system, information and service quality, use or intention to use, satisfaction, and net benefits. Frequent use can coexist with poor outcomes, for example when policy mandates usage.
 
 ## Architecture, networking and security
 
-**Architecture** describes major components and their relationships. **IT infrastructure** supplies the runtime, databases, hardware, networks and availability services. A DSS architecture can be expressed from an application perspective (interface, data, models, knowledge) or a deployment perspective (clients, services, storage, networks and tools). A two-tier client/server setup may have an application client that connects to a database server.
+**Architecture** shows how the parts fit together. **Infrastructure** is what those parts run on, such as servers, databases and networks. A two-tier design might connect a desktop application straight to a database. A three-tier design gives the screen, decision logic and data storage their own layers.
 
 A three-tier web design separates presentation, decision logic and persistence, allowing access control and model validation to be centralized.
 
